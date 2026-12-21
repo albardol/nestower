@@ -1,0 +1,139 @@
+; Reset, NMI, loop principal e máquina de estados
+.include "common.inc"
+.import read_pad1, ppu_init, load_screen, wait_frame, vram_flush
+.import new_game, update_play, update_hud, draw_sprites, clear_oam
+
+.segment "HEADER"
+    .byte "NES", $1A
+    .byte 2             ; 32 KB de PRG-ROM
+    .byte 1             ; 8 KB de CHR-ROM
+    .byte 0, 0          ; mapper 0, espelhamento horizontal
+    .res 8, 0
+
+.segment "CODE"
+.proc reset
+    sei
+    cld
+    ldx #$40
+    stx APUFRAME        ; desliga a IRQ do contador de quadros
+    ldx #$FF
+    txs
+    inx
+    stx PPUCTRL
+    stx PPUMASK
+    stx DMCFREQ
+    stx APUSTATUS
+    bit PPUSTATUS
+@vblank1:
+    bit PPUSTATUS
+    bpl @vblank1
+    txa
+@clear:
+    sta $0000, x
+    sta $0100, x
+    sta $0200, x
+    sta $0300, x
+    sta $0400, x
+    sta $0500, x
+    sta $0600, x
+    sta $0700, x
+    inx
+    bne @clear
+    jsr clear_oam
+@vblank2:
+    bit PPUSTATUS
+    bpl @vblank2
+
+    jsr ppu_init
+    lda #PPUCTRL_ON
+    sta PPUCTRL
+    lda #STATE_TITLE
+    jsr load_screen
+.endproc
+; segue para o loop principal
+
+.proc main_loop
+    lda #1
+    sta frame_ready
+    jsr wait_frame
+    jsr read_pad1
+    jsr update_state
+    jsr update_hud
+    jsr draw_sprites
+    jmp main_loop
+.endproc
+
+; Executa a rotina do estado atual.
+; Altera: A, X, Y
+.proc update_state
+    lda state
+    asl a
+    tax
+    lda table+1, x
+    pha
+    lda table, x
+    pha
+    rts                 ; salto pela tabela
+.segment "RODATA"
+table:
+    .word update_title-1, update_play-1, update_end-1, update_end-1
+.segment "CODE"
+.endproc
+
+.proc update_title
+    lda pad1_new
+    and #PAD_START
+    beq @done
+    jsr new_game
+@done:
+    rts
+.endproc
+
+.proc update_end
+    lda pad1_new
+    and #PAD_START
+    beq @done
+    lda #STATE_TITLE
+    jsr load_screen
+@done:
+    rts
+.endproc
+
+.proc nmi
+    pha
+    txa
+    pha
+    tya
+    pha
+    lda frame_ready
+    beq @done           ; quadro atrasado: não envia nada incompleto
+    lda #0
+    sta OAMADDR
+    lda #>oam
+    sta OAMDMA
+    jsr vram_flush
+    lda #PPUCTRL_ON     ; restaura nametable e scroll
+    sta PPUCTRL
+    bit PPUSTATUS
+    lda #0
+    sta PPUSCROLL
+    sta PPUSCROLL
+    lda mask_shadow
+    sta PPUMASK
+    lda #0
+    sta frame_ready
+@done:
+    pla
+    tay
+    pla
+    tax
+    pla
+    rti
+.endproc
+
+.proc irq
+    rti
+.endproc
+
+.segment "VECTORS"
+    .word nmi, reset, irq

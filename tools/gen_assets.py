@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Gera CHR, nametables e tabelas do mapa (tudo arte original).
+
+Uso: gen_assets.py <level.txt> <pasta de saída>
+"""
+import sys
+from pathlib import Path
+
+COLS, ROWS = 16, 12
+TOP = 2  # blocos de 16 px reservados ao HUD
+
+TILE_PATH, TILE_BASE, TILE_SLOT, TILE_TOWER, TILE_ICON = 1, 2, 6, 10, 14
+SPR_ENEMY, SPR_SHOT, SPR_CURSOR = 0, 1, 2
+HUD_COL = 5
+HUD_TEXT = "VIDA 0  $000  ONDA 0/5"
+
+# fonte 5x7, uma linha por número
+FONT = {
+    "A": (14, 17, 17, 31, 17, 17, 17), "B": (30, 17, 17, 30, 17, 17, 30),
+    "C": (14, 17, 16, 16, 16, 17, 14), "D": (30, 17, 17, 17, 17, 17, 30),
+    "E": (31, 16, 16, 30, 16, 16, 31), "F": (31, 16, 16, 30, 16, 16, 16),
+    "G": (14, 17, 16, 23, 17, 17, 14), "H": (17, 17, 17, 31, 17, 17, 17),
+    "I": (14, 4, 4, 4, 4, 4, 14), "J": (7, 2, 2, 2, 2, 18, 12),
+    "K": (17, 18, 20, 24, 20, 18, 17), "L": (16, 16, 16, 16, 16, 16, 31),
+    "M": (17, 27, 21, 21, 17, 17, 17), "N": (17, 25, 21, 19, 17, 17, 17),
+    "O": (14, 17, 17, 17, 17, 17, 14), "P": (30, 17, 17, 30, 16, 16, 16),
+    "Q": (14, 17, 17, 17, 21, 18, 13), "R": (30, 17, 17, 30, 20, 18, 17),
+    "S": (15, 16, 16, 14, 1, 1, 30), "T": (31, 4, 4, 4, 4, 4, 4),
+    "U": (17, 17, 17, 17, 17, 17, 14), "V": (17, 17, 17, 17, 17, 10, 4),
+    "W": (17, 17, 17, 21, 21, 21, 10), "X": (17, 17, 10, 4, 10, 17, 17),
+    "Y": (17, 17, 10, 4, 4, 4, 4), "Z": (31, 1, 2, 4, 8, 16, 31),
+    "0": (14, 17, 19, 21, 25, 17, 14), "1": (4, 12, 4, 4, 4, 4, 14),
+    "2": (14, 17, 1, 2, 4, 8, 31), "3": (31, 2, 4, 2, 1, 17, 14),
+    "4": (2, 6, 10, 18, 31, 2, 2), "5": (31, 16, 30, 1, 1, 17, 14),
+    "6": (6, 8, 16, 30, 17, 17, 14), "7": (31, 1, 2, 4, 8, 8, 8),
+    "8": (14, 17, 17, 14, 17, 17, 14), "9": (14, 17, 17, 15, 1, 2, 12),
+    "/": (1, 1, 2, 4, 8, 16, 16), "$": (4, 15, 20, 14, 5, 30, 4),
+    ">": (8, 4, 2, 1, 2, 4, 8),
+}
+
+
+def tile(pixels):
+    """8 strings de 8 cores (0-3) -> 16 bytes de CHR."""
+    planes = []
+    for bit in (0, 1):
+        for row in pixels:
+            planes.append(sum(((int(c) >> bit) & 1) << (7 - x) for x, c in enumerate(row)))
+    return bytes(planes)
+
+
+def block(color_at):
+    """Desenho 16x16 -> 4 tiles (cima-esq, cima-dir, baixo-esq, baixo-dir)."""
+    return [
+        tile(["".join(str(color_at(ox + x, oy + y)) for x in range(8)) for y in range(8)])
+        for oy in (0, 8) for ox in (0, 8)
+    ]
+
+
+def make_chr():
+    bg = [bytes(16)] * 256
+    spr = [bytes(16)] * 256
+    for char, rows in FONT.items():
+        pixels = ["0" + "".join("3" if r & (16 >> x) else "0" for x in range(5)) + "00" for r in rows]
+        bg[ord(char)] = tile(pixels + ["0" * 8])
+
+    def radius2(x, y):
+        return (x - 7.5) ** 2 + (y - 7.5) ** 2
+
+    bg[TILE_PATH] = tile(["11111111"] * 8)
+    bg[TILE_BASE:TILE_BASE + 4] = block(lambda x, y: 3 if 5 <= x <= 10 and y >= 8 else (2 if y >= 2 else 0))
+    bg[TILE_SLOT:TILE_SLOT + 4] = block(lambda x, y: 1 if (x in (1, 14) or y in (1, 14)) and 0 < x < 15 and 0 < y < 15 else 0)
+    bg[TILE_TOWER:TILE_TOWER + 4] = block(lambda x, y: 2 if radius2(x, y) <= 49 else 0)
+    bg[TILE_ICON] = tile(["00222200", "02222220", "22222222", "22222222",
+                          "22222222", "22222222", "02222220", "00222200"])
+    spr[SPR_ENEMY] = tile(["11111111"] * 8)
+    spr[SPR_SHOT] = tile(["00000000", "00000000", "00011000", "00111100",
+                          "00111100", "00011000", "00000000", "00000000"])
+    spr[SPR_CURSOR] = tile(["11110000", "10000000", "10000000", "10000000",
+                            "00000000", "00000000", "00000000", "00000000"])
+    return b"".join(bg + spr)
+
+
+class Screen:
+    def __init__(self):
+        self.tiles = bytearray(b" " * 960)
+        self.attr = bytearray(64)
+
+    def text(self, row, col, string):
+        self.tiles[row * 32 + col:row * 32 + col + len(string)] = string.encode()
+
+    def center(self, row, string):
+        self.text(row, (32 - len(string)) // 2, string)
+
+    def block(self, bx, by, tiles, palette=0):
+        for i, t in enumerate(tiles):
+            self.tiles[(by * 2 + i // 2) * 32 + bx * 2 + i % 2] = t
+        shift = (by % 2) * 4 + (bx % 2) * 2
+        index = by // 2 * 8 + bx // 2
+        self.attr[index] = self.attr[index] & ~(3 << shift) | palette << shift
+
+    def data(self):
+        return bytes(self.tiles) + bytes(self.attr)
+
+
+def read_level(path):
+    rows = [l.strip() for l in path.read_text().splitlines() if l.strip() and not l.startswith(";")]
+    if len(rows) != ROWS or any(len(r) != COLS for r in rows):
+        sys.exit(f"{path}: o mapa precisa ter {COLS}x{ROWS}")
+    return rows
+
+
+def trace_path(rows):
+    """Segue o caminho da borda esquerda até a base."""
+    walk = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c in "#B"}
+    starts = [(x, y) for x, y in walk if x == 0]
+    if len(starts) != 1:
+        sys.exit("o caminho precisa de uma única entrada na borda esquerda")
+    cells, seen = [starts[0]], {starts[0]}
+    while rows[cells[-1][1]][cells[-1][0]] != "B":
+        x, y = cells[-1]
+        nxt = [p for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if p in walk and p not in seen]
+        if len(nxt) != 1:
+            sys.exit(f"caminho interrompido ou ramificado em {(x, y)}")
+        cells.append(nxt[0])
+        seen.add(nxt[0])
+    if seen != walk:
+        sys.exit("há blocos de caminho fora do trajeto")
+    segments = []
+    for (ax, ay), (bx, by) in zip(cells, cells[1:]):
+        step = (bx - ax, by - ay)
+        if segments and segments[-1][0] == step and segments[-1][1] + 16 <= 255:
+            segments[-1][1] += 16
+        else:
+            segments.append([step, 16])
+    return cells, segments
+
+
+def center(cell):
+    return cell[0] * 16 + 8, (cell[1] + TOP) * 16 + 8
+
+
+def neighbor(slots, i, dx, dy):
+    """Espaço mais próximo na direção; sem nenhum, fica no mesmo."""
+    x, y = slots[i]
+    options = []
+    for j, (ox, oy) in enumerate(slots):
+        ahead = (ox - x) * dx + (oy - y) * dy
+        side = abs((ox - x) * dy) + abs((oy - y) * dx)
+        if ahead > 0:
+            options.append((ahead + 2 * side, j))
+    return min(options)[1] if options else i
+
+
+def table(name, values):
+    return f"{name}:\n    .byte " + ", ".join(str(v) for v in values) + "\n"
+
+
+def main():
+    level, out = Path(sys.argv[1]), Path(sys.argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+    rows = read_level(level)
+    cells, segments = trace_path(rows)
+    slots = [(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == "o"]
+
+    game = Screen()
+    game.text(1, HUD_COL, HUD_TEXT)
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c == "#":
+                game.block(x, y + TOP, [TILE_PATH] * 4)
+            elif c == "B":
+                game.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4))
+            elif c == "o":
+                game.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=3)
+
+    screens = {"game": game}
+    for name, message in (("title", "NESTOWER"), ("win", "VITORIA"), ("lose", "DERROTA")):
+        screen = Screen()
+        screen.center(12, message)
+        screen.center(18, "APERTE START")
+        screens[name] = screen
+    for name, screen in screens.items():
+        (out / f"{name}.nam").write_bytes(screen.data())
+    (out / "tiles.chr").write_bytes(make_chr())
+
+    start_x, start_y = center(cells[0])
+    constants = {
+        "SLOT_COUNT": len(slots), "SEGMENT_COUNT": len(segments),
+        "START_X": start_x, "START_Y": start_y,
+        "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON,
+        "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,
+        "HUD_LIVES_COL": HUD_COL + HUD_TEXT.index("0"),
+        "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
+        "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("0/"),
+    }
+    (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items()))
+    (out / "path.inc").write_text(
+        table("segment_dx", [s[0][0] & 255 for s in segments])
+        + table("segment_dy", [s[0][1] & 255 for s in segments])
+        + table("segment_length", [s[1] for s in segments]))
+
+    pixels = [center(s) for s in slots]
+    address = [0x2000 + (y + TOP) * 64 + x * 2 for x, y in slots]
+    (out / "slots_xy.inc").write_text(
+        table("slot_x", [p[0] for p in pixels]) + table("slot_y", [p[1] for p in pixels]))
+    (out / "slots.inc").write_text(
+        '.include "slots_xy.inc"\n'
+        + table("slot_nt_lo", [a & 255 for a in address])
+        + table("slot_nt_hi", [a >> 8 for a in address])
+        + table("slot_attr", [(y + TOP) // 2 * 8 + x // 2 for x, y in slots])
+        + table("slot_attr_mask", [3 << (((y + TOP) % 2) * 4 + (x % 2) * 2) for x, y in slots])
+        + table("slot_up", [neighbor(slots, i, 0, -1) for i in range(len(slots))])
+        + table("slot_down", [neighbor(slots, i, 0, 1) for i in range(len(slots))])
+        + table("slot_left", [neighbor(slots, i, -1, 0) for i in range(len(slots))])
+        + table("slot_right", [neighbor(slots, i, 1, 0) for i in range(len(slots))]))
+    print(f"mapa: {len(slots)} espaços, {len(segments)} trechos, {sum(s[1] for s in segments)} px")
+
+
+if __name__ == "__main__":
+    main()

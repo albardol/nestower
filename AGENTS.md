@@ -27,14 +27,12 @@ src/            código (.s)
   main.s        reset, loop principal, NMI
   ppu.s         acesso à PPU e buffer de VRAM
   input.s       leitura dos controles
-  audio.s       motor de som
 include/        constantes e macros (.inc)
 assets/
   chr/          tiles e sprites (.chr)
   maps/         nametables e dados de fases
-  audio/        música e efeitos
 tools/          scripts de conversão
-tests/          testes (scripts Lua do Mesen)
+tests/          testes
 nrom.cfg        configuração do linker
 Makefile
 ```
@@ -90,14 +88,13 @@ São só 2 KB de RAM. Reserve memória com `.res` nos segmentos, sem endereços 
 - Um quadro NTSC tem cerca de 29780 ciclos de CPU.
 - Não há multiplicação nem divisão em hardware: use shifts e tabelas.
 - Não há ponto flutuante: use ponto fixo 8.8 para posição e velocidade.
-- Se usar samples DMC, a leitura do controle precisa ser protegida contra o conflito de DMA.
 
 ## Arquitetura
 
 - **Loop principal:** espera o NMI → lê o controle → atualiza a lógica → monta sprites e buffer de VRAM.
-- **NMI:** salva A, X e Y; faz OAM DMA; descarrega o buffer; restaura o scroll; atualiza o áudio; restaura os registradores.
+- **NMI:** salva A, X e Y; faz OAM DMA; descarrega o buffer; restaura o scroll; restaura os registradores.
 - O NMI deve terminar o trabalho de PPU dentro do vblank. Se o quadro atrasar, ele não pode enviar um buffer incompleto.
-- O estado do jogo (título, partida, pausa, fim) é controlado por uma máquina de estados com tabela de saltos.
+- O estado do jogo (título, partida, vitória, derrota) é controlado por uma máquina de estados com tabela de saltos.
 - Entidades usam *struct of arrays* (`enemy_x`, `enemy_y`, ...), indexadas por X ou Y.
 
 ## Convenções de código

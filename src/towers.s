@@ -1,0 +1,405 @@
+; Construção, mira e projéteis
+.include "common.inc"
+.import vbuf_start, vbuf_put, kill_enemy
+.export update_build, update_towers, update_shots
+
+.segment "CODE"
+; Seletor de espaço e menu de construção.
+; Altera: A, X, Y, tmp0-tmp2
+.proc update_build
+    lda menu_open
+    bne @menu
+
+    ldx cursor
+    lda pad1_new
+    and #PAD_UP
+    beq :+
+    lda slot_up, x
+    sta cursor
+:   lda pad1_new
+    and #PAD_DOWN
+    beq :+
+    lda slot_down, x
+    sta cursor
+:   lda pad1_new
+    and #PAD_LEFT
+    beq :+
+    lda slot_left, x
+    sta cursor
+:   lda pad1_new
+    and #PAD_RIGHT
+    beq :+
+    lda slot_right, x
+    sta cursor
+:   lda pad1_new
+    and #PAD_A
+    beq @done
+    ldx cursor
+    lda tower_type, x
+    bne @done
+    lda #1
+    sta menu_open
+    sta menu_dirty
+    lda #0
+    sta menu_sel
+@done:
+    rts
+
+@menu:
+    lda #1
+    sta menu_dirty      ; o dinheiro pode ter mudado
+    lda pad1_new
+    and #PAD_LEFT|PAD_UP
+    beq :+
+    lda #0
+    sta menu_sel
+:   lda pad1_new
+    and #PAD_RIGHT|PAD_DOWN
+    beq :+
+    lda #1
+    sta menu_sel
+:   lda pad1_new
+    and #PAD_B
+    bne @close
+    lda pad1_new
+    and #PAD_A
+    beq @done
+    ldy menu_sel
+    lda money
+    sec
+    sbc tower_cost, y
+    tax
+    lda money+1
+    sbc #0
+    bcc @done           ; sem dinheiro
+    sta money+1
+    stx money
+    ldx cursor
+    iny
+    tya
+    sta tower_type, x
+    lda #0
+    sta tower_cooldown, x
+    lda #1
+    sta hud_dirty
+    jsr draw_tower
+@close:
+    lda #0
+    sta menu_open
+    rts
+.endproc
+
+; Põe no buffer os 4 tiles e o atributo da torre nova.
+; Entrada: X = espaço
+; Altera:  A, X, Y, tmp0-tmp2
+.proc draw_tower
+    stx tmp1
+    ldy slot_nt_lo, x
+    lda slot_nt_hi, x
+    tax
+    lda #2
+    jsr vbuf_start
+    lda #TILE_TOWER
+    jsr vbuf_put
+    lda #TILE_TOWER+1
+    jsr vbuf_put
+    ldx tmp1
+    lda slot_nt_lo, x
+    clc
+    adc #32             ; os espaços nunca cruzam uma página aqui
+    tay
+    lda slot_nt_hi, x
+    tax
+    lda #2
+    jsr vbuf_start
+    lda #TILE_TOWER+2
+    jsr vbuf_put
+    lda #TILE_TOWER+3
+    jsr vbuf_put
+
+    ldx tmp1
+    ldy slot_attr, x    ; índice na tabela de atributos
+    lda tower_type, x
+    tax
+    lda palette_all, x
+    ldx tmp1
+    and slot_attr_mask, x
+    sta tmp2
+    lda slot_attr_mask, x
+    eor #$FF
+    and attr_shadow, y
+    ora tmp2
+    sta attr_shadow, y
+    sta tmp2
+    tya
+    clc
+    adc #$C0
+    tay
+    ldx #$23
+    lda #1
+    jsr vbuf_start
+    lda tmp2
+    jmp vbuf_put
+.endproc
+
+; Cada torre pronta mira o inimigo mais avançado no alcance.
+; Altera: A, X, Y, tmp0-tmp4
+.proc update_towers
+    ldx #SLOT_COUNT-1
+@tower:
+    lda tower_type, x
+    beq @skip
+    lda tower_cooldown, x
+    beq @ready
+    dec tower_cooldown, x
+    bne @skip
+@ready:
+    lda shot_active, x
+    bne @skip
+    jsr find_target     ; Y = alvo, ou negativo
+    bmi @skip
+    tya
+    sta shot_target, x
+    lda slot_x, x
+    sta shot_x, x
+    lda slot_y, x
+    sta shot_y, x
+    lda #1
+    sta shot_active, x
+    ldy tower_type, x
+    lda tower_delay-1, y
+    sta tower_cooldown, x
+@skip:
+    dex
+    bpl @tower
+    rts
+.endproc
+
+; Entrada: X = torre
+; Saída:   Y = inimigo escolhido ou $FF
+; Altera:  A, Y, tmp0-tmp4
+.proc find_target
+    lda #$FF
+    sta tmp0            ; melhor até agora
+    lda #0
+    sta tmp1            ; distância do melhor (16 bits)
+    sta tmp2
+    ldy #MAX_ENEMIES-1
+@enemy:
+    lda enemy_alive, y
+    beq @skip
+    lda enemy_x, y
+    sec
+    sbc slot_x, x
+    bcs :+
+    eor #$FF
+    adc #1
+:   cmp #TOWER_RANGE+1
+    bcs @skip
+    sta tmp3
+    lda enemy_y, y
+    sec
+    sbc slot_y, x
+    bcs :+
+    eor #$FF
+    adc #1
+:   cmp #TOWER_RANGE+1
+    bcs @skip
+    sta tmp5            ; |dy|
+    stx tmp4
+    ldx tmp5
+    lda square_lo, x
+    ldx tmp3            ; |dx|
+    clc
+    adc square_lo, x
+    pha
+    lda square_hi, x
+    ldx tmp5
+    adc square_hi, x
+    sta tmp5            ; tmp5:tmp3 = dx² + dy²
+    pla
+    sta tmp3
+    ldx tmp4
+    ; dx² + dy² <= alcance² ?
+    lda #<(TOWER_RANGE*TOWER_RANGE)
+    cmp tmp3
+    lda #>(TOWER_RANGE*TOWER_RANGE)
+    sbc tmp5
+    bcc @skip
+    lda tmp1
+    cmp enemy_dist_lo, y
+    lda tmp2
+    sbc enemy_dist_hi, y
+    bcs @skip
+    lda enemy_dist_lo, y
+    sta tmp1
+    lda enemy_dist_hi, y
+    sta tmp2
+    sty tmp0
+@skip:
+    dey
+    bpl @enemy
+    ldy tmp0
+    rts
+.endproc
+
+; Projéteis perseguem o alvo em linha reta, 1 px por passo.
+; Altera: A, X, Y, tmp0-tmp5
+.proc update_shots
+    ldx #SLOT_COUNT-1
+@shot:
+    lda shot_active, x
+    beq @skip
+    jsr move_shot
+@skip:
+    dex
+    bpl @shot
+    rts
+.endproc
+
+; Entrada: X = projétil
+.proc move_shot
+    ldy shot_target, x
+    ; tmp0 = |dx|, tmp2 = sentido x; tmp1 = |dy|, tmp3 = sentido y
+    lda #1
+    sta tmp2
+    sta tmp3
+    lda enemy_x, y
+    sec
+    sbc shot_x, x
+    bcs :+
+    eor #$FF
+    adc #1
+    dec tmp2
+    dec tmp2
+:   sta tmp0
+    lda enemy_y, y
+    sec
+    sbc shot_y, x
+    bcs :+
+    eor #$FF
+    adc #1
+    dec tmp3
+    dec tmp3
+:   sta tmp1
+
+    lda tmp0            ; chegou?
+    cmp #PROJECTILE_SPEED+1
+    bcs @move
+    lda tmp1
+    cmp #PROJECTILE_SPEED+1
+    bcs @move
+    jmp hit
+
+@move:
+    ldy #PROJECTILE_SPEED
+    lda tmp0
+    cmp tmp1
+    bcc @steep
+    lsr a
+    sta tmp4            ; erro
+@flat:
+    lda shot_x, x
+    clc
+    adc tmp2
+    sta shot_x, x
+    lda tmp4
+    clc
+    adc tmp1
+    bcs @flat_step
+    cmp tmp0
+    bcc @flat_next
+@flat_step:
+    sbc tmp0
+    sta tmp4
+    lda shot_y, x
+    clc
+    adc tmp3
+    sta shot_y, x
+    jmp @flat_end
+@flat_next:
+    sta tmp4
+@flat_end:
+    dey
+    bne @flat
+    rts
+@steep:
+    lda tmp1
+    lsr a
+    sta tmp4
+@tall:
+    lda shot_y, x
+    clc
+    adc tmp3
+    sta shot_y, x
+    lda tmp4
+    clc
+    adc tmp0
+    bcs @tall_step
+    cmp tmp1
+    bcc @tall_next
+@tall_step:
+    sbc tmp1
+    sta tmp4
+    lda shot_x, x
+    clc
+    adc tmp2
+    sta shot_x, x
+    jmp @tall_end
+@tall_next:
+    sta tmp4
+@tall_end:
+    dey
+    bne @tall
+    rts
+.endproc
+
+; Aplica o dano; recompensa se o alvo morrer.
+; Entrada: X = projétil (preservado)
+.proc hit
+    lda #0
+    sta shot_active, x
+    stx tmp5
+    ldy tower_type, x
+    lda tower_damage-1, y
+    sta tmp0
+    ldy shot_target, x
+    lda enemy_hp, y
+    sec
+    sbc tmp0
+    beq @dead
+    bcc @dead
+    sta enemy_hp, y
+    rts
+@dead:
+    tya
+    tax                 ; X = inimigo
+    ldy enemy_type, x
+    lda money
+    clc
+    adc enemy_reward, y
+    sta money
+    bcc :+
+    inc money+1
+:   lda #1
+    sta hud_dirty
+    jsr kill_enemy
+    ldx tmp5
+    rts
+.endproc
+
+.segment "RODATA"
+tower_cost:   .byte TOWER_RAPID_COST, TOWER_STRONG_COST
+tower_damage: .byte TOWER_RAPID_DAMAGE, TOWER_STRONG_DAMAGE
+tower_delay:  .byte TOWER_RAPID_COOLDOWN, TOWER_STRONG_COOLDOWN
+enemy_reward: .byte ENEMY_WEAK_REWARD, ENEMY_STRONG_REWARD
+palette_all:  .byte $FF, $55, $AA
+square_lo:
+.repeat TOWER_RANGE+1, i
+    .byte <(i*i)
+.endrepeat
+square_hi:
+.repeat TOWER_RANGE+1, i
+    .byte >(i*i)
+.endrepeat
+.include "slots.inc"
