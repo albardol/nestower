@@ -402,4 +402,3 @@ square_hi:
 .repeat TOWER_RANGE+1, i
     .byte >(i*i)
 .endrepeat
-.include "slots.inc"

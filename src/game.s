@@ -1,12 +1,15 @@
-; Partida: ondas e inimigos
+; Partida: fases, ondas e inimigos
 .include "common.inc"
 .import load_screen, update_build, update_towers, update_shots
-.export new_game, update_play, kill_enemy
+.export start_phase, update_play, kill_enemy
 
 .segment "CODE"
-; Zera a partida e mostra o mapa.
+; Começa a fase "level" com as vidas atuais e mostra o mapa.
 ; Altera: A, X, Y, ptr
-.proc new_game
+.proc start_phase
+    lda lives
+    sta lives_start
+    jsr load_level
     ldx #MAX_ENEMIES-1
     lda #0
 @enemies:
@@ -30,12 +33,30 @@
     sta money
     lda #>START_MONEY
     sta money+1
-    lda #START_LIVES
-    sta lives
     lda #STATE_PLAY
     jsr load_screen
     lda #1
     sta hud_dirty
+    rts
+.endproc
+
+; Copia os dados da fase da ROM para a RAM.
+; Altera: A, X, Y, ptr
+.proc load_level
+    lda level
+    asl a
+    tax
+    lda level_data, x
+    sta ptr
+    lda level_data+1, x
+    sta ptr+1
+    ldy #0
+@copy:
+    lda (ptr), y
+    sta level_ram, y
+    iny
+    cpy #<LEVEL_SIZE
+    bne @copy
     rts
 .endproc
 
@@ -120,13 +141,18 @@
 @create:
     tya
     sta enemy_type, x
+    sty tmp0
+    lda level
+    asl a
+    ora tmp0            ; índice = fase * 2 + tipo
+    tay
     lda enemy_start_hp, y
     sta enemy_hp, x
     lda #1
     sta enemy_alive, x
-    lda #START_X
+    lda start_x
     sta enemy_x, x
-    lda #START_Y
+    lda start_y
     sta enemy_y, x
     lda #0
     sta enemy_frac, x
@@ -169,7 +195,7 @@
     dec enemy_left, x
     bne @skip
     iny
-    cpy #SEGMENT_COUNT
+    cpy segment_count
     beq @base
     tya
     sta enemy_seg, x
@@ -211,7 +237,7 @@
     rts
 .endproc
 
-; Fecha a onda quando não sobra inimigo; depois da última, vitória.
+; Fecha a onda quando não sobra inimigo; depois da última, conclui a fase.
 .proc end_wave
     lda wave_active
     beq @done
@@ -229,6 +255,12 @@
 @done:
     rts
 @win:
+    ldx level
+    cpx #LEVEL_COUNT-1
+    beq @victory
+    lda #STATE_CLEAR
+    jmp load_screen
+@victory:
     lda #STATE_WIN
     jmp load_screen
 .endproc
@@ -236,6 +268,14 @@
 .segment "RODATA"
 wave_weak:      .byte WAVE_WEAK_LIST
 wave_strong:    .byte WAVE_STRONG_LIST
-enemy_start_hp: .byte ENEMY_WEAK_HP, ENEMY_STRONG_HP
+enemy_start_hp: .byte ENEMY_HP_LIST
+.assert * - enemy_start_hp = LEVEL_COUNT*2, error, "um par de vidas por fase"
 enemy_speed:    .byte ENEMY_WEAK_SPEED, ENEMY_STRONG_SPEED
-.include "path.inc"
+level_data:
+    .word level_1, level_2, level_3, level_4, level_5, level_6
+level_1: .incbin "level1.bin"
+level_2: .incbin "level2.bin"
+level_3: .incbin "level3.bin"
+level_4: .incbin "level4.bin"
+level_5: .incbin "level5.bin"
+level_6: .incbin "level6.bin"

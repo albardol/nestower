@@ -122,4 +122,3 @@ OAM_SHIFT = 23*4     ; muda a prioridade a cada quadro
 corner_x:    .byte <-8, 0, <-8, 0
 corner_y:    .byte <-8, <-8, 0, 0
 corner_attr: .byte $03, $43, $83, $C3
-.include "slots_xy.inc"

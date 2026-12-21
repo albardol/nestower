@@ -9,8 +9,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import gen_assets  # noqa: E402
 
 ROM = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "build/nestower.nes").read_bytes()
-ROWS = gen_assets.read_level(ROOT / "assets/maps/level.txt")
-SLOTS = [(x, y) for y, r in enumerate(ROWS) for x, c in enumerate(r) if c == "o"]
+LEVELS = gen_assets.read_levels(ROOT / "assets/maps")
 
 
 class RomTest(unittest.TestCase):
@@ -28,29 +27,41 @@ class RomTest(unittest.TestCase):
 
 
 class MapTest(unittest.TestCase):
-    def test_path_is_single_and_ends_at_base(self):
-        cells, _ = gen_assets.trace_path(ROWS)
-        x, y = cells[-1]
-        self.assertEqual(ROWS[y][x], "B")
+    def each_level(self):
+        for number, rows in enumerate(LEVELS, 1):
+            with self.subTest(fase=number):
+                cells, segments = gen_assets.trace_path(rows)
+                yield rows, cells, segments, gen_assets.find_slots(rows)
+
+    def test_six_distinct_levels(self):
+        self.assertEqual(len({tuple(rows) for rows in LEVELS}), 6)
+
+    def test_path_ends_at_base(self):
+        for rows, cells, segments, _ in self.each_level():
+            x, y = cells[-1]
+            self.assertEqual(rows[y][x], "B")
+            self.assertLessEqual(len(segments), gen_assets.MAX_SEGMENTS)
 
     def test_ten_slots(self):
-        self.assertEqual(len(SLOTS), 10)
+        for *_, slots in self.each_level():
+            self.assertEqual(len(slots), 10)
 
     def test_every_slot_reaches_the_path(self):
-        cells, _ = gen_assets.trace_path(ROWS)
-        for x, y in SLOTS:
-            self.assertTrue(any((x - a) ** 2 + (y - b) ** 2 <= (40 / 16) ** 2 for a, b in cells))
+        for _, cells, _, slots in self.each_level():
+            for x, y in slots:
+                self.assertTrue(any((x - a) ** 2 + (y - b) ** 2 <= (40 / 16) ** 2 for a, b in cells), (x, y))
 
-    def test_every_slot_is_selectable(self):
-        seen, pending = {0}, [0]
-        while pending:
-            i = pending.pop()
-            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-                j = gen_assets.neighbor(SLOTS, i, dx, dy)
-                if j not in seen:
-                    seen.add(j)
-                    pending.append(j)
-        self.assertEqual(seen, set(range(len(SLOTS))))
+    def test_every_slot_is_selectable_from_the_first(self):
+        for *_, slots in self.each_level():
+            seen, pending = {0}, [0]
+            while pending:
+                i = pending.pop()
+                for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                    j = gen_assets.neighbor(slots, i, dx, dy)
+                    if j not in seen:
+                        seen.add(j)
+                        pending.append(j)
+            self.assertEqual(seen, set(range(len(slots))))
 
 
 if __name__ == "__main__":

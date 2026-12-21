@@ -13,9 +13,9 @@ GEN   := $(BUILD)/.generated
 
 all: $(ROM)
 
-$(GEN): tools/gen_assets.py assets/maps/level.txt
+$(GEN): tools/gen_assets.py $(wildcard assets/maps/level*.txt)
 	@mkdir -p $(BUILD)
-	$(PYTHON) tools/gen_assets.py assets/maps/level.txt $(BUILD)
+	$(PYTHON) tools/gen_assets.py assets/maps $(BUILD)
 	@touch $@
 
 $(BUILD)/%.o: src/%.s $(INC) $(GEN)

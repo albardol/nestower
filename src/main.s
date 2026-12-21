@@ -1,7 +1,7 @@
 ; Reset, NMI, loop principal e máquina de estados
 .include "common.inc"
 .import read_pad1, ppu_init, load_screen, wait_frame, vram_flush
-.import new_game, update_play, update_hud, draw_sprites, clear_oam
+.import start_phase, update_play, update_hud, draw_sprites, clear_oam
 
 .segment "HEADER"
     .byte "NES", $1A
@@ -76,25 +76,55 @@
     rts                 ; salto pela tabela
 .segment "RODATA"
 table:
-    .word update_title-1, update_play-1, update_end-1, update_end-1
+    .word update_title-1, update_play-1, update_win-1, update_lose-1, update_clear-1
 .segment "CODE"
 .endproc
 
-.proc update_title
+; Saída: Z = 0 se Start foi apertado neste quadro
+.proc start_pressed
     lda pad1_new
     and #PAD_START
+    rts
+.endproc
+
+.proc update_title
+    jsr start_pressed
     beq @done
-    jsr new_game
+    lda #0
+    sta level
+    lda #START_LIVES
+    sta lives
+    jsr start_phase
 @done:
     rts
 .endproc
 
-.proc update_end
-    lda pad1_new
-    and #PAD_START
+.proc update_win
+    jsr start_pressed
     beq @done
     lda #STATE_TITLE
     jsr load_screen
+@done:
+    rts
+.endproc
+
+; Repete a fase com as vidas que o jogador tinha ao entrar nela.
+.proc update_lose
+    jsr start_pressed
+    beq @done
+    lda lives_start
+    sta lives
+    jsr start_phase
+@done:
+    rts
+.endproc
+
+; As vidas seguem para a próxima fase.
+.proc update_clear
+    jsr start_pressed
+    beq @done
+    inc level
+    jsr start_phase
 @done:
     rts
 .endproc

@@ -44,12 +44,24 @@
     jsr wait_frame      ; o NMI aplica a máscara desligada
 
     lda state
+    cmp #STATE_PLAY     ; a partida usa o mapa da fase
+    bne @fixed
+    lda level
+    asl a
+    tax
+    lda level_screens, x
+    sta ptr
+    lda level_screens+1, x
+    sta ptr+1
+    bne @write          ; endereço na ROM: nunca é zero
+@fixed:
     asl a
     tax
     lda screens, x
     sta ptr
     lda screens+1, x
     sta ptr+1
+@write:
     bit PPUSTATUS
     lda #$20
     sta PPUADDR
@@ -147,7 +159,9 @@
 
 .segment "RODATA"
 screens:
-    .word screen_title, screen_game, screen_win, screen_lose
+    .word screen_title, 0, screen_win, screen_lose, screen_clear
+level_screens:
+    .word screen_1, screen_2, screen_3, screen_4, screen_5, screen_6
 
 palettes:
     ; fundo: caminho e texto, torre rápida, torre forte, apagado
@@ -156,6 +170,12 @@ palettes:
     .byte $0F,$2A,$2A,$2A,  $0F,$16,$16,$16,  $0F,$30,$30,$30,  $0F,$38,$38,$38
 
 screen_title: .incbin "title.nam"
-screen_game:  .incbin "game.nam"
 screen_win:   .incbin "win.nam"
 screen_lose:  .incbin "lose.nam"
+screen_clear: .incbin "clear.nam"
+screen_1:     .incbin "level1.nam"
+screen_2:     .incbin "level2.nam"
+screen_3:     .incbin "level3.nam"
+screen_4:     .incbin "level4.nam"
+screen_5:     .incbin "level5.nam"
+screen_6:     .incbin "level6.nam"

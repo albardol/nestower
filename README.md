@@ -16,9 +16,11 @@ make run      # abre no fceux; use EMULATOR=... para outro emulador
 
 | Botão | Ação |
 |---|---|
-| Start | começa o jogo, chama a próxima onda, volta ao título |
+| Start | começa o jogo, chama a próxima onda, avança ou repete a fase |
 | Direcional | escolhe o espaço de torre (ou a torre, no menu) |
 | A | abre o menu de construção; confirma a torre |
 | B | fecha o menu |
 
-O balanceamento fica em `include/balance.inc` e o mapa em `assets/maps/level.txt`.
+São 6 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fase.
+
+O balanceamento fica em `include/balance.inc` e os mapas em `assets/maps/`.

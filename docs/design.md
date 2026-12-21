@@ -4,11 +4,34 @@ Tower defense simplificado para NES, em uma única tela.
 
 ## Fluxo de telas
 
-Título "NESTOWER" → partida → "VITORIA" ou "DERROTA" → Start volta ao título.
+Título "NESTOWER" → fase 1 → ... → fase 6.
+
+- Ao concluir uma fase: "FASE CONCLUIDA"; Start começa a próxima.
+- Ao concluir a fase 6: "VITORIA"; Start volta ao título.
+- Ao perder: "DERROTA"; Start repete a mesma fase.
 
 Os textos na tela não têm acentos.
 
-## Mapa
+## Fases
+
+São 6 fases, cada uma com um mapa e 5 ondas.
+
+- As vidas seguem de uma fase para a outra. Ao repetir uma fase, voltam ao valor que tinham na entrada.
+- Dinheiro, torres e ondas reiniciam a cada fase.
+- A vida dos inimigos cresce a cada fase; velocidade e recompensa não mudam.
+
+| Fase | Mapa | Fraco | Resistente |
+|---|---|---|---|
+| 1 | caracol horário | 3 | 20 |
+| 2 | zigue-zague horizontal | 4 | 24 |
+| 3 | zigue-zague vertical | 4 | 28 |
+| 4 | caracol anti-horário | 5 | 32 |
+| 5 | U duplo | 5 | 36 |
+| 6 | S curto | 6 | 40 |
+
+Os mapas estão em `assets/maps/`. Todos têm 10 espaços de torre.
+
+## Mapa da fase 1
 
 Caminho em caracol no sentido horário, do canto superior esquerdo até a base no centro, com 10 espaços de torre nas faixas livres. O esboço abaixo mostra o formato, não a grade final.
 
@@ -26,7 +49,7 @@ E = entrada   B = base   . = área livre
 
 ## Regras
 
-- O objetivo é sobreviver a 5 ondas com 5 vidas.
+- O objetivo é sobreviver às 5 ondas de cada uma das 6 fases, começando com 5 vidas.
 - Cada inimigo que chega à base tira 1 vida.
 - Start chama a próxima onda.
 - O dinheiro inicial é 150; só se ganha dinheiro matando inimigos.
@@ -62,8 +85,8 @@ Sprites quadrados de 8×8 em duas cores.
 
 | Inimigo | Vida | Velocidade | Recompensa |
 |---|---|---|---|
-| Fraco | 3 | 40 px/s | 5 |
-| Resistente | 20 | 20 px/s | 15 |
+| Fraco | ver Fases | 40 px/s | 5 |
+| Resistente | ver Fases | 20 px/s | 15 |
 
 ## Ondas
 
@@ -80,7 +103,7 @@ Sprites quadrados de 8×8 em duas cores.
 
 ## HUD
 
-No topo: vidas, dinheiro e onda (`VIDA 5  $150  ONDA 1/5`).
+No topo: fase, vidas, dinheiro e onda (`FASE 1  VIDA 5  $150  ONDA 1/5`).
 
 ## Requisitos técnicos
 
@@ -89,4 +112,4 @@ No topo: vidas, dinheiro e onda (`VIDA 5  $150  ONDA 1/5`).
 
 ## Fora do escopo
 
-Pontuação, progressão, som e pausa.
+Pontuação, progressão de torres ou melhorias, salvamento, som e pausa.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Gera CHR, nametables e tabelas do mapa (tudo arte original).
+"""Gera CHR, nametables e tabelas das fases (tudo arte original).
 
-Uso: gen_assets.py <level.txt> <pasta de saída>
+Uso: gen_assets.py <pasta dos mapas> <pasta de saída>
 """
 import sys
 from pathlib import Path
@@ -11,8 +11,11 @@ TOP = 2  # blocos de 16 px reservados ao HUD
 
 TILE_PATH, TILE_BASE, TILE_SLOT, TILE_TOWER, TILE_ICON = 1, 2, 6, 10, 14
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR = 0, 1, 2
-HUD_COL = 5
-HUD_TEXT = "VIDA 0  $000  ONDA 0/5"
+HUD_COL = 1
+HUD_TEXT = "FASE 0  VIDA 0  $000  ONDA 0/5"
+LEVEL_COUNT = 6
+SLOT_COUNT = 10
+MAX_SEGMENTS = 32
 
 # fonte 5x7, uma linha por número
 FONT = {
@@ -151,69 +154,81 @@ def neighbor(slots, i, dx, dy):
     return min(options)[1] if options else i
 
 
-def table(name, values):
-    return f"{name}:\n    .byte " + ", ".join(str(v) for v in values) + "\n"
+def read_levels(folder):
+    return [read_level(folder / f"level{n}.txt") for n in range(1, LEVEL_COUNT + 1)]
 
 
-def main():
-    level, out = Path(sys.argv[1]), Path(sys.argv[2])
-    out.mkdir(parents=True, exist_ok=True)
-    rows = read_level(level)
+def find_slots(rows):
+    return [(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == "o"]
+
+
+def build_level(number, rows):
+    """Devolve a tela da fase e o registro que o jogo copia para a RAM."""
     cells, segments = trace_path(rows)
-    slots = [(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == "o"]
+    slots = find_slots(rows)
+    if len(slots) != SLOT_COUNT:
+        sys.exit(f"fase {number}: são {len(slots)} espaços, precisam ser {SLOT_COUNT}")
+    if len(segments) > MAX_SEGMENTS:
+        sys.exit(f"fase {number}: caminho com trechos demais")
 
-    game = Screen()
-    game.text(1, HUD_COL, HUD_TEXT)
+    screen = Screen()
+    screen.text(1, HUD_COL, HUD_TEXT.replace("FASE 0", f"FASE {number}"))
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c == "#":
-                game.block(x, y + TOP, [TILE_PATH] * 4)
+                screen.block(x, y + TOP, [TILE_PATH] * 4)
             elif c == "B":
-                game.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4))
+                screen.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4))
             elif c == "o":
-                game.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=3)
+                screen.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=3)
 
-    screens = {"game": game}
-    for name, message in (("title", "NESTOWER"), ("win", "VITORIA"), ("lose", "DERROTA")):
+    def pad(values):
+        return values + [0] * (MAX_SEGMENTS - len(values))
+
+    pixels = [center(s) for s in slots]
+    address = [0x2000 + (y + TOP) * 64 + x * 2 for x, y in slots]
+    # a ordem precisa ser a mesma de level_ram em src/ram.s
+    record = [*center(cells[0]), len(segments)]
+    record += pad([s[0][0] & 255 for s in segments])
+    record += pad([s[0][1] & 255 for s in segments])
+    record += pad([s[1] for s in segments])
+    record += [p[0] for p in pixels] + [p[1] for p in pixels]
+    record += [a & 255 for a in address] + [a >> 8 for a in address]
+    record += [(y + TOP) // 2 * 8 + x // 2 for x, y in slots]
+    record += [3 << (((y + TOP) % 2) * 4 + (x % 2) * 2) for x, y in slots]
+    for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        record += [neighbor(slots, i, dx, dy) for i in range(SLOT_COUNT)]
+    print(f"fase {number}: {len(segments)} trechos, {sum(s[1] for s in segments)} px")
+    return screen, bytes(record)
+
+
+def main():
+    maps, out = Path(sys.argv[1]), Path(sys.argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+
+    for number, rows in enumerate(read_levels(maps), 1):
+        screen, record = build_level(number, rows)
+        (out / f"level{number}.nam").write_bytes(screen.data())
+        (out / f"level{number}.bin").write_bytes(record)
+
+    for name, message in (("title", "NESTOWER"), ("win", "VITORIA"), ("lose", "DERROTA"),
+                          ("clear", "FASE CONCLUIDA")):
         screen = Screen()
         screen.center(12, message)
         screen.center(18, "APERTE START")
-        screens[name] = screen
-    for name, screen in screens.items():
         (out / f"{name}.nam").write_bytes(screen.data())
     (out / "tiles.chr").write_bytes(make_chr())
 
-    start_x, start_y = center(cells[0])
     constants = {
-        "SLOT_COUNT": len(slots), "SEGMENT_COUNT": len(segments),
-        "START_X": start_x, "START_Y": start_y,
+        "LEVEL_COUNT": LEVEL_COUNT, "SLOT_COUNT": SLOT_COUNT,
+        "MAX_SEGMENTS": MAX_SEGMENTS, "LEVEL_SIZE": len(record),
         "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON,
         "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,
-        "HUD_LIVES_COL": HUD_COL + HUD_TEXT.index("0"),
+        "HUD_LIVES_COL": HUD_COL + HUD_TEXT.index("VIDA 0") + 5,
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
         "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("0/"),
     }
     (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items()))
-    (out / "path.inc").write_text(
-        table("segment_dx", [s[0][0] & 255 for s in segments])
-        + table("segment_dy", [s[0][1] & 255 for s in segments])
-        + table("segment_length", [s[1] for s in segments]))
-
-    pixels = [center(s) for s in slots]
-    address = [0x2000 + (y + TOP) * 64 + x * 2 for x, y in slots]
-    (out / "slots_xy.inc").write_text(
-        table("slot_x", [p[0] for p in pixels]) + table("slot_y", [p[1] for p in pixels]))
-    (out / "slots.inc").write_text(
-        '.include "slots_xy.inc"\n'
-        + table("slot_nt_lo", [a & 255 for a in address])
-        + table("slot_nt_hi", [a >> 8 for a in address])
-        + table("slot_attr", [(y + TOP) // 2 * 8 + x // 2 for x, y in slots])
-        + table("slot_attr_mask", [3 << (((y + TOP) % 2) * 4 + (x % 2) * 2) for x, y in slots])
-        + table("slot_up", [neighbor(slots, i, 0, -1) for i in range(len(slots))])
-        + table("slot_down", [neighbor(slots, i, 0, 1) for i in range(len(slots))])
-        + table("slot_left", [neighbor(slots, i, -1, 0) for i in range(len(slots))])
-        + table("slot_right", [neighbor(slots, i, 1, 0) for i in range(len(slots))]))
-    print(f"mapa: {len(slots)} espaços, {len(segments)} trechos, {sum(s[1] for s in segments)} px")
 
 
 if __name__ == "__main__":

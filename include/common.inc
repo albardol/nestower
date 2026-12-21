@@ -1,11 +1,12 @@
 .include "nes.inc"
 .include "balance.inc"
-.include "level.inc"       ; gerado: SLOT_COUNT, SEGMENT_COUNT, START_X, START_Y
+.include "level.inc"       ; gerado: LEVEL_COUNT, SLOT_COUNT, MAX_SEGMENTS, LEVEL_SIZE
 
 STATE_TITLE = 0
 STATE_PLAY  = 1
 STATE_WIN   = 2
 STATE_LOSE  = 3
+STATE_CLEAR = 4     ; fase concluída
 
 ; memória (definida em ram.s)
 .globalzp frame_ready, mask_shadow, pad1, pad1_new, pad1_prev
@@ -20,3 +21,7 @@ STATE_LOSE  = 3
 .global enemy_frac, enemy_seg, enemy_left, enemy_dist_lo, enemy_dist_hi
 .global tower_type, tower_cooldown
 .global shot_active, shot_x, shot_y, shot_target
+.global level, lives_start
+.global level_ram, start_x, start_y, segment_count, segment_dx, segment_dy, segment_length
+.global slot_x, slot_y, slot_nt_lo, slot_nt_hi, slot_attr, slot_attr_mask
+.global slot_up, slot_down, slot_left, slot_right

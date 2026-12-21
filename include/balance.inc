@@ -1,6 +1,6 @@
 ; Valores de balanceamento (ver docs/design.md)
 START_MONEY = 150
-START_LIVES = 5           ; um dígito no HUD
+START_LIVES = 5           ; um dígito no HUD; acumulam entre as fases
 
 ; Índice 0 = torre rápida, 1 = torre forte
 TOWER_RAPID_COST      = 50
@@ -13,8 +13,15 @@ TOWER_RANGE           = 40     ; px, no máximo 127
 PROJECTILE_SPEED      = 4      ; px por quadro
 
 ; Índice 0 = inimigo fraco, 1 = resistente
-ENEMY_WEAK_HP       = 3
-ENEMY_STRONG_HP     = 20
+; vida dos inimigos, uma linha por fase (no máximo 255)
+.linecont +
+;                        fraco, resistente
+.define ENEMY_HP_LIST        3, 20, \
+                             4, 24, \
+                             4, 28, \
+                             5, 32, \
+                             5, 36, \
+                             6, 40
 ENEMY_WEAK_SPEED    = 171      ; px/quadro em 1/256 (cerca de 40 px/s)
 ENEMY_STRONG_SPEED  = 85       ; cerca de 20 px/s
 ENEMY_WEAK_REWARD   = 5

@@ -56,3 +56,26 @@ shot_active:    .res SLOT_COUNT    ; um projétil por torre
 shot_x:         .res SLOT_COUNT
 shot_y:         .res SLOT_COUNT
 shot_target:    .res SLOT_COUNT
+level:          .res 1   ; 0 a LEVEL_COUNT-1
+lives_start:    .res 1   ; vidas ao entrar na fase, para repetir
+
+; Dados da fase atual, copiados da ROM (ordem de tools/gen_assets.py)
+level_ram:
+start_x:        .res 1
+start_y:        .res 1
+segment_count:  .res 1
+segment_dx:     .res MAX_SEGMENTS
+segment_dy:     .res MAX_SEGMENTS
+segment_length: .res MAX_SEGMENTS
+slot_x:         .res SLOT_COUNT
+slot_y:         .res SLOT_COUNT
+slot_nt_lo:     .res SLOT_COUNT
+slot_nt_hi:     .res SLOT_COUNT
+slot_attr:      .res SLOT_COUNT
+slot_attr_mask: .res SLOT_COUNT
+slot_up:        .res SLOT_COUNT
+slot_down:      .res SLOT_COUNT
+slot_left:      .res SLOT_COUNT
+slot_right:     .res SLOT_COUNT
+.assert * - level_ram = LEVEL_SIZE, error, "registro de fase com tamanho errado"
+.assert LEVEL_SIZE <= 256, error, "a cópia usa um índice de 8 bits"
