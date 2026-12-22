@@ -524,7 +524,7 @@ tower_delay:
     .byte TOWER_SNIPER_COOLDOWN, TOWER_FREEZER_COOLDOWN
 tower_tile:             ; 3 níveis de 4 tiles por tipo
     .byte TILE_TOWER, TILE_TOWER+12, TILE_TOWER+24, TILE_TOWER+36
-tower_attr:   .byte $00, $55, $AA, $FF     ; paleta = tipo - 1
+tower_attr:   .byte $00, $00, $55, $55     ; verde, verde, azul, azul
 enemy_reward: .byte ENEMY_WEAK_REWARD, ENEMY_STRONG_REWARD
 square_lo:
 .repeat TOWER_RANGE+1, i

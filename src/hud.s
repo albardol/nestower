@@ -161,7 +161,7 @@ MENU_LEN   = 24
 @max:
     ldy tower_type, x
     dey
-    sty tmp3
+    jsr option_palette
     lda #0
     sta tmp5
     ldy #MENU_LEN*TOWER_COUNT
@@ -195,11 +195,13 @@ MENU_LEN   = 24
     rts
 .endproc
 
-; Entrada: Y = tipo - 1 (também é o número da paleta da torre)
+; Entrada: Y = tipo - 1
 ; Saída:   tmp3 = paleta, tmp5 = DIM sem dinheiro ou 0
 ; Altera:  A
 .proc option_palette
-    sty tmp3
+    tya
+    lsr a               ; paleta: 0 = tipos 1 e 2, 1 = tipos 3 e 4
+    sta tmp3
     lda #0
     sta tmp5
     lda money+1

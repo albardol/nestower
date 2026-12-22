@@ -19,8 +19,8 @@ TILE_TOWER = 96       # 4 torres x 3 níveis x 4 tiles
 DIM = 128             # letra apagada = código + DIM, desenhada na cor 1
 TOWER_TYPES, TOWER_LEVELS = 4, 3
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED, SPR_HEART = 0, 1, 2, 3, 4
-# paletas de fundo: uma por torre, na ordem dos tipos; o resto reaproveita
-PAL_MG, PAL_CANNON, PAL_SNIPER, PAL_FREEZER = 0, 1, 2, 3
+# paletas de fundo: metralhadora e canhão dividem uma; atiradora e congeladora, outra
+PAL_GREEN, PAL_BLUE = 0, 1
 HUD_COL = 1
 HUD_TEXT = "LIFE:        $0000  LEVEL #-00"  # "#" = fase; corações em tempo de jogo
 HEARTS_OFFSET = 6
@@ -74,18 +74,19 @@ def block(color_at):
 def tower_tiles(image):
     """Converte a grade de torres (linhas = tipos, colunas = níveis) em tiles.
 
-    Cada linha usa até 3 cores; da mais escura à mais clara viram 1, 2 e 3.
+    O preto vira a cor 0 (o fundo). Cada linha usa até 2 outras cores, que da
+    mais escura à mais clara viram 2 e 3; a cor 1 fica para caminho e texto apagado.
     """
     if len(image) != TOWER_TYPES * 16 or len(image[0]) != TOWER_LEVELS * 16:
         sys.exit(f"{TOWER_ART}: precisa ter {TOWER_LEVELS * 16}x{TOWER_TYPES * 16} px")
     tiles = []
     for row in range(TOWER_TYPES):
         lines = image[row * 16:row * 16 + 16]
-        colors = sorted({p[:3] for line in lines for p in line if p[3] > 127},
+        colors = sorted({p[:3] for line in lines for p in line if p[3] > 127 and p[:3] != (0, 0, 0)},
                         key=lambda c: 299 * c[0] + 587 * c[1] + 114 * c[2])
-        if len(colors) > 3:
-            sys.exit(f"{TOWER_ART}: a torre {row + 1} usa mais de 3 cores")
-        value = {c: i + 1 for i, c in enumerate(colors)}
+        if len(colors) > 2:
+            sys.exit(f"{TOWER_ART}: a torre {row + 1} usa mais de 2 cores além do preto")
+        value = {(0, 0, 0): 0, **{c: i + 2 for i, c in enumerate(colors)}}
         for level in range(TOWER_LEVELS):
             tiles += block(lambda x, y: value[lines[y][level * 16 + x][:3]]
                            if lines[y][level * 16 + x][3] > 127 else 0)
@@ -99,7 +100,7 @@ def make_chr():
         pixels = ["0" + "".join("3" if r & (16 >> x) else "0" for x in range(5)) + "00" for r in rows]
         bg[ord(char)] = tile(pixels + ["0" * 8])
 
-    bg[TILE_PATH] = tile(["10001000", "00000000", "00100010", "00000000"] * 2)
+    bg[TILE_PATH] = tile(["11111111"] * 8)
     bg[TILE_BASE:TILE_BASE + 4] = block(lambda x, y: 3 if 5 <= x <= 10 and y >= 8 else (2 if y >= 2 else 0))
     bg[TILE_SLOT:TILE_SLOT + 4] = block(lambda x, y: 1 if (x in (1, 14) or y in (1, 14)) and 0 < x < 15 and 0 < y < 15 else 0)
     bg[TILE_TOWER:TILE_TOWER + TOWER_TYPES * TOWER_LEVELS * 4] = tower_tiles(png.read(TOWER_ART))
@@ -125,7 +126,7 @@ def make_chr():
 class Screen:
     def __init__(self):
         self.tiles = bytearray(b" " * 960)
-        self.attr = bytearray([PAL_FREEZER * 0x55] * 64)  # texto
+        self.attr = bytearray([PAL_BLUE * 0x55] * 64)  # texto
 
     def text(self, row, col, string):
         self.tiles[row * 32 + col:row * 32 + col + len(string)] = string.encode()
@@ -219,11 +220,11 @@ def build_level(number, rows):
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c == "#":
-                screen.block(x, y + TOP, [TILE_PATH] * 4, palette=PAL_CANNON)
+                screen.block(x, y + TOP, [TILE_PATH] * 4, palette=PAL_GREEN)
             elif c == "B":
-                screen.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4), palette=PAL_CANNON)
+                screen.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4), palette=PAL_GREEN)
             elif c == "o":
-                screen.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=PAL_SNIPER)
+                screen.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=PAL_BLUE)
 
     def pad(values):
         return values + [0] * (MAX_SEGMENTS - len(values))

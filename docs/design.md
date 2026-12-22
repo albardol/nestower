@@ -83,14 +83,14 @@ Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos
 
 ## Torres
 
-Desenhadas no fundo (não são sprites), a partir de `assets/tower.png`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. Cada linha usa até 3 cores. O desenho identifica o nível.
+Desenhadas no fundo (não são sprites), a partir de `assets/tower.png`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto é o fundo da tela; além dele, cada linha usa até 2 cores. O desenho identifica o nível.
 
 | Torre | Cor | Custo | Intervalo | Alvos | Ideal contra |
 |---|---|---|---|---|---|
 | Metralhadora | verde | 50 | 0,15 s (9 quadros) | um | inimigos frágeis |
-| Canhão | vermelho e laranja | 100 | 2,5 s (150 quadros) | área | grupos |
+| Canhão | verde | 100 | 2,5 s (150 quadros) | área | grupos |
 | Atiradora | azul | 125 | 3 s (180 quadros) | um | inimigos resistentes |
-| Congeladora | ciano | 75 | 1 s (60 quadros) | área | retardar grupos |
+| Congeladora | azul | 75 | 1 s (60 quadros) | área | retardar grupos |
 
 - Todas têm alcance de 40 px.
 - A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros.
@@ -154,7 +154,12 @@ Sprites quadrados de 8×8 em duas cores.
 
 ## Cores
 
-As 4 paletas de fundo são as das torres, então o restante reaproveita essas cores: caminho e base usam a do canhão, espaços vazios a da atiradora e o texto a da congeladora. Uma opção sem dinheiro aparece na cor mais escura da torre.
+O fundo usa 2 das 4 paletas; as outras 2 estão livres.
+
+- Verde: metralhadora, canhão, caminho (marrom) e base.
+- Azul: atiradora, congeladora, texto do HUD e espaços vazios (cinza).
+
+Os valores ficam em `src/ppu.s` e precisam acompanhar as cores de `assets/tower.png`. Uma opção sem dinheiro aparece em marrom ou cinza, conforme a paleta.
 - Linha de baixo: menu de construção ou de evolução, quando aberto.
 
 ## Requisitos técnicos
