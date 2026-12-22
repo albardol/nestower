@@ -3,6 +3,10 @@ CA65     ?= ca65
 LD65     ?= ld65
 PYTHON   ?= python3
 EMULATOR ?= fceux
+# folha de cenário (fundo e caminho): make TILES=caminho/da/folha.png
+TILES    ?= docs/assets/tiles-001.png
+# desenho das torres: make TOWERS=caminho/das/torres.png
+TOWERS   ?= docs/assets/towers-001.png
 
 BUILD := build
 ROM   := $(BUILD)/nestower.nes
@@ -10,21 +14,31 @@ SRC   := $(wildcard src/*.s)
 OBJ   := $(SRC:src/%.s=$(BUILD)/%.o)
 INC   := $(wildcard include/*.inc)
 GEN   := $(BUILD)/.generated
-TOWERS := $(BUILD)/towers.chr
+TOWERS_CHR := $(BUILD)/towers.chr
+TOWERS_STAMP := $(BUILD)/.towers
+STAMP := $(BUILD)/.tiles
 
 all: $(ROM)
 
-$(GEN): tools/gen_assets.py tools/tiles.py tools/png.py assets/tiles.png $(wildcard assets/maps/level*.txt)
+# só muda quando TILES muda, para regerar mesmo que a outra folha seja mais antiga
+$(STAMP): FORCE
 	@mkdir -p $(BUILD)
-	$(PYTHON) tools/gen_assets.py assets/maps $(BUILD)
+	@echo '$(TILES)' | cmp -s - $@ || echo '$(TILES)' > $@
+
+$(GEN): tools/gen_assets.py tools/tiles.py tools/png.py tools/nes_colors.py $(TILES) $(STAMP) $(wildcard assets/maps/level*.txt)
+	@mkdir -p $(BUILD)
+	$(PYTHON) tools/gen_assets.py assets/maps $(BUILD) $(TILES)
 	@touch $@
 
-$(TOWERS): tools/gen_towers.py tools/png.py tools/tiles.py assets/tower.png
-	$(PYTHON) tools/gen_towers.py assets/tower.png $@
+$(TOWERS_STAMP): FORCE
+	@mkdir -p $(BUILD)
+	@echo '$(TOWERS)' | cmp -s - $@ || echo '$(TOWERS)' > $@
 
-$(BUILD)/chr.o: $(TOWERS)
+$(TOWERS_CHR): tools/gen_towers.py tools/png.py tools/tiles.py tools/nes_colors.py $(TOWERS) $(TOWERS_STAMP)
+	$(PYTHON) tools/gen_towers.py $(TOWERS) $@
 
-$(BUILD)/%.o: src/%.s $(INC) $(GEN)
+# towers.inc sai junto com towers.chr
+$(BUILD)/%.o: src/%.s $(INC) $(GEN) $(TOWERS_CHR)
 	$(CA65) -g -I include -I $(BUILD) --bin-include-dir $(BUILD) -o $@ $<
 
 $(ROM): $(OBJ) nrom.cfg
@@ -34,9 +48,9 @@ run: $(ROM)
 	$(EMULATOR) $(ROM)
 
 test: $(ROM)
-	$(PYTHON) tests/run_tests.py $(ROM)
+	$(PYTHON) tests/run_tests.py $(ROM) $(TILES) $(TOWERS)
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all run test clean
+.PHONY: all run test clean FORCE

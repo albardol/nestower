@@ -83,14 +83,14 @@ Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos
 
 ## Torres
 
-Desenhadas no fundo (não são sprites), a partir de `assets/tower.png` (convertido por `tools/gen_towers.py` em `build/towers.chr`): uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, mostrado em cinza, e as áreas transparentes são o fundo; além do preto, cada linha usa até 2 cores. O desenho identifica o nível.
+Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `docs/assets/towers-001.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, e as áreas transparentes mostram o quadrado cinza (`SLOT_GRAY`), com margem preta de 1 px; além do preto, cada linha usa até 2 cores. O desenho identifica o nível.
 
-| Torre | Cor | Custo | Intervalo | Alvos | Ideal contra |
-|---|---|---|---|---|---|
-| Metralhadora | verde | 50 | 0,15 s (9 quadros) | um | inimigos frágeis |
-| Canhão | verde | 100 | 2,5 s (150 quadros) | área | grupos |
-| Atiradora | azul | 125 | 3 s (180 quadros) | um | inimigos resistentes |
-| Congeladora | azul | 75 | 1 s (60 quadros) | área | retardar grupos |
+| Torre | Custo | Intervalo | Alvos | Ideal contra |
+|---|---|---|---|---|
+| Metralhadora | 50 | 0,15 s (9 quadros) | um | inimigos frágeis |
+| Canhão | 100 | 2,5 s (150 quadros) | área | grupos |
+| Atiradora | 125 | 3 s (180 quadros) | um | inimigos resistentes |
+| Congeladora | 75 | 1 s (60 quadros) | área | retardar grupos |
 
 - Todas têm alcance de 40 px.
 - A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros.
@@ -154,17 +154,22 @@ Sprites quadrados de 8×8 em duas cores.
 
 ## Cores
 
-O fundo usa as 4 paletas.
+O fundo usa as 4 paletas do NES, cada uma com 3 cores além do preto.
 
-- Verde: metralhadora e canhão.
-- Azul: atiradora, congeladora, texto do HUD e espaços vazios (cinza).
-- Cenário: fundo do mapa e caminho.
-- Base: marrom, laranja e branco.
+| Paleta | Uso | De onde vêm as cores |
+|---|---|---|
+| 0 e 1 | torres | imagem das torres (`make TOWERS=arquivo.png`), mais o cinza do quadrado |
+| 2 | fundo do mapa e caminho | folha de cenário (`make TILES=arquivo.png`) |
+| 3 | HUD, telas de texto, espaços vazios e base | `include/palettes.inc` |
 
-O fundo e o caminho vêm de `assets/tiles.png`: dois tiles de 16×16 lado a lado (fundo à esquerda, caminho à direita), ampliados 4×, iguais em todas as fases. Os dois dividem até 3 cores além do preto. Torres e espaços vazios ficam sobre um quadrado preto.
+As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão listadas em `include/palettes.inc`. As que vêm das imagens aparecem como nomes `IMG_*`, que podem ser trocados por valores fixos.
 
-Os valores ficam em `src/ppu.s` e precisam acompanhar as cores de `assets/tower.png`. Uma opção sem dinheiro aparece em cinza.
-- Linha de baixo: menu de construção ou de evolução, quando aberto.
+- As cores das imagens são convertidas para os códigos do NES em `tools/nes_colors.py`: algumas têm código escolhido à mão (`OVERRIDES`) e as demais viram a mais parecida.
+- A folha de cenário tem dois tiles de 16×16 lado a lado (fundo à esquerda, caminho à direita), ampliados 4×, iguais em todas as fases, com até 3 cores além do preto. O padrão é `docs/assets/tiles-001.png`.
+- Nas torres, o preto da imagem é o contorno e cada torre usa até 2 outras cores. Somando as quatro, há no máximo 2 combinações diferentes.
+- Torres e espaços vazios ficam sobre um quadrado cinza.
+- Os sprites (inimigos, projéteis, seletor e coração) são configurados em `include/palettes.inc`.
+- Uma opção sem dinheiro aparece em cinza.
 
 ## Requisitos técnicos
 

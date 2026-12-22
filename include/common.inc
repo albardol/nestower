@@ -25,4 +25,4 @@ STATE_CLEAR = 4     ; fase concluída
 .global level, lives_start
 .global level_ram, start_x, start_y, segment_count, segment_dx, segment_dy, segment_length
 .global slot_x, slot_y, slot_nt_lo, slot_nt_hi, slot_attr, slot_attr_mask
-.global slot_up, slot_down, slot_left, slot_right, path_colors
+.global slot_up, slot_down, slot_left, slot_right

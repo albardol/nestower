@@ -1,5 +1,6 @@
 ; HUD (dinheiro, fase-onda) e menus de construção e evolução
 .include "common.inc"
+.include "palettes.inc"
 .import vbuf_start, vbuf_put
 .export update_hud
 
@@ -200,7 +201,7 @@ MENU_LEN   = 24
 ; Altera:  A
 .proc option_palette
     tya
-    lsr a               ; paleta: 0 = tipos 1 e 2, 1 = tipos 3 e 4
+    lda tower_palette, y
     sta tmp3
     lda #0
     sta tmp5
@@ -214,6 +215,9 @@ MENU_LEN   = 24
 @done:
     rts
 .endproc
+
+tower_palette:
+    .byte PAL_OF_MG, PAL_OF_CANNON, PAL_OF_SNIPER, PAL_OF_FREEZER
 
 ; Entrada: tmp3 = paleta da linha do menu
 .proc put_menu_attr

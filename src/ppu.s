@@ -1,5 +1,6 @@
 ; Acesso à PPU e buffer de VRAM
 .include "common.inc"
+.include "palettes.inc"
 .export ppu_init, load_screen, wait_frame, vram_flush, vbuf_start, vbuf_put
 
 .segment "CODE"
@@ -78,11 +79,6 @@
     dex
     bne @copy
 
-    lda state
-    cmp #STATE_PLAY
-    bne @attrs
-    jsr load_path_colors
-@attrs:
     ldx #63             ; guarda os atributos da tela nova
     dec ptr+1
 @attr:
@@ -96,23 +92,6 @@
     bpl @attr
     lda #PPUMASK_ON     ; ligada pelo próximo NMI
     sta mask_shadow
-    rts
-.endproc
-
-; Cores do fundo e do caminho, lidas de assets/tiles.png. Só com a renderização desligada.
-; Altera: A, X
-.proc load_path_colors
-    lda #$3F
-    sta PPUADDR
-    lda #$09            ; paleta de fundo 2, cor 1
-    sta PPUADDR
-    ldx #0
-@color:
-    lda path_colors, x
-    sta PPUDATA
-    inx
-    cpx #3
-    bne @color
     rts
 .endproc
 
@@ -185,13 +164,17 @@ screens:
 level_screens:
     .word screen_1, screen_2, screen_3, screen_4, screen_5, screen_6
 
-palettes:
-    ; fundo: verde (metralhadora, canhão), azul (atiradora, congeladora, texto),
-    ; cenário (vem de tiles.png) e base. Nas torres a cor 1 é o contorno
-    ; cinza, também usado nos espaços vazios e no texto apagado
-    .byte $0F,$00,$18,$29,  $0F,$00,$02,$31,  $0F,$17,$27,$30,  $0F,$17,$27,$30
-    ; sprites: fraco, resistente, projétil e seletor, coração
-    .byte $0F,$2A,$2A,$2A,  $0F,$16,$16,$16,  $0F,$30,$30,$30,  $0F,$25,$15,$30
+palettes:               ; cores em include/palettes.inc
+    ; fundo
+    .byte COLOR_BACKDROP, BG_PAL_TOWERS_A
+    .byte COLOR_BACKDROP, BG_PAL_TOWERS_B
+    .byte COLOR_BACKDROP, BG_PAL_SCENERY
+    .byte COLOR_BACKDROP, BG_PAL_HUD
+    ; sprites
+    .byte COLOR_BACKDROP, SPR_PAL_WEAK
+    .byte COLOR_BACKDROP, SPR_PAL_STRONG
+    .byte COLOR_BACKDROP, SPR_PAL_SHOT
+    .byte COLOR_BACKDROP, SPR_PAL_HEART
 
 screen_title: .incbin "title.nam"
 screen_win:   .incbin "win.nam"

@@ -1,5 +1,6 @@
 ; Construção, mira e projéteis
 .include "common.inc"
+.include "palettes.inc"
 .import vbuf_start, vbuf_put, kill_enemy
 .export update_build, update_towers, update_shots
 
@@ -524,7 +525,7 @@ tower_delay:
     .byte TOWER_SNIPER_COOLDOWN, TOWER_FREEZER_COOLDOWN
 tower_tile:             ; 3 níveis de 4 tiles por tipo
     .byte TILE_TOWER, TILE_TOWER+12, TILE_TOWER+24, TILE_TOWER+36
-tower_attr:   .byte $00, $00, $55, $55     ; verde, verde, azul, azul
+tower_attr:   .byte PAL_OF_MG*$55, PAL_OF_CANNON*$55, PAL_OF_SNIPER*$55, PAL_OF_FREEZER*$55
 enemy_reward: .byte ENEMY_WEAK_REWARD, ENEMY_STRONG_REWARD
 square_lo:
 .repeat TOWER_RANGE+1, i
