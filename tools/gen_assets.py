@@ -6,13 +6,21 @@ Uso: gen_assets.py <pasta dos mapas> <pasta de saída>
 import sys
 from pathlib import Path
 
+import png
+
+TOWER_ART = Path(__file__).resolve().parent.parent / "assets/tower.png"
+
 COLS, ROWS = 16, 12
 TOP = 2  # blocos de 16 px reservados ao HUD
 
-TILE_PATH, TILE_BASE, TILE_SLOT, TILE_ICON, TILE_TOWER = 1, 2, 6, 10, 16
-TILE_HEART = 28
-TOWER_LEVELS = 3  # 4 tiles por nível a partir de TILE_TOWER
-SPR_ENEMY, SPR_SHOT, SPR_CURSOR = 0, 1, 2
+TILE_PATH, TILE_BASE, TILE_SLOT = 1, 2, 6
+TILE_ICON = ord("*")
+TILE_TOWER = 96       # 4 torres x 3 níveis x 4 tiles
+DIM = 128             # letra apagada = código + DIM, desenhada na cor 1
+TOWER_TYPES, TOWER_LEVELS = 4, 3
+SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED, SPR_HEART = 0, 1, 2, 3, 4
+# paletas de fundo: uma por torre, na ordem dos tipos; o resto reaproveita
+PAL_MG, PAL_CANNON, PAL_SNIPER, PAL_FREEZER = 0, 1, 2, 3
 HUD_COL = 1
 HUD_TEXT = "LIFE:        $0000  LEVEL #-00"  # "#" = fase; corações em tempo de jogo
 HEARTS_OFFSET = 6
@@ -41,7 +49,7 @@ FONT = {
     "6": (6, 8, 16, 30, 17, 17, 14), "7": (31, 1, 2, 4, 8, 8, 8),
     "8": (14, 17, 17, 14, 17, 17, 14), "9": (14, 17, 17, 15, 1, 2, 12),
     "/": (1, 1, 2, 4, 8, 16, 16), "$": (4, 15, 20, 14, 5, 30, 4),
-    ">": (8, 4, 2, 1, 2, 4, 8),
+    ">": (8, 4, 2, 1, 2, 4, 8), "<": (2, 4, 8, 16, 8, 4, 2),
     ":": (0, 4, 4, 0, 4, 4, 0), "-": (0, 0, 0, 31, 0, 0, 0),
 }
 
@@ -63,6 +71,27 @@ def block(color_at):
     ]
 
 
+def tower_tiles(image):
+    """Converte a grade de torres (linhas = tipos, colunas = níveis) em tiles.
+
+    Cada linha usa até 3 cores; da mais escura à mais clara viram 1, 2 e 3.
+    """
+    if len(image) != TOWER_TYPES * 16 or len(image[0]) != TOWER_LEVELS * 16:
+        sys.exit(f"{TOWER_ART}: precisa ter {TOWER_LEVELS * 16}x{TOWER_TYPES * 16} px")
+    tiles = []
+    for row in range(TOWER_TYPES):
+        lines = image[row * 16:row * 16 + 16]
+        colors = sorted({p[:3] for line in lines for p in line if p[3] > 127},
+                        key=lambda c: 299 * c[0] + 587 * c[1] + 114 * c[2])
+        if len(colors) > 3:
+            sys.exit(f"{TOWER_ART}: a torre {row + 1} usa mais de 3 cores")
+        value = {c: i + 1 for i, c in enumerate(colors)}
+        for level in range(TOWER_LEVELS):
+            tiles += block(lambda x, y: value[lines[y][level * 16 + x][:3]]
+                           if lines[y][level * 16 + x][3] > 127 else 0)
+    return tiles
+
+
 def make_chr():
     bg = [bytes(16)] * 256
     spr = [bytes(16)] * 256
@@ -70,29 +99,20 @@ def make_chr():
         pixels = ["0" + "".join("3" if r & (16 >> x) else "0" for x in range(5)) + "00" for r in rows]
         bg[ord(char)] = tile(pixels + ["0" * 8])
 
-    def radius2(x, y):
-        return (x - 7.5) ** 2 + (y - 7.5) ** 2
-
-    bg[TILE_PATH] = tile(["11111111"] * 8)
+    bg[TILE_PATH] = tile(["10001000", "00000000", "00100010", "00000000"] * 2)
     bg[TILE_BASE:TILE_BASE + 4] = block(lambda x, y: 3 if 5 <= x <= 10 and y >= 8 else (2 if y >= 2 else 0))
     bg[TILE_SLOT:TILE_SLOT + 4] = block(lambda x, y: 1 if (x in (1, 14) or y in (1, 14)) and 0 < x < 15 and 0 < y < 15 else 0)
-    def tower(level):
-        digit = FONT[str(level)]
-
-        def color(x, y):
-            if 5 <= x <= 9 and 4 <= y <= 10 and digit[y - 4] & (16 >> (x - 5)):
-                return 3  # número do nível
-            return 2 if radius2(x, y) <= 49 else 0
-
-        return block(color)
-
-    for level in range(TOWER_LEVELS):
-        first = TILE_TOWER + level * 4
-        bg[first:first + 4] = tower(level + 1)
+    bg[TILE_TOWER:TILE_TOWER + TOWER_TYPES * TOWER_LEVELS * 4] = tower_tiles(png.read(TOWER_ART))
     bg[TILE_ICON] = tile(["00222200", "02222220", "22222222", "22222222",
                           "22222222", "22222222", "02222220", "00222200"])
+    # cópia apagada do texto e do ícone
+    for code in range(32, 96):
+        low, high = bg[code][:8], bg[code][8:]
+        bg[code + DIM] = bytes(a | b for a, b in zip(low, high)) + bytes(8)
+    spr[SPR_SLOWED] = tile(["11111111", "10000001", "10000001", "10000001",
+                            "10000001", "10000001", "10000001", "11111111"])
     # coração: 1 = rosa, 2 = sombra, 3 = brilho
-    bg[TILE_HEART] = tile(["01101100", "13111120", "13111120", "11111120",
+    spr[SPR_HEART] = tile(["01101100", "13111120", "13111120", "11111120",
                            "01111200", "00112000", "00020000", "00000000"])
     spr[SPR_ENEMY] = tile(["11111111"] * 8)
     spr[SPR_SHOT] = tile(["00000000", "00000000", "00011000", "00111100",
@@ -105,7 +125,7 @@ def make_chr():
 class Screen:
     def __init__(self):
         self.tiles = bytearray(b" " * 960)
-        self.attr = bytearray(64)
+        self.attr = bytearray([PAL_FREEZER * 0x55] * 64)  # texto
 
     def text(self, row, col, string):
         self.tiles[row * 32 + col:row * 32 + col + len(string)] = string.encode()
@@ -196,16 +216,14 @@ def build_level(number, rows):
 
     screen = Screen()
     screen.text(1, HUD_COL, HUD_TEXT.replace("#", str(number)))
-    for bx in (3, 4, 5):  # colunas 6 a 11: a área dos corações usa a paleta rosa
-        screen.paint(bx, 0, palette=2)
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c == "#":
-                screen.block(x, y + TOP, [TILE_PATH] * 4)
+                screen.block(x, y + TOP, [TILE_PATH] * 4, palette=PAL_CANNON)
             elif c == "B":
-                screen.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4))
+                screen.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4), palette=PAL_CANNON)
             elif c == "o":
-                screen.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=3)
+                screen.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=PAL_SNIPER)
 
     def pad(values):
         return values + [0] * (MAX_SEGMENTS - len(values))
@@ -247,9 +265,10 @@ def main():
     constants = {
         "LEVEL_COUNT": LEVEL_COUNT, "SLOT_COUNT": SLOT_COUNT,
         "MAX_SEGMENTS": MAX_SEGMENTS, "LEVEL_SIZE": len(record),
-        "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON, "TILE_HEART": TILE_HEART,
+        "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON, "DIM": DIM,
         "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,
-        "HUD_LIVES_COL": HUD_COL + HEARTS_OFFSET,
+        "SPR_SLOWED": SPR_SLOWED, "SPR_HEART": SPR_HEART,
+        "HEART_X": (HUD_COL + HEARTS_OFFSET) * 8,
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
         "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("#-") + 2,
     }

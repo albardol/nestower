@@ -2,17 +2,34 @@
 START_MONEY = 150
 START_LIVES = 5           ; um dígito no HUD; acumulam entre as fases
 
-; Índice 0 = torre rápida, 1 = torre forte
-TOWER_RAPID_COST      = 50
-TOWER_STRONG_COST     = 100
-; dano nos níveis 1, 2 e 3; cada evolução custa o preço da torre
-.define TOWER_RAPID_DAMAGE_LIST   1,  2,  3
-.define TOWER_STRONG_DAMAGE_LIST 10, 16, 24
-TOWER_MAX_LEVEL       = 3
-TOWER_RAPID_COOLDOWN  = 15     ; quadros
-TOWER_STRONG_COOLDOWN = 150    ; no máximo 255
+; Tipos de torre, nesta ordem em todas as tabelas
+TOWER_COUNT   = 4
+TYPE_MG       = 1       ; metralhadora
+TYPE_CANNON   = 2       ; canhão
+TYPE_SNIPER   = 3       ; atiradora
+TYPE_FREEZER  = 4       ; congeladora
+
+; cada evolução custa o preço da torre (até 255)
+TOWER_MG_COST      = 50
+TOWER_CANNON_COST  = 100
+TOWER_SNIPER_COST  = 125
+TOWER_FREEZER_COST = 75
+
+; níveis 1, 2 e 3: dano (até 255)
+.define TOWER_MG_POWER_LIST        1,   2,   3
+.define TOWER_CANNON_POWER_LIST   10,  16,  24
+.define TOWER_SNIPER_POWER_LIST   30,  45,  60
+; congeladora: duração da lentidão em quadros (2, 3 e 4 s)
+.define TOWER_FREEZER_POWER_LIST 120, 180, 240
+TOWER_MAX_LEVEL = 3
+
+; quadros entre tiros (até 255)
+TOWER_MG_COOLDOWN      = 9
+TOWER_CANNON_COOLDOWN  = 150
+TOWER_SNIPER_COOLDOWN  = 180
+TOWER_FREEZER_COOLDOWN = 60
 TOWER_RANGE           = 40     ; px, no máximo 127
-SPLASH_RADIUS         = 24     ; área do tiro forte, no máximo TOWER_RANGE
+SPLASH_RADIUS         = 24     ; área do canhão e da congeladora, até TOWER_RANGE
 PROJECTILE_SPEED      = 4      ; px por quadro
 
 ; Índice 0 = inimigo fraco, 1 = resistente

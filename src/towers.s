@@ -56,17 +56,18 @@
     cmp #2
     beq @upgrade
 
-    lda pad1_new
+    lda pad1_new        ; percorre as torres em círculo
     and #PAD_LEFT|PAD_UP
     beq :+
-    lda #0
-    sta menu_sel
+    dec menu_sel
 :   lda pad1_new
     and #PAD_RIGHT|PAD_DOWN
     beq :+
-    lda #1
+    inc menu_sel
+:   lda menu_sel
+    and #TOWER_COUNT-1
     sta menu_sel
-:   lda pad1_new
+    lda pad1_new
     and #PAD_A
     beq @done
     ldy menu_sel
@@ -106,7 +107,7 @@
 .endproc
 
 ; Cobra o preço de uma torre (construção ou evolução).
-; Entrada: Y = 0 rápida, 1 forte (preservado)
+; Entrada: Y = tipo - 1 (preservado)
 ; Saída:   carry ligado se pagou
 ; Altera:  A, X
 .proc pay
@@ -128,12 +129,13 @@
 ; Altera:  A, X, Y, tmp0-tmp2
 .proc draw_tower
     stx tmp1
+    ldy tower_type, x
     lda tower_level, x
     asl a
     asl a
     clc
-    adc #TILE_TOWER
-    sta tmp3            ; primeiro tile do nível
+    adc tower_tile-1, y
+    sta tmp3            ; primeiro tile do tipo e nível
     ldy slot_nt_lo, x
     lda slot_nt_hi, x
     tax
@@ -164,7 +166,7 @@
     ldy slot_attr, x    ; índice na tabela de atributos
     lda tower_type, x
     tax
-    lda palette_all, x
+    lda tower_attr-1, x
     ldx tmp1
     and slot_attr_mask, x
     sta tmp2
@@ -405,23 +407,27 @@
     rts
 .endproc
 
-; Projétil chegou: a torre rápida fere o alvo; a forte, a área em volta dele.
+; Projétil chegou. Metralhadora e atiradora ferem o alvo; canhão fere e
+; congeladora retarda todos em volta dele.
 ; Entrada: X = projétil (preservado)
-; Altera:  A, Y, tmp0-tmp5
+; Altera:  A, Y, tmp0-tmp5, hit_type
 .proc hit
     lda #0
     sta shot_active, x
     lda tower_type, x
+    sta hit_type
     asl a
-    adc tower_type, x   ; tipo * 3 (carry desligado após o asl)
+    adc hit_type        ; tipo * 3 (carry desligado após o asl)
     adc tower_level, x
     tay
-    lda tower_damage-TOWER_MAX_LEVEL, y
-    sta tmp0
+    lda tower_power-TOWER_MAX_LEVEL, y
+    sta tmp0            ; dano ou duração
     txa
     pha
-    lda tower_type, x
-    cmp #2
+    lda hit_type
+    cmp #TYPE_CANNON
+    beq @area
+    cmp #TYPE_FREEZER
     beq @area
     lda shot_target, x
     tax                 ; X = inimigo
@@ -434,7 +440,7 @@
     lda enemy_y, y
     sta tmp2
     ldx #MAX_ENEMIES-1
-@enemy:                 ; cerca de 1500 ciclos por explosão
+@enemy:                 ; cerca de 1700 ciclos por explosão
     lda enemy_alive, x
     beq @next
     lda enemy_x, x
@@ -460,7 +466,16 @@
     lda #>(SPLASH_RADIUS*SPLASH_RADIUS)
     sbc tmp5
     bcc @next
+    lda hit_type
+    cmp #TYPE_FREEZER
+    beq @freeze
     jsr damage_enemy
+    jmp @next
+@freeze:                ; não acumula nem encurta a lentidão atual
+    lda tmp0
+    cmp enemy_slow, x
+    bcc @next
+    sta enemy_slow, x
 @next:
     dex
     bpl @enemy
@@ -495,15 +510,22 @@
 .endproc
 
 .segment "RODATA"
-tower_cost:   .byte TOWER_RAPID_COST, TOWER_STRONG_COST
-tower_damage:
-    .byte TOWER_RAPID_DAMAGE_LIST
-    .byte TOWER_STRONG_DAMAGE_LIST
-.assert * - tower_damage = 2*TOWER_MAX_LEVEL, error, "um dano por nível"
-.assert TOWER_MAX_LEVEL = 3, error, "o índice do dano assume 3 níveis"
-tower_delay:  .byte TOWER_RAPID_COOLDOWN, TOWER_STRONG_COOLDOWN
+tower_cost:
+    .byte TOWER_MG_COST, TOWER_CANNON_COST, TOWER_SNIPER_COST, TOWER_FREEZER_COST
+tower_power:
+    .byte TOWER_MG_POWER_LIST
+    .byte TOWER_CANNON_POWER_LIST
+    .byte TOWER_SNIPER_POWER_LIST
+    .byte TOWER_FREEZER_POWER_LIST
+.assert * - tower_power = TOWER_COUNT*TOWER_MAX_LEVEL, error, "um valor por torre e nível"
+.assert TOWER_MAX_LEVEL = 3, error, "o índice da tabela assume 3 níveis"
+tower_delay:
+    .byte TOWER_MG_COOLDOWN, TOWER_CANNON_COOLDOWN
+    .byte TOWER_SNIPER_COOLDOWN, TOWER_FREEZER_COOLDOWN
+tower_tile:             ; 3 níveis de 4 tiles por tipo
+    .byte TILE_TOWER, TILE_TOWER+12, TILE_TOWER+24, TILE_TOWER+36
+tower_attr:   .byte $00, $55, $AA, $FF     ; paleta = tipo - 1
 enemy_reward: .byte ENEMY_WEAK_REWARD, ENEMY_STRONG_REWARD
-palette_all:  .byte $FF, $55, $AA
 square_lo:
 .repeat TOWER_RANGE+1, i
     .byte <(i*i)

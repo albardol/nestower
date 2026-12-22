@@ -21,7 +21,7 @@ OAM_SHIFT = 23*4     ; muda a prioridade a cada quadro
     rts
 .endproc
 
-; Seletor, inimigos e projéteis. A ordem gira para que,
+; Corações, seletor, inimigos e projéteis. A ordem gira para que,
 ; com mais de 8 por linha, os sprites pisquem em vez de sumir.
 ; Altera: A, X, Y, tmp0-tmp3
 .proc draw_sprites
@@ -36,6 +36,25 @@ OAM_SHIFT = 23*4     ; muda a prioridade a cada quadro
     sta oam_start
     sta oam_index
 
+    ldx lives           ; um coração por vida, no HUD
+    beq @cursor
+    lda #HEART_X
+    sta tmp0
+    lda #8
+    sta tmp1
+    lda #3
+    sta tmp3
+@heart:
+    lda #SPR_HEART
+    jsr put_sprite
+    lda tmp0
+    clc
+    adc #8
+    sta tmp0
+    dex
+    bne @heart
+
+@cursor:
     ldx cursor
     ldy #3
 @corner:
@@ -68,7 +87,12 @@ OAM_SHIFT = 23*4     ; muda a prioridade a cada quadro
     sta tmp1
     lda enemy_type, x
     sta tmp3            ; paleta = tipo
-    lda #SPR_ENEMY
+    lda enemy_slow, x
+    beq :+
+    lda #SPR_SLOWED     ; vazado enquanto lento
+    bne @draw
+:   lda #SPR_ENEMY
+@draw:
     jsr put_sprite
 @next_enemy:
     dex
@@ -121,4 +145,4 @@ OAM_SHIFT = 23*4     ; muda a prioridade a cada quadro
 .segment "RODATA"
 corner_x:    .byte <-8, 0, <-8, 0
 corner_y:    .byte <-8, <-8, 0, 0
-corner_attr: .byte $03, $43, $83, $C3
+corner_attr: .byte $02, $42, $82, $C2

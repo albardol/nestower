@@ -157,6 +157,7 @@
     sta enemy_y, x
     lda #0
     sta enemy_frac, x
+    sta enemy_slow, x
     sta enemy_seg, x
     sta enemy_dist_lo, x
     sta enemy_dist_hi, x
@@ -175,9 +176,13 @@
     lda enemy_alive, x
     beq @skip
     ldy enemy_type, x
-    lda enemy_frac, x
-    clc
-    adc enemy_speed, y
+    lda enemy_speed, y
+    ldy enemy_slow, x
+    beq :+
+    dec enemy_slow, x
+    lsr a               ; lento: metade da velocidade
+:   clc
+    adc enemy_frac, x
     sta enemy_frac, x
     bcc @skip
     inc enemy_dist_lo, x

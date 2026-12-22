@@ -73,7 +73,7 @@ Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos
 | Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
 | Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução |
 | Partida | Start | chama a próxima onda |
-| Menu de construção | Direcional | escolhe a torre rápida ou a forte |
+| Menu de construção | Direcional | percorre as quatro torres |
 | Menus | A | confirma e fecha |
 | Menus | B | fecha sem comprar |
 
@@ -83,36 +83,35 @@ Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos
 
 ## Torres
 
-Círculos de cores diferentes, desenhados no fundo (não são sprites).
+Desenhadas no fundo (não são sprites), a partir de `assets/tower.png`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. Cada linha usa até 3 cores. O desenho identifica o nível.
 
-| Torre | Custo | Dano | Intervalo | Alcance |
-|---|---|---|---|---|
-| Rápida | 50 | 1 | 0,25 s (15 quadros) | 40 px |
-| Forte | 100 | 10 em área | 2,5 s (150 quadros) | 40 px |
+| Torre | Cor | Custo | Intervalo | Alvos | Ideal contra |
+|---|---|---|---|---|---|
+| Metralhadora | verde | 50 | 0,15 s (9 quadros) | um | inimigos frágeis |
+| Canhão | vermelho e laranja | 100 | 2,5 s (150 quadros) | área | grupos |
+| Atiradora | azul | 125 | 3 s (180 quadros) | um | inimigos resistentes |
+| Congeladora | ciano | 75 | 1 s (60 quadros) | área | retardar grupos |
 
-- A torre mira o inimigo mais avançado no caminho que esteja dentro do alcance, medido entre os centros.
+- Todas têm alcance de 40 px.
+- A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros.
 - Ela atira assim que há um alvo e o intervalo já passou.
-- A torre rápida fere só o alvo. A forte causa o dano inteiro a todos os inimigos a até 24 px do alvo no momento do impacto, mesmo fora do alcance da torre.
+- Canhão e congeladora atingem todos a até 24 px do alvo no momento do impacto, mesmo fora do alcance.
+- A congeladora não causa dano. O inimigo atingido anda à metade da velocidade e fica vazado. O efeito não se acumula: um novo tiro só prolonga a lentidão.
 
 ## Evolução das torres
 
-Cada torre tem 3 níveis. Só o dano muda; o número do nível aparece no centro do círculo.
+Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 
-| Torre | Nível 1 | Nível 2 | Nível 3 | Custo por evolução |
+| Torre | O que melhora | Nível 1 | Nível 2 | Nível 3 |
 |---|---|---|---|---|
-| Rápida | 1 | 2 | 3 | 50 |
-| Forte | 10 | 16 | 24 | 100 |
+| Metralhadora | dano | 1 | 2 | 3 |
+| Canhão | dano | 10 | 16 | 24 |
+| Atiradora | dano | 30 | 45 | 60 |
+| Congeladora | duração da lentidão | 2 s | 3 s | 4 s |
 
 - No nível 3, o menu mostra "NIVEL MAXIMO".
-- O dano vale o nível da torre no momento do impacto.
+- Vale o nível da torre no momento do impacto.
 - As torres e seus níveis são removidos a cada fase.
-
-Dano por segundo:
-
-| Torre | Nível 1 | Nível 2 | Nível 3 |
-|---|---|---|---|
-| Rápida | 4 | 8 | 12 |
-| Forte (por inimigo atingido) | 4 | 6,4 | 9,6 |
 
 ## Projéteis
 
@@ -151,21 +150,27 @@ Sprites quadrados de 8×8 em duas cores.
 ## HUD
 
 - Linha de status: `LIFE: ♥♥♥♥♥  $0150  LEVEL 1-3`, com um coração por vida, o dinheiro e `fase-onda`. Entre ondas, mostra a próxima.
-- O coração é arte própria de 8×8, rosa com brilho e sombra.
+- O coração é arte própria de 8×8, rosa com brilho e sombra, desenhado com sprites.
+
+## Cores
+
+As 4 paletas de fundo são as das torres, então o restante reaproveita essas cores: caminho e base usam a do canhão, espaços vazios a da atiradora e o texto a da congeladora. Uma opção sem dinheiro aparece na cor mais escura da torre.
 - Linha de baixo: menu de construção ou de evolução, quando aberto.
 
 ## Requisitos técnicos
 
 - Quando houver mais de 8 sprites em uma linha, alternar a prioridade na OAM a cada quadro.
 - Manter os valores de balanceamento desta página em um único arquivo de código: `include/balance.inc`.
-- Sprites em uso: no máximo 12 inimigos, 10 projéteis e 4 do seletor. Torres, caminho, base e HUD são fundo.
+- Sprites em uso: no máximo 12 inimigos, 10 projéteis, 4 do seletor e 5 corações. Torres, caminho, base e HUD são fundo.
 - Limites do código: até 127 inimigos por onda, até 19 ondas (HUD) e vida de inimigo até 255.
 
 ## Balanceamento a validar
 
 Os valores são iniciais e ainda precisam ser confirmados jogando:
 
-- Evoluir rende pouco: por 100, uma torre forte nova soma 10 de dano e a evolução soma 6 ou 8. Na rápida, as duas opções somam o mesmo.
+- Evoluir o canhão e a atiradora soma menos dano que construir outra torre igual pelo mesmo preço.
+- O dano real da metralhadora é limitado pelo tempo de voo do projétil, pois há um projétil por torre.
+- Não há chefes; a atiradora serve contra os inimigos resistentes.
 - As ondas 6 a 10 rendem bastante dinheiro, o que pode deixar o fim das fases fácil.
 - As fases 5 e 6 combinam caminho curto e inimigos resistentes.
 

@@ -164,10 +164,10 @@ level_screens:
     .word screen_1, screen_2, screen_3, screen_4, screen_5, screen_6
 
 palettes:
-    ; fundo: caminho e texto, torre rápida, torre forte, apagado
-    .byte $0F,$17,$27,$30,  $0F,$00,$2C,$30,  $0F,$25,$15,$30,  $0F,$00,$00,$00
-    ; sprites: fraco, resistente, projétil, seletor
-    .byte $0F,$2A,$2A,$2A,  $0F,$16,$16,$16,  $0F,$30,$30,$30,  $0F,$38,$38,$38
+    ; fundo, uma por torre: metralhadora, canhão, atiradora, congeladora
+    .byte $0F,$19,$29,$39,  $0F,$16,$27,$37,  $0F,$02,$21,$31,  $0F,$1C,$2C,$3C
+    ; sprites: fraco, resistente, projétil e seletor, coração
+    .byte $0F,$2A,$2A,$2A,  $0F,$16,$16,$16,  $0F,$30,$30,$30,  $0F,$25,$15,$30
 
 screen_title: .incbin "title.nam"
 screen_win:   .incbin "win.nam"

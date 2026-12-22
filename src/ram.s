@@ -16,6 +16,7 @@ tmp3:        .res 1
 tmp4:        .res 1
 tmp5:        .res 1
 vbuf_len:    .res 1
+hit_type:    .res 1      ; tipo da torre cujo projétil chegou
 oam_index:   .res 1
 oam_start:   .res 1
 
@@ -43,6 +44,7 @@ menu_sel:       .res 1
 enemy_alive:    .res MAX_ENEMIES
 enemy_type:     .res MAX_ENEMIES
 enemy_hp:       .res MAX_ENEMIES
+enemy_slow:     .res MAX_ENEMIES   ; quadros de lentidão restantes
 enemy_x:        .res MAX_ENEMIES   ; centro
 enemy_y:        .res MAX_ENEMIES
 enemy_frac:     .res MAX_ENEMIES
@@ -50,7 +52,7 @@ enemy_seg:      .res MAX_ENEMIES
 enemy_left:     .res MAX_ENEMIES   ; px que faltam no trecho
 enemy_dist_lo:  .res MAX_ENEMIES   ; distância percorrida
 enemy_dist_hi:  .res MAX_ENEMIES
-tower_type:     .res SLOT_COUNT    ; 0 = vazio, 1 = rápida, 2 = forte
+tower_type:     .res SLOT_COUNT    ; 0 = vazio, senão TYPE_*
 tower_level:    .res SLOT_COUNT    ; 0 a TOWER_MAX_LEVEL-1
 tower_cooldown: .res SLOT_COUNT
 shot_active:    .res SLOT_COUNT    ; um projétil por torre
