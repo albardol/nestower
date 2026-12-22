@@ -1,6 +1,5 @@
 ; HUD (dinheiro, fase-onda) e menus de construção e evolução
 .include "common.inc"
-.include "palettes.inc"
 .import vbuf_start, vbuf_put
 .export update_hud
 
@@ -102,8 +101,8 @@ MENU_LEN   = 24
     jmp vbuf_put
 .endproc
 
-; Linha do menu e atributos (opção sem dinheiro fica apagada).
-; Altera: A, X, Y, tmp1-tmp5
+; Linha do menu, na paleta do HUD (opção sem dinheiro fica apagada).
+; Altera: A, X, Y, tmp0-tmp5
 .proc put_menu
     lda #MENU_LEN
     ldx #>MENU_ADDR
@@ -116,7 +115,7 @@ MENU_LEN   = 24
 
     ; construção: uma torre por vez
     ldy menu_sel
-    jsr option_palette
+    jsr check_money
     lda menu_sel
     jsr times_menu_len
     lda #MENU_LEN
@@ -128,7 +127,7 @@ MENU_LEN   = 24
     iny
     dec tmp1
     bne @text
-    jmp put_menu_attr
+    rts
 
 @blank:
     ldy #MENU_LEN
@@ -137,8 +136,7 @@ MENU_LEN   = 24
     jsr vbuf_put
     dey
     bne @erase
-    sty tmp3            ; Y = 0
-    jmp put_menu_attr
+    rts
 
 @upgrade:
     ldx cursor
@@ -150,7 +148,7 @@ MENU_LEN   = 24
     sta tmp2
     ldy tower_type, x
     dey
-    jsr option_palette
+    jsr check_money
     ldx cursor
     lda tower_type, x
     sec
@@ -158,9 +156,6 @@ MENU_LEN   = 24
     jsr times_menu_len
     jmp @copy
 @max:
-    ldy tower_type, x
-    dey
-    jsr option_palette
     lda #0
     sta tmp5
     ldy #MENU_LEN*TOWER_COUNT
@@ -177,7 +172,7 @@ MENU_LEN   = 24
     iny
     dec tmp1
     bne @char
-    jmp put_menu_attr
+    rts
 .endproc
 
 ; Entrada: A = índice de 0 a 3
@@ -194,13 +189,10 @@ MENU_LEN   = 24
     rts
 .endproc
 
-; Entrada: Y = tipo - 1
-; Saída:   tmp3 = paleta, tmp5 = DIM sem dinheiro ou 0
+; Entrada: Y = tipo - 1 (preservado)
+; Saída:   tmp5 = DIM sem dinheiro ou 0
 ; Altera:  A
-.proc option_palette
-    tya
-    lda tower_palette, y
-    sta tmp3
+.proc check_money
     lda #0
     sta tmp5
     lda money+1
@@ -214,53 +206,21 @@ MENU_LEN   = 24
     rts
 .endproc
 
-tower_palette:
-    .byte PAL_OF_MG, PAL_OF_CANNON, PAL_OF_SNIPER, PAL_OF_FREEZER
-
-; Entrada: tmp3 = paleta da linha do menu
-.proc put_menu_attr
-    ; bytes de atributo 1 a 6 cobrem a linha do menu
-    ldx #1
-@half:
-    ldy tmp3
-    lda attr_shadow, x
-    and #$0F            ; preserva a paleta da linha de status
-    ora bottom_half, y
-    sta attr_shadow, x
-    inx
-    cpx #7
-    bne @half
-    lda #6
-    ldx #$23
-    ldy #$C1
-    jsr vbuf_start
-    ldy #1
-@attr:
-    lda attr_shadow, y
-    jsr vbuf_put
-    iny
-    cpy #7
-    bne @attr
-    rts
-.endproc
-
 .segment "RODATA"
-; paleta nos quadrantes de baixo (linhas 2 e 3)
-bottom_half: .byte $00, $50, $A0, $F0
 tower_price:
     .byte TOWER_MG_COST, TOWER_CANNON_COST, TOWER_SNIPER_COST, TOWER_FREEZER_COST
 
 menu_text:
-    .byte "< ", TILE_ICON, " METRALHADORA ", .sprintf("$%3d > ", TOWER_MG_COST)
-    .byte "< ", TILE_ICON, " CANHAO       ", .sprintf("$%3d > ", TOWER_CANNON_COST)
-    .byte "< ", TILE_ICON, " ATIRADORA    ", .sprintf("$%3d > ", TOWER_SNIPER_COST)
-    .byte "< ", TILE_ICON, " CONGELADORA  ", .sprintf("$%3d > ", TOWER_FREEZER_COST)
+    .byte "< GATLING        ", .sprintf("$%3d > ", TOWER_MG_COST)
+    .byte "< CANNON         ", .sprintf("$%3d > ", TOWER_CANNON_COST)
+    .byte "< SNIPER         ", .sprintf("$%3d > ", TOWER_SNIPER_COST)
+    .byte "< FROST          ", .sprintf("$%3d > ", TOWER_FREEZER_COST)
 .assert * - menu_text = MENU_LEN*TOWER_COUNT, error, "menu com tamanho errado"
 
 upgrade_text:           ; "#" vira o número do próximo nível
-    .byte ">", TILE_ICON, " EVOLUIR NIVEL # ", .sprintf("$%3d ", TOWER_MG_COST)
-    .byte ">", TILE_ICON, " EVOLUIR NIVEL # ", .sprintf("$%3d ", TOWER_CANNON_COST)
-    .byte ">", TILE_ICON, " EVOLUIR NIVEL # ", .sprintf("$%3d ", TOWER_SNIPER_COST)
-    .byte ">", TILE_ICON, " EVOLUIR NIVEL # ", .sprintf("$%3d ", TOWER_FREEZER_COST)
-    .byte "      NIVEL MAXIMO      "
+    .byte "> UPGRADE LEVEL #  ", .sprintf("$%3d ", TOWER_MG_COST)
+    .byte "> UPGRADE LEVEL #  ", .sprintf("$%3d ", TOWER_CANNON_COST)
+    .byte "> UPGRADE LEVEL #  ", .sprintf("$%3d ", TOWER_SNIPER_COST)
+    .byte "> UPGRADE LEVEL #  ", .sprintf("$%3d ", TOWER_FREEZER_COST)
+    .byte "       MAX LEVEL        "
 .assert * - upgrade_text = MENU_LEN*(TOWER_COUNT+1), error, "menu de evolução com tamanho errado"

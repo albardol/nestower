@@ -30,6 +30,8 @@
     sta cursor
     sta menu_open
     sta menu_sel
+    lda #WAVE_DELAY
+    sta wave_timer
     lda #<START_MONEY
     sta money
     lda #>START_MONEY
@@ -78,13 +80,13 @@
     jmp end_wave
 .endproc
 
-; Start chama a próxima onda.
+; A próxima onda começa sozinha, WAVE_DELAY quadros depois do fim da anterior
+; (ou do começo da fase).
 .proc call_wave
     lda wave_active
     bne @done
-    lda pad1_new
-    and #PAD_START
-    beq @done
+    dec wave_timer
+    bne @done
     lda level
     asl a
     tax
@@ -294,6 +296,8 @@
     cmp level_wave_count, x
     beq @win
     sta wave
+    lda #WAVE_DELAY
+    sta wave_timer
     lda #1
     sta hud_dirty
 @done:

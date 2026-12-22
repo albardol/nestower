@@ -17,7 +17,6 @@ TOP = 2  # blocos de 16 px reservados ao HUD
 TILE_BASE, TILE_SLOT = 2, 6
 TILE_EMPTY = 0        # tile em branco
 TILE_GROUND, TILE_PATH = 224, 228    # 4 tiles cada
-TILE_ICON = ord("*")
 TILE_TOWER = 96       # lugar de towers.chr (gen_towers.py): 4 torres x 3 níveis x 4 tiles
 DIM = 128             # letra apagada = código + DIM, desenhada na cor 1
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED, SPR_HEART = 0, 1, 2, 3, 4
@@ -124,9 +123,7 @@ def make_chr(sheet, soldier_art):
     bg[TILE_BASE:TILE_BASE + 4] = base or block(
         lambda x, y: 3 if 5 <= x <= 10 and y >= 8 else (2 if y >= 2 else 0))
     bg[TILE_SLOT:TILE_SLOT + 4] = slot or [bytes(16)] * 4
-    bg[TILE_ICON] = tile(["00222200", "02222220", "22222222", "22222222",
-                          "22222222", "22222222", "02222220", "00222200"])
-    # cópia apagada do texto e do ícone
+    # cópia apagada do texto
     for code in range(32, 96):
         low, high = bg[code][:8], bg[code][8:]
         bg[code + DIM] = bytes(a | b for a, b in zip(low, high)) + bytes(8)
@@ -135,9 +132,9 @@ def make_chr(sheet, soldier_art):
         edge = color + "000000" + color
         spr[solid] = tile([color * 8] * 8)
         spr[hollow] = tile([color * 8] + [edge] * 6 + [color * 8])
-    # coração: 1 = rosa, 2 = sombra, 3 = brilho
-    spr[SPR_HEART] = tile(["01101100", "13111120", "13111120", "11111120",
-                           "01111200", "00112000", "00020000", "00000000"])
+    # coração: 1 = sombra, 2 = corpo, 3 = brilho (da cor mais escura à mais clara)
+    spr[SPR_HEART] = tile(["02202200", "23222210", "23222210", "22222210",
+                           "02222100", "00221000", "00010000", "00000000"])
     spr[SPR_SHOT] = tile(["00000000", "00000000", "00011000", "00111100",
                           "00111100", "00011000", "00000000", "00000000"])
     spr[SPR_CURSOR] = tile(["11110000", "10000000", "10000000", "10000000",
@@ -292,18 +289,18 @@ def main():
     (out / "levels.nam").write_bytes(b"".join(screens))
     (out / "levels.bin").write_bytes(b"".join(records))
 
-    for name, message in (("title", "NESTOWER"), ("win", "VITORIA"), ("lose", "DERROTA"),
-                          ("clear", "FASE CONCLUIDA")):
+    for name, message in (("title", "NESTOWER"), ("win", "VICTORY"), ("lose", "GAME OVER"),
+                          ("clear", "LEVEL CLEAR")):
         screen = Screen()
         screen.center(12, message)
-        screen.center(18, "APERTE START")
+        screen.center(18, "PRESS START")
         (out / f"{name}.nam").write_bytes(screen.data())
     (out / "tiles.chr").write_bytes(make_chr(sheet, loaded["soldier"]))
 
     constants = {
         "LEVEL_COUNT": len(levels), "SLOT_COUNT": SLOT_COUNT,
         "MAX_SEGMENTS": MAX_SEGMENTS, "LEVEL_SIZE": len(record),
-        "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON, "DIM": DIM,
+        "TILE_TOWER": TILE_TOWER, "DIM": DIM,
         "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,
         "SPR_SLOWED": SPR_SLOWED, "SPR_HEART": SPR_HEART,
         "SPR_ENEMY_2": SPR_ENEMY_2, "SPR_SLOWED_2": SPR_SLOWED_2,

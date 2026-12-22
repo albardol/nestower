@@ -32,6 +32,7 @@ lives:          .res 1
 money:          .res 2
 wave:           .res 1   ; 0 ao número de ondas da fase - 1
 wave_active:    .res 1
+wave_timer:     .res 1   ; quadros até a próxima onda
 hud_dirty:      .res 1
 menu_dirty:     .res 1
 pending:        .res ENEMY_TYPES   ; inimigos da onda que faltam surgir

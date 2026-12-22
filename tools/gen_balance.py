@@ -50,6 +50,7 @@ def constants(data):
     lines = ["; gerado por tools/gen_balance.py a partir do game.config",
              f"START_MONEY = {data['start']['money']}",
              f"START_LIVES = {data['start']['lives']}",
+             f"WAVE_DELAY = {max(1, frames(data['start']['wave_delay']))}",
              f"TOWER_COUNT = {len(TOWERS)}",
              f"TOWER_MAX_LEVEL = {TOWER_MAX_LEVEL}"]
     lines += [f"TYPE_{n} = {i}" for i, n in enumerate(LEVEL_NAMES, 1)]

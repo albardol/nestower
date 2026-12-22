@@ -18,7 +18,7 @@ make TOWERS=minhas-torres.png             # troca o desenho das torres
 
 | Botão | Ação |
 |---|---|
-| Start | começa o jogo, chama a próxima onda, avança ou repete a fase |
+| Start | começa o jogo, avança ou repete a fase |
 | Direcional | escolhe o espaço de torre (ou a torre, no menu) |
 | A | constrói ou evolui a torre (até o nível 3) |
 | B | fecha o menu |

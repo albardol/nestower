@@ -10,22 +10,22 @@
 
 .define COLOR_BACKDROP      $0F     ; fundo da tela, comum às 8 paletas
 
-; texto do menu sem dinheiro em folhas de torre com até 2 cores (com 3, o texto
-; usa a mais escura da torre). O preto das torres é o COLOR_BACKDROP.
+; texto do menu sem dinheiro. O preto das torres é o COLOR_BACKDROP.
 .define DIM_COLOR           $00
 
 ; --- fundo ---
 .define BG_PAL_TOWERS_A     IMG_TOWERS_A   ; 0
 .define BG_PAL_TOWERS_B     IMG_TOWERS_B   ; 1
 .define BG_PAL_SCENERY      IMG_SCENERY                   ; 2: fundo do mapa, caminho e base
-.define BG_PAL_HUD          DIM_COLOR,$27,$31  ; 3: texto (base só em folhas sem ela)
+.define BG_PAL_HUD          DIM_COLOR,$27,$31  ; 3: texto do HUD e menus (base só em folhas sem ela)
 
 ; --- sprites ---
 .define SPR_PAL_SOLDIER     IMG_SOLDIER     ; 0: soldado (cores da imagem)
 .define SPR_PAL_ENEMIES_B   $16,$14,$14     ; 1: blindado, chefe (3ª cor livre)
 .define SPR_PAL_SHOT        $30,$2C,$28     ; 2: projétil e seletor, drone, enxame
                                             ;    (e soldado lento)
-.define SPR_PAL_HEART       $25,$15,$30     ; 3: coração (rosa, sombra, brilho)
+.define SPR_PAL_HEART       IMG_SCENERY     ; 3: coração, com as cores do cenário
+                                            ;    (sombra, corpo, brilho)
 
 ; --- paleta de cada torre: 0 = BG_PAL_TOWERS_A, 1 = BG_PAL_TOWERS_B ---
 .define PAL_OF_MG           IMG_PAL_OF_MG           ; metralhadora

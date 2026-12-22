@@ -6,11 +6,11 @@ Tower defense simplificado para NES, em uma única tela.
 
 Título "NESTOWER" → fase 1 → ... → última fase.
 
-- Ao concluir uma fase: "FASE CONCLUIDA"; Start começa a próxima.
-- Ao concluir a última fase: "VITORIA"; Start volta ao título.
-- Ao perder: "DERROTA"; Start repete a mesma fase.
+- Ao concluir uma fase: "LEVEL CLEAR"; Start começa a próxima.
+- Ao concluir a última fase: "VICTORY"; Start volta ao título.
+- Ao perder: "GAME OVER"; Start repete a mesma fase.
 
-Os textos na tela não têm acentos. O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console.
+Todos os textos na tela são em inglês ("PRESS START" nas telas de título e de fim). O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console.
 
 ## Fases
 
@@ -52,7 +52,7 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 
 - O objetivo é sobreviver a todas as ondas de cada fase, começando com 5 vidas.
 - Cada inimigo que chega à base tira 1 vida. O chefe tira todas: é derrota imediata.
-- Start chama a próxima onda, só quando a anterior terminou.
+- As ondas começam sozinhas: a primeira 3 s depois do começo da fase, e cada uma das seguintes 3 s depois do fim da anterior (`start.wave_delay` em `game.config`, até 4,25 s).
 - A fase termina quando a última onda acaba com pelo menos 1 vida. A derrota é imediata ao chegar a 0 vidas.
 - O dinheiro inicial é 150; só se ganha dinheiro matando inimigos. Com a composição atual, uma fase rende até 2568.
 - É possível construir e evoluir a qualquer momento. Não há venda.
@@ -64,13 +64,12 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 | Telas de título e de fim | Start | avança |
 | Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
 | Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução |
-| Partida | Start | chama a próxima onda |
 | Menu de construção | Direcional | percorre as quatro torres |
 | Menus | A | confirma e fecha |
 | Menus | B | fecha sem comprar |
 
 - O seletor são quatro cantos em volta do espaço.
-- Os menus ocupam uma linha do HUD e o jogo não para.
+- Os menus ocupam uma linha do HUD e o jogo não para. Mostram o nome em inglês (GATLING, CANNON, SNIPER, FROST) e o preço, sem ícone.
 - Opção sem dinheiro suficiente aparece apagada, e A não faz nada.
 
 ## Torres
@@ -101,7 +100,7 @@ Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 | Atiradora | dano | 300 | 450 | 600 |
 | Congeladora | duração da lentidão | 2 s | 3 s | 4 s |
 
-- No nível 3, o menu mostra "NIVEL MAXIMO".
+- No nível 3, o menu mostra "MAX LEVEL".
 - Vale o nível da torre no momento do impacto.
 - As torres e seus níveis são removidos a cada fase.
 
@@ -150,7 +149,7 @@ Composição atual, igual nas duas fases:
 ## HUD
 
 - Linha de status: `LIFE: ♥♥♥♥♥  $0150  LEVEL 1-3`, com um coração por vida, o dinheiro e `fase-onda`. Entre ondas, mostra a próxima.
-- O coração é arte própria de 8×8, rosa com brilho e sombra, desenhado com sprites.
+- O coração é arte própria de 8×8, com brilho e sombra, desenhado com sprites nas cores do cenário (`SPR_PAL_HEART`).
 
 ## Cores
 
@@ -169,7 +168,7 @@ As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão l
 - Nas torres, o preto da imagem é o contorno e cada torre usa até 3 outras cores. Somando as quatro, há no máximo 2 combinações diferentes.
 - O desenho atual das torres já traz o tijolo atrás delas, com as cores do cenário. O espaço de torre vazio usa o quarto bloco da folha; o bloco `:` é preto.
 - Os sprites (inimigos, projéteis, seletor e coração) são configurados em `include/palettes.inc`.
-- Uma opção sem dinheiro aparece na cor mais escura da torre (cinza, se ela tiver até 2 cores).
+- O menu usa a mesma paleta e cor do "LIFE"; uma opção sem dinheiro aparece em cinza (`DIM_COLOR`).
 
 ## Requisitos técnicos
 

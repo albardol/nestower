@@ -15,7 +15,7 @@ STATE_CLEAR = 4     ; fase concluída
 
 .global oam, vbuf, attr_shadow
 .global lives, money, wave, wave_active, hud_dirty, menu_dirty
-.global pending, spawn_timer, alive_count
+.global pending, spawn_timer, alive_count, wave_timer
 .global cursor, menu_open, menu_sel
 .global enemy_slow
 .global enemy_alive, enemy_type, enemy_hp, enemy_hp_hi, enemy_x, enemy_y
