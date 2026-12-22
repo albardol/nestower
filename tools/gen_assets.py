@@ -15,6 +15,7 @@ COLS, ROWS = 16, 12
 TOP = 2  # blocos de 16 px reservados ao HUD
 
 TILE_BASE, TILE_SLOT = 2, 6
+TILE_EMPTY = 0        # tile em branco
 TILE_GROUND, TILE_PATH = 224, 228    # 4 tiles cada
 TILE_ICON = ord("*")
 TILE_TOWER = 96       # lugar de towers.chr (gen_towers.py): 4 torres x 3 níveis x 4 tiles
@@ -58,14 +59,14 @@ def terrain(sheet):
     """Lê a folha de cenário.
 
     Blocos de 16x16 lado a lado: fundo ('.'), caminho ('#') e, opcionalmente,
-    base ('B'). Devolve os tiles de cada um (base None se a folha não tiver) e as
-    3 cores do NES.
+    base ('B') e espaço de torre ('o'). Devolve os tiles de cada um (None para os
+    que a folha não tiver) e as 3 cores do NES.
     """
     image = png.read(sheet)
     scale = len(image) // 16  # aceita qualquer ampliação inteira
     count = len(image[0]) // (16 * scale) if scale else 0
-    if count not in (2, 3) or len(image) != 16 * scale or len(image[0]) != 16 * count * scale:
-        sys.exit(f"{sheet}: precisa ter 2 ou 3 blocos de 16x16 lado a lado (48x16 ou um múltiplo)")
+    if count not in (2, 3, 4) or len(image) != 16 * scale or len(image[0]) != 16 * count * scale:
+        sys.exit(f"{sheet}: precisa ter de 2 a 4 blocos de 16x16 lado a lado (64x16 ou um múltiplo)")
 
     pictures = [[[nes_color(image[y * scale][(n * 16 + x) * scale])
                   for x in range(16)] for y in range(16)] for n in range(count)]
@@ -75,8 +76,8 @@ def terrain(sheet):
         sys.exit(f"{sheet}: fundo e caminho usam mais de 3 cores além do preto")
     value = {None: 0, **{c: i + 1 for i, c in enumerate(colors)}}
     tiles = [block(lambda x, y: value[picture[y][x]]) for picture in pictures]
-    ground, path, base = (tiles + [None])[:3]
-    return ground, path, base, colors + [0x0F] * (3 - len(colors))
+    ground, path, base, slot = (tiles + [None, None])[:4]
+    return ground, path, base, slot, colors + [0x0F] * (3 - len(colors))
 
 
 def make_chr(sheet):
@@ -86,13 +87,13 @@ def make_chr(sheet):
         pixels = ["0" + "".join("3" if r & (16 >> x) else "0" for x in range(5)) + "00" for r in rows]
         bg[ord(char)] = tile(pixels + ["0" * 8])
 
-    ground, path, base, _ = terrain(sheet)
+    ground, path, base, slot, _ = terrain(sheet)
     bg[TILE_GROUND:TILE_GROUND + 4] = ground
     bg[TILE_PATH:TILE_PATH + 4] = path
-    # sem base na folha, usa a desenhada aqui; os espaços 'o' são pretos, sem borda
+    # sem base na folha, usa a desenhada aqui; sem bloco de espaço, ele fica preto
     bg[TILE_BASE:TILE_BASE + 4] = base or block(
         lambda x, y: 3 if 5 <= x <= 10 and y >= 8 else (2 if y >= 2 else 0))
-    bg[TILE_SLOT:TILE_SLOT + 4] = block(lambda x, y: 0)
+    bg[TILE_SLOT:TILE_SLOT + 4] = slot or [bytes(16)] * 4
     bg[TILE_ICON] = tile(["00222200", "02222220", "22222222", "22222222",
                           "22222222", "22222222", "02222220", "00222200"])
     # cópia apagada do texto e do ícone
@@ -198,7 +199,9 @@ def find_slots(rows):
 def build_level(number, rows, sheet):
     """Devolve a tela da fase e o registro que o jogo copia para a RAM."""
     cells, segments = trace_path(rows)
-    base_palette = PAL_TILES if terrain(sheet)[2] else PAL_HUD
+    _, _, base, slot, colors = terrain(sheet)
+    base_palette = PAL_TILES if base else PAL_HUD
+    slot_palette = PAL_TILES if slot else PAL_HUD
     slots = find_slots(rows)
     if len(slots) != SLOT_COUNT:
         sys.exit(f"fase {number}: são {len(slots)} espaços, precisam ser {SLOT_COUNT}")
@@ -216,8 +219,10 @@ def build_level(number, rows, sheet):
                 screen.block(x, y + TOP, range(TILE_PATH, TILE_PATH + 4), palette=PAL_TILES)
             elif c == "B":
                 screen.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4), palette=base_palette)
-            elif c in "o:":   # espaço de torre e bloco vazio têm o mesmo desenho preto
-                screen.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=PAL_HUD)
+            elif c == "o":
+                screen.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=slot_palette)
+            elif c == ":":
+                screen.block(x, y + TOP, [TILE_EMPTY] * 4, palette=PAL_HUD)
 
     def pad(values):
         return values + [0] * (MAX_SEGMENTS - len(values))
@@ -271,7 +276,7 @@ def main():
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
         "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("#-") + 2,
     }
-    scenery = ",".join(f"${c:02X}" for c in terrain(sheet)[3])
+    scenery = ",".join(f"${c:02X}" for c in terrain(sheet)[4])
     (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items())
                                    + f".define IMG_SCENERY {scenery}\n")
 

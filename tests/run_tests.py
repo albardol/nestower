@@ -53,7 +53,7 @@ class ChrTest(unittest.TestCase):
 
 class TerrainTest(unittest.TestCase):
     def test_ground_and_path_differ(self):
-        ground, path, _, colors = gen_assets.terrain(SHEET)
+        ground, path, *_, colors = gen_assets.terrain(SHEET)
         self.assertNotEqual(ground, path)
         self.assertEqual(len(colors), 3)
 
@@ -83,7 +83,7 @@ class MapTest(unittest.TestCase):
         screen, _ = gen_assets.build_level(1, rows, SHEET)
         top = (y + gen_assets.TOP) * 64 + x * 2
         drawn = [screen.tiles[top + i] for i in (0, 1, 32, 33)]
-        self.assertEqual(drawn, list(range(gen_assets.TILE_SLOT, gen_assets.TILE_SLOT + 4)))
+        self.assertEqual(drawn, [gen_assets.TILE_EMPTY] * 4)
         self.assertEqual(len(gen_assets.find_slots(rows)), 10)
 
     def test_ten_slots(self):

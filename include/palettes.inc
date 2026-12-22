@@ -10,13 +10,13 @@
 
 .define COLOR_BACKDROP      $0F     ; fundo da tela, comum às 8 paletas
 
-; texto do menu sem dinheiro. O fundo e o contorno das torres e os espaços
-; vazios são o preto de fundo (COLOR_BACKDROP).
+; texto do menu sem dinheiro em folhas de torre com até 2 cores (com 3, o texto
+; usa a mais escura da torre). O preto das torres é o COLOR_BACKDROP.
 .define DIM_COLOR           $00
 
 ; --- fundo ---
-.define BG_PAL_TOWERS_A     DIM_COLOR, IMG_TOWERS_A   ; 0
-.define BG_PAL_TOWERS_B     DIM_COLOR, IMG_TOWERS_B   ; 1
+.define BG_PAL_TOWERS_A     IMG_TOWERS_A   ; 0
+.define BG_PAL_TOWERS_B     IMG_TOWERS_B   ; 1
 .define BG_PAL_SCENERY      IMG_SCENERY                   ; 2: fundo do mapa, caminho e base
 .define BG_PAL_HUD          DIM_COLOR,$27,$31  ; 3: texto (base só em folhas sem ela)
 
