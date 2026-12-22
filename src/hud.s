@@ -1,4 +1,4 @@
-; HUD (vidas, dinheiro, onda) e menus de construção e evolução
+; HUD (corações, dinheiro, fase-onda) e menus de construção e evolução
 .include "common.inc"
 .import vbuf_start, vbuf_put
 .export update_hud
@@ -8,6 +8,8 @@ MONEY_ADDR = $2000 + 32*1 + HUD_MONEY_COL
 WAVE_ADDR  = $2000 + 32*1 + HUD_WAVE_COL
 MENU_ADDR  = $2000 + 32*2 + 4
 MENU_LEN   = 24
+MAX_HEARTS = 5
+.assert START_LIVES <= MAX_HEARTS, error, "o HUD tem 5 corações"
 
 .segment "CODE"
 ; Põe no buffer o que mudou no HUD.
@@ -32,13 +34,20 @@ MENU_LEN   = 24
 .endproc
 
 .proc put_status
-    lda #1
+    lda #MAX_HEARTS
     ldx #>LIVES_ADDR
     ldy #<LIVES_ADDR
     jsr vbuf_start
-    lda lives
-    ora #'0'
-    jsr vbuf_put
+    ldy #0
+@heart:                 ; um coração por vida, o resto em branco
+    lda #TILE_HEART
+    cpy lives
+    bcc :+
+    lda #' '
+:   jsr vbuf_put
+    iny
+    cpy #MAX_HEARTS
+    bne @heart
 
     lda #4
     ldx #>MONEY_ADDR
@@ -69,10 +78,10 @@ MENU_LEN   = 24
     iny                 ; número exibido: 1 a WAVE_COUNT (até 19)
     cpy #10
     bcs @two
-    lda #'0'
-    jsr vbuf_put
     tya
     ora #'0'
+    jsr vbuf_put
+    lda #' '
     jmp vbuf_put
 @two:
     lda #'1'
@@ -109,7 +118,7 @@ MENU_LEN   = 24
     jmp vbuf_put
 .endproc
 
-.assert WAVE_COUNT < 20, error, "o HUD mostra a onda com dezena 0 ou 1"
+.assert WAVE_COUNT < 20, error, "o HUD mostra a onda com até dois dígitos, dezena 1"
 
 ; Linha do menu e atributos (opção sem dinheiro fica apagada).
 ; Altera: A, X, Y, tmp1-tmp4
@@ -225,16 +234,19 @@ MENU_LEN   = 24
 ; Entrada: tmp3 = paleta da metade esquerda, tmp4 = da direita
 .proc put_menu_attr
     ; metade esquerda: bytes de atributo 1 a 3; direita: 4 a 6
+    ldx #1
+@half:
     ldy tmp3
-    lda bottom_half, y
-    sta attr_shadow+1
-    sta attr_shadow+2
-    sta attr_shadow+3
+    cpx #4
+    bcc :+
     ldy tmp4
-    lda bottom_half, y
-    sta attr_shadow+4
-    sta attr_shadow+5
-    sta attr_shadow+6
+:   lda attr_shadow, x
+    and #$0F            ; preserva a paleta dos corações
+    ora bottom_half, y
+    sta attr_shadow, x
+    inx
+    cpx #7
+    bne @half
     lda #6
     ldx #$23
     ldy #$C1

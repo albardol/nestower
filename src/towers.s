@@ -248,21 +248,7 @@
     adc #1
 :   cmp #TOWER_RANGE+1
     bcs @skip
-    sta tmp5            ; |dy|
-    stx tmp4
-    ldx tmp5
-    lda square_lo, x
-    ldx tmp3            ; |dx|
-    clc
-    adc square_lo, x
-    pha
-    lda square_hi, x
-    ldx tmp5
-    adc square_hi, x
-    sta tmp5            ; tmp5:tmp3 = dx² + dy²
-    pla
-    sta tmp3
-    ldx tmp4
+    jsr square_sum
     ; dx² + dy² <= alcance² ?
     lda #<(TOWER_RANGE*TOWER_RANGE)
     cmp tmp3
@@ -397,12 +383,34 @@
     rts
 .endproc
 
-; Aplica o dano; recompensa se o alvo morrer.
+; Entrada: A = |dy|, tmp3 = |dx|, ambos até TOWER_RANGE
+; Saída:   tmp5:tmp3 = dx² + dy²
+; Altera:  A (preserva X e Y)
+.proc square_sum
+    sta tmp5
+    stx tmp4
+    ldx tmp5
+    lda square_lo, x
+    ldx tmp3
+    clc
+    adc square_lo, x
+    pha
+    lda square_hi, x
+    ldx tmp5
+    adc square_hi, x
+    sta tmp5
+    pla
+    sta tmp3
+    ldx tmp4
+    rts
+.endproc
+
+; Projétil chegou: a torre rápida fere o alvo; a forte, a área em volta dele.
 ; Entrada: X = projétil (preservado)
+; Altera:  A, Y, tmp0-tmp5
 .proc hit
     lda #0
     sta shot_active, x
-    stx tmp5
     lda tower_type, x
     asl a
     adc tower_type, x   ; tipo * 3 (carry desligado após o asl)
@@ -410,17 +418,70 @@
     tay
     lda tower_damage-TOWER_MAX_LEVEL, y
     sta tmp0
+    txa
+    pha
+    lda tower_type, x
+    cmp #2
+    beq @area
+    lda shot_target, x
+    tax                 ; X = inimigo
+    jsr damage_enemy
+    jmp @done
+@area:
     ldy shot_target, x
-    lda enemy_hp, y
+    lda enemy_x, y      ; guarda o centro: o alvo pode morrer no laço
+    sta tmp1
+    lda enemy_y, y
+    sta tmp2
+    ldx #MAX_ENEMIES-1
+@enemy:                 ; cerca de 1500 ciclos por explosão
+    lda enemy_alive, x
+    beq @next
+    lda enemy_x, x
+    sec
+    sbc tmp1
+    bcs :+
+    eor #$FF
+    adc #1
+:   cmp #SPLASH_RADIUS+1
+    bcs @next
+    sta tmp3
+    lda enemy_y, x
+    sec
+    sbc tmp2
+    bcs :+
+    eor #$FF
+    adc #1
+:   cmp #SPLASH_RADIUS+1
+    bcs @next
+    jsr square_sum
+    lda #<(SPLASH_RADIUS*SPLASH_RADIUS)
+    cmp tmp3
+    lda #>(SPLASH_RADIUS*SPLASH_RADIUS)
+    sbc tmp5
+    bcc @next
+    jsr damage_enemy
+@next:
+    dex
+    bpl @enemy
+@done:
+    pla
+    tax
+    rts
+.endproc
+
+; Tira tmp0 de vida; recompensa se o inimigo morrer.
+; Entrada: X = inimigo (preservado), tmp0 = dano
+; Altera:  A, Y
+.proc damage_enemy
+    lda enemy_hp, x
     sec
     sbc tmp0
     beq @dead
     bcc @dead
-    sta enemy_hp, y
+    sta enemy_hp, x
     rts
 @dead:
-    tya
-    tax                 ; X = inimigo
     ldy enemy_type, x
     lda money
     clc
@@ -430,9 +491,7 @@
     inc money+1
 :   lda #1
     sta hud_dirty
-    jsr kill_enemy
-    ldx tmp5
-    rts
+    jmp kill_enemy
 .endproc
 
 .segment "RODATA"
@@ -453,3 +512,4 @@ square_hi:
 .repeat TOWER_RANGE+1, i
     .byte >(i*i)
 .endrepeat
+.assert SPLASH_RADIUS <= TOWER_RANGE, error, "a tabela de quadrados vai até o alcance"

@@ -10,10 +10,12 @@ COLS, ROWS = 16, 12
 TOP = 2  # blocos de 16 px reservados ao HUD
 
 TILE_PATH, TILE_BASE, TILE_SLOT, TILE_ICON, TILE_TOWER = 1, 2, 6, 10, 16
+TILE_HEART = 28
 TOWER_LEVELS = 3  # 4 tiles por nível a partir de TILE_TOWER
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR = 0, 1, 2
 HUD_COL = 1
-HUD_TEXT = "FASE 0 VIDA 0 $0000 ONDA 00/10"
+HUD_TEXT = "LIFE:        $0000  LEVEL #-00"  # "#" = fase; corações em tempo de jogo
+HEARTS_OFFSET = 6
 LEVEL_COUNT = 6
 SLOT_COUNT = 10
 MAX_SEGMENTS = 32
@@ -40,6 +42,7 @@ FONT = {
     "8": (14, 17, 17, 14, 17, 17, 14), "9": (14, 17, 17, 15, 1, 2, 12),
     "/": (1, 1, 2, 4, 8, 16, 16), "$": (4, 15, 20, 14, 5, 30, 4),
     ">": (8, 4, 2, 1, 2, 4, 8),
+    ":": (0, 4, 4, 0, 4, 4, 0), "-": (0, 0, 0, 31, 0, 0, 0),
 }
 
 
@@ -88,6 +91,9 @@ def make_chr():
         bg[first:first + 4] = tower(level + 1)
     bg[TILE_ICON] = tile(["00222200", "02222220", "22222222", "22222222",
                           "22222222", "22222222", "02222220", "00222200"])
+    # coração: 1 = rosa, 2 = sombra, 3 = brilho
+    bg[TILE_HEART] = tile(["01101100", "13111120", "13111120", "11111120",
+                           "01111200", "00112000", "00020000", "00000000"])
     spr[SPR_ENEMY] = tile(["11111111"] * 8)
     spr[SPR_SHOT] = tile(["00000000", "00000000", "00011000", "00111100",
                           "00111100", "00011000", "00000000", "00000000"])
@@ -107,12 +113,16 @@ class Screen:
     def center(self, row, string):
         self.text(row, (32 - len(string)) // 2, string)
 
-    def block(self, bx, by, tiles, palette=0):
-        for i, t in enumerate(tiles):
-            self.tiles[(by * 2 + i // 2) * 32 + bx * 2 + i % 2] = t
+    def paint(self, bx, by, palette):
+        """Define a paleta de um bloco de 16x16 px."""
         shift = (by % 2) * 4 + (bx % 2) * 2
         index = by // 2 * 8 + bx // 2
         self.attr[index] = self.attr[index] & ~(3 << shift) | palette << shift
+
+    def block(self, bx, by, tiles, palette=0):
+        for i, t in enumerate(tiles):
+            self.tiles[(by * 2 + i // 2) * 32 + bx * 2 + i % 2] = t
+        self.paint(bx, by, palette)
 
     def data(self):
         return bytes(self.tiles) + bytes(self.attr)
@@ -185,7 +195,9 @@ def build_level(number, rows):
         sys.exit(f"fase {number}: caminho com trechos demais")
 
     screen = Screen()
-    screen.text(1, HUD_COL, HUD_TEXT.replace("FASE 0", f"FASE {number}"))
+    screen.text(1, HUD_COL, HUD_TEXT.replace("#", str(number)))
+    for bx in (3, 4, 5):  # colunas 6 a 11: a área dos corações usa a paleta rosa
+        screen.paint(bx, 0, palette=2)
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c == "#":
@@ -235,11 +247,11 @@ def main():
     constants = {
         "LEVEL_COUNT": LEVEL_COUNT, "SLOT_COUNT": SLOT_COUNT,
         "MAX_SEGMENTS": MAX_SEGMENTS, "LEVEL_SIZE": len(record),
-        "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON,
+        "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON, "TILE_HEART": TILE_HEART,
         "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,
-        "HUD_LIVES_COL": HUD_COL + HUD_TEXT.index("VIDA 0") + 5,
+        "HUD_LIVES_COL": HUD_COL + HEARTS_OFFSET,
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
-        "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("00/"),
+        "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("#-") + 2,
     }
     (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items()))
 

@@ -88,10 +88,11 @@ Círculos de cores diferentes, desenhados no fundo (não são sprites).
 | Torre | Custo | Dano | Intervalo | Alcance |
 |---|---|---|---|---|
 | Rápida | 50 | 1 | 0,25 s (15 quadros) | 40 px |
-| Forte | 100 | 10 | 1,5 s (90 quadros) | 40 px |
+| Forte | 100 | 10 em área | 2,5 s (150 quadros) | 40 px |
 
 - A torre mira o inimigo mais avançado no caminho que esteja dentro do alcance, medido entre os centros.
 - Ela atira assim que há um alvo e o intervalo já passou.
+- A torre rápida fere só o alvo. A forte causa o dano inteiro a todos os inimigos a até 24 px do alvo no momento do impacto, mesmo fora do alcance da torre.
 
 ## Evolução das torres
 
@@ -111,7 +112,7 @@ Dano por segundo:
 | Torre | Nível 1 | Nível 2 | Nível 3 |
 |---|---|---|---|
 | Rápida | 4 | 8 | 12 |
-| Forte | 6,7 | 10,7 | 16 |
+| Forte (por inimigo atingido) | 4 | 6,4 | 9,6 |
 
 ## Projéteis
 
@@ -149,7 +150,8 @@ Sprites quadrados de 8×8 em duas cores.
 
 ## HUD
 
-- Linha de status: fase, vidas, dinheiro e onda (`FASE 1 VIDA 5 $0150 ONDA 01/10`). Entre ondas, mostra a próxima.
+- Linha de status: `LIFE: ♥♥♥♥♥  $0150  LEVEL 1-3`, com um coração por vida, o dinheiro e `fase-onda`. Entre ondas, mostra a próxima.
+- O coração é arte própria de 8×8, rosa com brilho e sombra.
 - Linha de baixo: menu de construção ou de evolução, quando aberto.
 
 ## Requisitos técnicos

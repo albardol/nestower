@@ -165,7 +165,7 @@ level_screens:
 
 palettes:
     ; fundo: caminho e texto, torre rápida, torre forte, apagado
-    .byte $0F,$17,$27,$30,  $0F,$00,$2C,$30,  $0F,$00,$15,$30,  $0F,$00,$00,$00
+    .byte $0F,$17,$27,$30,  $0F,$00,$2C,$30,  $0F,$25,$15,$30,  $0F,$00,$00,$00
     ; sprites: fraco, resistente, projétil, seletor
     .byte $0F,$2A,$2A,$2A,  $0F,$16,$16,$16,  $0F,$30,$30,$30,  $0F,$38,$38,$38
 

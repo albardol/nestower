@@ -10,8 +10,9 @@ TOWER_STRONG_COST     = 100
 .define TOWER_STRONG_DAMAGE_LIST 10, 16, 24
 TOWER_MAX_LEVEL       = 3
 TOWER_RAPID_COOLDOWN  = 15     ; quadros
-TOWER_STRONG_COOLDOWN = 90
+TOWER_STRONG_COOLDOWN = 150    ; no máximo 255
 TOWER_RANGE           = 40     ; px, no máximo 127
+SPLASH_RADIUS         = 24     ; área do tiro forte, no máximo TOWER_RANGE
 PROJECTILE_SPEED      = 4      ; px por quadro
 
 ; Índice 0 = inimigo fraco, 1 = resistente
