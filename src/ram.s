@@ -80,5 +80,6 @@ slot_up:        .res SLOT_COUNT
 slot_down:      .res SLOT_COUNT
 slot_left:      .res SLOT_COUNT
 slot_right:     .res SLOT_COUNT
+path_colors:    .res 3     ; paleta de fundo 2: cenário e caminho
 .assert * - level_ram = LEVEL_SIZE, error, "registro de fase com tamanho errado"
 .assert LEVEL_SIZE <= 256, error, "a cópia usa um índice de 8 bits"

@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import gen_assets  # noqa: E402
+import gen_towers  # noqa: E402
+import png  # noqa: E402
 
 ROM = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "build/nestower.nes").read_bytes()
 LEVELS = gen_assets.read_levels(ROOT / "assets/maps")
@@ -28,11 +30,21 @@ class RomTest(unittest.TestCase):
 
 class ChrTest(unittest.TestCase):
     def test_each_tower_level_looks_different(self):
-        chr_data = gen_assets.make_chr()
-        size = 4 * 16
-        first = gen_assets.TILE_TOWER * 16
-        looks = {chr_data[first + i * size:first + (i + 1) * size] for i in range(12)}
+        tiles = gen_towers.tower_tiles(png.read(ROOT / "assets/tower.png"))
+        looks = {b"".join(tiles[i:i + 4]) for i in range(0, len(tiles), 4)}
         self.assertEqual(len(looks), 12)
+
+    def test_tower_chr_is_in_the_rom(self):
+        tiles = gen_towers.tower_tiles(png.read(ROOT / "assets/tower.png"))
+        start = 16 + 32 * 1024 + gen_assets.TILE_TOWER * 16
+        self.assertEqual(ROM[start:start + len(tiles) * 16], b"".join(tiles))
+
+
+class TerrainTest(unittest.TestCase):
+    def test_ground_and_path_differ(self):
+        ground, path, colors = gen_assets.terrain()
+        self.assertNotEqual(ground, path)
+        self.assertEqual(len(colors), 3)
 
 
 class MapTest(unittest.TestCase):

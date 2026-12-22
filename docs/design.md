@@ -83,7 +83,7 @@ Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos
 
 ## Torres
 
-Desenhadas no fundo (não são sprites), a partir de `assets/tower.png`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto é o fundo da tela; além dele, cada linha usa até 2 cores. O desenho identifica o nível.
+Desenhadas no fundo (não são sprites), a partir de `assets/tower.png` (convertido por `tools/gen_towers.py` em `build/towers.chr`): uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, mostrado em cinza, e as áreas transparentes são o fundo; além do preto, cada linha usa até 2 cores. O desenho identifica o nível.
 
 | Torre | Cor | Custo | Intervalo | Alvos | Ideal contra |
 |---|---|---|---|---|---|
@@ -154,12 +154,16 @@ Sprites quadrados de 8×8 em duas cores.
 
 ## Cores
 
-O fundo usa 2 das 4 paletas; as outras 2 estão livres.
+O fundo usa as 4 paletas.
 
-- Verde: metralhadora, canhão, caminho (marrom) e base.
+- Verde: metralhadora e canhão.
 - Azul: atiradora, congeladora, texto do HUD e espaços vazios (cinza).
+- Cenário: fundo do mapa e caminho.
+- Base: marrom, laranja e branco.
 
-Os valores ficam em `src/ppu.s` e precisam acompanhar as cores de `assets/tower.png`. Uma opção sem dinheiro aparece em marrom ou cinza, conforme a paleta.
+O fundo e o caminho vêm de `assets/tiles.png`: dois tiles de 16×16 lado a lado (fundo à esquerda, caminho à direita), ampliados 4×, iguais em todas as fases. Os dois dividem até 3 cores além do preto. Torres e espaços vazios ficam sobre um quadrado preto.
+
+Os valores ficam em `src/ppu.s` e precisam acompanhar as cores de `assets/tower.png`. Uma opção sem dinheiro aparece em cinza.
 - Linha de baixo: menu de construção ou de evolução, quando aberto.
 
 ## Requisitos técnicos

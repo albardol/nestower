@@ -7,20 +7,27 @@ import sys
 from pathlib import Path
 
 import png
+from tiles import block, tile
 
-TOWER_ART = Path(__file__).resolve().parent.parent / "assets/tower.png"
+TILE_SHEET = Path(__file__).resolve().parent.parent / "assets/tiles.png"
+SHEET_SCALE = 4       # dois tiles de 16x16 lado a lado (fundo, caminho), ampliados 4x
+# cor da folha -> cor do NES; None = fundo. Outras cores usam a mais parecida.
+SHEET_COLORS = {
+    (0, 0, 0): None, (34, 32, 52): None,
+    (255, 255, 255): 0x30, (143, 151, 74): 0x18, (82, 75, 36): 0x08,
+}
 
 COLS, ROWS = 16, 12
 TOP = 2  # blocos de 16 px reservados ao HUD
 
-TILE_PATH, TILE_BASE, TILE_SLOT = 1, 2, 6
+TILE_BASE, TILE_SLOT = 2, 6
+TILE_GROUND, TILE_PATH = 224, 228    # 4 tiles cada
 TILE_ICON = ord("*")
-TILE_TOWER = 96       # 4 torres x 3 níveis x 4 tiles
+TILE_TOWER = 96       # lugar de towers.chr (gen_towers.py): 4 torres x 3 níveis x 4 tiles
 DIM = 128             # letra apagada = código + DIM, desenhada na cor 1
-TOWER_TYPES, TOWER_LEVELS = 4, 3
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED, SPR_HEART = 0, 1, 2, 3, 4
 # paletas de fundo: metralhadora e canhão dividem uma; atiradora e congeladora, outra
-PAL_GREEN, PAL_BLUE = 0, 1
+PAL_GREEN, PAL_BLUE, PAL_PATH, PAL_BASE = 0, 1, 2, 3   # PAL_PATH é do fundo e do caminho
 HUD_COL = 1
 HUD_TEXT = "LIFE:        $0000  LEVEL #-00"  # "#" = fase; corações em tempo de jogo
 HEARTS_OFFSET = 6
@@ -54,43 +61,27 @@ FONT = {
 }
 
 
-def tile(pixels):
-    """8 strings de 8 cores (0-3) -> 16 bytes de CHR."""
-    planes = []
-    for bit in (0, 1):
-        for row in pixels:
-            planes.append(sum(((int(c) >> bit) & 1) << (7 - x) for x, c in enumerate(row)))
-    return bytes(planes)
+def terrain():
+    """Lê a folha de cenário: tiles do fundo, tiles do caminho e as 3 cores do NES."""
+    image = png.read(TILE_SHEET)
+    size = 16 * SHEET_SCALE
+    if len(image) != size or len(image[0]) != 2 * size:
+        sys.exit(f"{TILE_SHEET}: precisa ter {2 * size}x{size} px")
 
+    def nes_color(pixel):
+        rgb = pixel[:3]
+        nearest = min(SHEET_COLORS, key=lambda c: sum((a - b) ** 2 for a, b in zip(c, rgb)))
+        return SHEET_COLORS[nearest]
 
-def block(color_at):
-    """Desenho 16x16 -> 4 tiles (cima-esq, cima-dir, baixo-esq, baixo-dir)."""
-    return [
-        tile(["".join(str(color_at(ox + x, oy + y)) for x in range(8)) for y in range(8)])
-        for oy in (0, 8) for ox in (0, 8)
-    ]
-
-
-def tower_tiles(image):
-    """Converte a grade de torres (linhas = tipos, colunas = níveis) em tiles.
-
-    O preto vira a cor 0 (o fundo). Cada linha usa até 2 outras cores, que da
-    mais escura à mais clara viram 2 e 3; a cor 1 fica para caminho e texto apagado.
-    """
-    if len(image) != TOWER_TYPES * 16 or len(image[0]) != TOWER_LEVELS * 16:
-        sys.exit(f"{TOWER_ART}: precisa ter {TOWER_LEVELS * 16}x{TOWER_TYPES * 16} px")
-    tiles = []
-    for row in range(TOWER_TYPES):
-        lines = image[row * 16:row * 16 + 16]
-        colors = sorted({p[:3] for line in lines for p in line if p[3] > 127 and p[:3] != (0, 0, 0)},
-                        key=lambda c: 299 * c[0] + 587 * c[1] + 114 * c[2])
-        if len(colors) > 2:
-            sys.exit(f"{TOWER_ART}: a torre {row + 1} usa mais de 2 cores além do preto")
-        value = {(0, 0, 0): 0, **{c: i + 2 for i, c in enumerate(colors)}}
-        for level in range(TOWER_LEVELS):
-            tiles += block(lambda x, y: value[lines[y][level * 16 + x][:3]]
-                           if lines[y][level * 16 + x][3] > 127 else 0)
-    return tiles
+    pictures = [[[nes_color(image[y * SHEET_SCALE][(n * 16 + x) * SHEET_SCALE])
+                  for x in range(16)] for y in range(16)] for n in range(2)]
+    colors = sorted({c for picture in pictures for line in picture for c in line if c is not None},
+                    key=lambda c: (c >> 4, c))  # da mais escura à mais clara
+    if len(colors) > 3:
+        sys.exit(f"{TILE_SHEET}: fundo e caminho usam mais de 3 cores além do preto")
+    value = {None: 0, **{c: i + 1 for i, c in enumerate(colors)}}
+    ground, path = [block(lambda x, y: value[picture[y][x]]) for picture in pictures]
+    return ground, path, colors + [0x0F] * (3 - len(colors))
 
 
 def make_chr():
@@ -100,10 +91,11 @@ def make_chr():
         pixels = ["0" + "".join("3" if r & (16 >> x) else "0" for x in range(5)) + "00" for r in rows]
         bg[ord(char)] = tile(pixels + ["0" * 8])
 
-    bg[TILE_PATH] = tile(["11111111"] * 8)
+    ground, path, _ = terrain()
+    bg[TILE_GROUND:TILE_GROUND + 4] = ground
+    bg[TILE_PATH:TILE_PATH + 4] = path
     bg[TILE_BASE:TILE_BASE + 4] = block(lambda x, y: 3 if 5 <= x <= 10 and y >= 8 else (2 if y >= 2 else 0))
     bg[TILE_SLOT:TILE_SLOT + 4] = block(lambda x, y: 1 if (x in (1, 14) or y in (1, 14)) and 0 < x < 15 and 0 < y < 15 else 0)
-    bg[TILE_TOWER:TILE_TOWER + TOWER_TYPES * TOWER_LEVELS * 4] = tower_tiles(png.read(TOWER_ART))
     bg[TILE_ICON] = tile(["00222200", "02222220", "22222222", "22222222",
                           "22222222", "22222222", "02222220", "00222200"])
     # cópia apagada do texto e do ícone
@@ -217,12 +209,15 @@ def build_level(number, rows):
 
     screen = Screen()
     screen.text(1, HUD_COL, HUD_TEXT.replace("#", str(number)))
+    for by in range(TOP, 15):     # cenário do HUD para baixo
+        for bx in range(COLS):
+            screen.block(bx, by, range(TILE_GROUND, TILE_GROUND + 4), palette=PAL_PATH)
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c == "#":
-                screen.block(x, y + TOP, [TILE_PATH] * 4, palette=PAL_GREEN)
+                screen.block(x, y + TOP, range(TILE_PATH, TILE_PATH + 4), palette=PAL_PATH)
             elif c == "B":
-                screen.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4), palette=PAL_GREEN)
+                screen.block(x, y + TOP, range(TILE_BASE, TILE_BASE + 4), palette=PAL_BASE)
             elif c == "o":
                 screen.block(x, y + TOP, range(TILE_SLOT, TILE_SLOT + 4), palette=PAL_BLUE)
 
@@ -242,6 +237,7 @@ def build_level(number, rows):
     record += [3 << (((y + TOP) % 2) * 4 + (x % 2) * 2) for x, y in slots]
     for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
         record += [neighbor(slots, i, dx, dy) for i in range(SLOT_COUNT)]
+    record += terrain()[2]
     print(f"fase {number}: {len(segments)} trechos, {sum(s[1] for s in segments)} px")
     return screen, bytes(record)
 
