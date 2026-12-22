@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Testes estáticos da ROM e do mapa. Não executam o jogo."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import config  # noqa: E402
 import gen_assets  # noqa: E402
+import gen_balance  # noqa: E402
 import gen_towers  # noqa: E402
 import png  # noqa: E402
 
@@ -51,11 +53,64 @@ class ChrTest(unittest.TestCase):
         self.assertEqual((len(palettes), len(used)), (2, 4))
 
 
+    def test_soldier_has_two_frames_in_the_rom(self):
+        tiles, colors = gen_assets.soldier(SETTINGS["soldier"])
+        self.assertNotEqual(tiles[:4], tiles[4:])
+        self.assertEqual(len(colors), 3)
+        start = 16 + 32 * 1024 + 4096 + gen_assets.SPR_SOLDIER * 16
+        self.assertEqual(ROM[start:start + len(tiles) * 16], b"".join(tiles))
+
+
 class TerrainTest(unittest.TestCase):
     def test_ground_and_path_differ(self):
         ground, path, *_, colors = gen_assets.terrain(SHEET)
         self.assertNotEqual(ground, path)
         self.assertEqual(len(colors), 3)
+
+
+class BalanceTest(unittest.TestCase):
+    data = SETTINGS["data"]
+
+    def test_defense_reduces_damage_by_percentage(self):
+        raw = self.data["towers"]["gatling"]["damage"][0]
+        defense = self.data["enemies"]["armored"]["defense"]
+        self.assertEqual(gen_balance.damage("gatling", 0, "armored", self.data),
+                         (raw * (100 - defense) + 50) // 100)
+
+    def test_cannon_cannot_hit_drone_and_frost_does_no_damage(self):
+        for level in range(3):
+            self.assertEqual(gen_balance.damage("cannon", level, "drone", self.data), 0)
+            self.assertEqual(gen_balance.damage("frost", level, "soldier", self.data), 0)
+
+    def test_every_enemy_can_be_hurt(self):
+        for enemy in config.ENEMIES:
+            self.assertGreater(gen_balance.damage("sniper", 0, enemy, self.data), 0, enemy)
+
+    def test_generated_tables_are_in_the_rom(self):
+        def numbers(text, label, size=1):
+            body = text.split(f"{label}:\n", 1)[1]
+            values = []
+            for line in body.splitlines():
+                if not line.startswith("    ."):
+                    break
+                values += [int(v) for v in line.split(None, 1)[1].split(",")]
+            return b"".join(v.to_bytes(size, "little") for v in values)
+
+        waves, combat = gen_balance.waves(self.data), gen_balance.combat(self.data)
+        self.assertIn(numbers(waves, "level_hp", 2), ROM)
+        for i in range(len(self.data["levels"])):
+            self.assertIn(numbers(waves, f"waves_{i}"), ROM)
+        for label in ("damage_lo", "damage_hi", "enemy_reward"):
+            self.assertIn(numbers(combat, label), ROM)
+
+    def test_invalid_config_is_rejected(self):
+        for change in (lambda d: d["enemies"]["drone"].update(speed=200),
+                       lambda d: d["levels"][0]["waves"].append({"dragon": 1}),
+                       lambda d: d["levels"][0].update(waves=[])):
+            data = json.loads(json.dumps(self.data))
+            change(data)
+            with self.assertRaises(config.ConfigError):
+                config.check(data)
 
 
 class MapTest(unittest.TestCase):

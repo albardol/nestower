@@ -21,9 +21,10 @@
 .define BG_PAL_HUD          DIM_COLOR,$27,$31  ; 3: texto (base só em folhas sem ela)
 
 ; --- sprites ---
-.define SPR_PAL_WEAK        $2A,$2A,$2A     ; 0: inimigo fraco
-.define SPR_PAL_STRONG      $16,$16,$16     ; 1: inimigo resistente
-.define SPR_PAL_SHOT        $30,$30,$30     ; 2: projétil e seletor
+.define SPR_PAL_SOLDIER     IMG_SOLDIER     ; 0: soldado (cores da imagem)
+.define SPR_PAL_ENEMIES_B   $16,$14,$14     ; 1: blindado, chefe (3ª cor livre)
+.define SPR_PAL_SHOT        $30,$2C,$28     ; 2: projétil e seletor, drone, enxame
+                                            ;    (e soldado lento)
 .define SPR_PAL_HEART       $25,$15,$30     ; 3: coração (rosa, sombra, brilho)
 
 ; --- paleta de cada torre: 0 = BG_PAL_TOWERS_A, 1 = BG_PAL_TOWERS_B ---

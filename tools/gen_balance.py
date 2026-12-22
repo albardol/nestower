@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Gera, a partir do game.config, as constantes e tabelas de balanceamento.
+
+Uso: gen_balance.py <game.config> <pasta de saída>
+
+balance.inc: constantes (incluído por common.inc)
+waves.inc:   ondas e vida dos inimigos por fase (src/game.s)
+combat.inc:  tabelas das torres e recompensas (src/towers.s)
+"""
+import sys
+from pathlib import Path
+
+import config
+from config import ENEMIES, FPS, TOWERS
+
+LEVEL_NAMES = ("MG", "CANNON", "SNIPER", "FREEZER")  # nomes das torres no assembly
+TOWER_MAX_LEVEL = 3
+MAX_ENEMIES = 16
+PROJECTILE_SPEED = 4   # px por quadro
+NOBODY = 0xFF
+
+
+def frames(seconds):
+    return max(0, min(255, round(seconds * FPS)))
+
+
+def speed(pixels):
+    """px/s em px/quadro, com 8 bits de fração."""
+    return min(255, round(pixels * 256 / FPS))
+
+
+def damage(tower, level, enemy, data):
+    """Dano de um tiro depois da defesa. O canhão não atinge o drone."""
+    if tower == "frost" or (tower == "cannon" and enemy == "drone"):
+        return 0
+    raw = data["towers"][tower]["damage"][level]
+    return (raw * (100 - data["enemies"][enemy]["defense"]) + 50) // 100
+
+
+def table(name, values, kind="byte"):
+    values = list(values)
+    lines = [f"{name}:"]
+    lines += [f"    .{kind} " + ", ".join(str(v) for v in values[i:i + 10])
+              for i in range(0, len(values), 10)]
+    return "\n".join(lines) + "\n"
+
+
+def constants(data):
+    towers = data["towers"]
+    lines = ["; gerado por tools/gen_balance.py a partir do game.config",
+             f"START_MONEY = {data['start']['money']}",
+             f"START_LIVES = {data['start']['lives']}",
+             f"TOWER_COUNT = {len(TOWERS)}",
+             f"TOWER_MAX_LEVEL = {TOWER_MAX_LEVEL}"]
+    lines += [f"TYPE_{n} = {i}" for i, n in enumerate(LEVEL_NAMES, 1)]
+    lines += [f"TOWER_{n}_COST = {towers[t]['cost']}" for n, t in zip(LEVEL_NAMES, TOWERS)]
+    lines += [f"ENEMY_{n.upper()} = {i}" for i, n in enumerate(ENEMIES)]
+    square = max(max(t["range"], t.get("splash", 0)) for t in towers.values())
+    lines += [f"ENEMY_TYPES = {len(ENEMIES)}", f"MAX_ENEMIES = {MAX_ENEMIES}",
+              f"PROJECTILE_SPEED = {PROJECTILE_SPEED}", f"SQUARE_MAX = {square}"]
+    return "\n".join(lines) + "\n"
+
+
+def waves(data):
+    levels = data["levels"]
+    out = ["; gerado por tools/gen_balance.py a partir do game.config\n"]
+    out.append(table("level_wave_count", (len(l["waves"]) for l in levels)))
+    out.append(table("level_waves", (f"waves_{i}" for i in range(len(levels))), "word"))
+    for i, level in enumerate(levels):
+        out.append(table(f"waves_{i}", (w.get(e, 0) for w in level["waves"] for e in ENEMIES)))
+    out.append(table("level_hp", (config.level_life(data["enemies"][e]["life"], l["life_percent"])
+                                  for l in levels for e in ENEMIES), "word"))
+    out.append(table("enemy_speed", (speed(data["enemies"][e]["speed"]) for e in ENEMIES)))
+    out.append(table("enemy_spawn", (max(1, frames(data["enemies"][e]["spawn"])) for e in ENEMIES)))
+    return "".join(out)
+
+
+def combat(data):
+    towers = [data["towers"][t] for t in TOWERS]
+    hits = [damage(t, level, e, data)
+            for t in TOWERS for level in range(TOWER_MAX_LEVEL) for e in ENEMIES]
+    splash = [t.get("splash", 0) for t in towers]
+    out = ["; gerado por tools/gen_balance.py a partir do game.config\n",
+           table("tower_cost", (t["cost"] for t in towers)),
+           "; dano por torre, nível e inimigo, já com a defesa\n",
+           table("damage_lo", (h & 255 for h in hits)),
+           table("damage_hi", (h >> 8 for h in hits)),
+           table("slow_time", (frames(s) for s in data["towers"]["frost"]["slow"])),
+           table("tower_delay", (max(1, frames(t["interval"])) for t in towers)),
+           "; inimigo que cada torre não mira (255 = mira todos)\n",
+           table("tower_ignores", (NOBODY, ENEMIES.index("drone"), NOBODY, ENEMIES.index("boss")))]
+    for name, radius in (("range", [t["range"] for t in towers]), ("splash", splash)):
+        out += [table(f"tower_{name}", radius),
+                table(f"{name}_sq_lo", (r * r & 255 for r in radius)),
+                table(f"{name}_sq_hi", (r * r >> 8 for r in radius))]
+    out.append(table("enemy_reward", (data["enemies"][e]["money"] for e in ENEMIES)))
+    return "".join(out)
+
+
+def main():
+    data = config.load(sys.argv[1])["data"]
+    out = Path(sys.argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "balance.inc").write_text(constants(data))
+    (out / "waves.inc").write_text(waves(data))
+    (out / "combat.inc").write_text(combat(data))
+
+
+if __name__ == "__main__":
+    main()

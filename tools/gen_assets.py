@@ -21,6 +21,9 @@ TILE_ICON = ord("*")
 TILE_TOWER = 96       # lugar de towers.chr (gen_towers.py): 4 torres x 3 níveis x 4 tiles
 DIM = 128             # letra apagada = código + DIM, desenhada na cor 1
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED, SPR_HEART = 0, 1, 2, 3, 4
+# os mesmos quadrados nas cores 2 e 3 da paleta
+SPR_ENEMY_2, SPR_SLOWED_2, SPR_ENEMY_3, SPR_SLOWED_3 = 5, 6, 7, 8
+SPR_SOLDIER = 16      # 2 quadros de 4 tiles (16x16)
 # paletas de fundo: 0 e 1 são das torres (palettes.inc), 2 do cenário, 3 do HUD e da base
 PAL_TILES, PAL_HUD = 2, 3
 HUD_COL = 1
@@ -80,7 +83,34 @@ def terrain(sheet):
     return ground, path, base, slot, colors + [0x0F] * (3 - len(colors))
 
 
-def make_chr(sheet):
+def soldier(path):
+    """Lê os 2 quadros de 16x16 do soldado: 8 tiles de sprite e as 3 cores.
+
+    Transparente é a cor 0 do sprite; o preto da imagem é uma cor visível.
+    """
+    image = png.read(path)
+    scale = len(image) // 16
+    if not scale or len(image) != 16 * scale or len(image[0]) != 32 * scale:
+        sys.exit(f"{path}: precisa ter 2 quadros de 16x16 (32x16 ou um múltiplo)")
+
+    def code(pixel):
+        if pixel[3] <= 127:
+            return None
+        color = nes_color(pixel)
+        return 0x0F if color is None else color
+
+    frames = [[[code(image[y * scale][(n * 16 + x) * scale]) for x in range(16)]
+               for y in range(16)] for n in range(2)]
+    colors = sorted({c for f in frames for line in f for c in line if c is not None},
+                    key=lambda c: (c != 0x0F, c >> 4, c))
+    if len(colors) > 3:
+        sys.exit(f"{path}: usa mais de 3 cores; um sprite do NES só comporta 3")
+    value = {None: 0, **{c: i + 1 for i, c in enumerate(colors)}}
+    tiles = [t for f in frames for t in block(lambda x, y: value[f[y][x]])]
+    return tiles, colors + [0x0F] * (3 - len(colors))
+
+
+def make_chr(sheet, soldier_art):
     bg = [bytes(16)] * 256
     spr = [bytes(16)] * 256
     for char, rows in FONT.items():
@@ -100,16 +130,19 @@ def make_chr(sheet):
     for code in range(32, 96):
         low, high = bg[code][:8], bg[code][8:]
         bg[code + DIM] = bytes(a | b for a, b in zip(low, high)) + bytes(8)
-    spr[SPR_SLOWED] = tile(["11111111", "10000001", "10000001", "10000001",
-                            "10000001", "10000001", "10000001", "11111111"])
+    for color, solid, hollow in (("1", SPR_ENEMY, SPR_SLOWED), ("2", SPR_ENEMY_2, SPR_SLOWED_2),
+                                 ("3", SPR_ENEMY_3, SPR_SLOWED_3)):
+        edge = color + "000000" + color
+        spr[solid] = tile([color * 8] * 8)
+        spr[hollow] = tile([color * 8] + [edge] * 6 + [color * 8])
     # coração: 1 = rosa, 2 = sombra, 3 = brilho
     spr[SPR_HEART] = tile(["01101100", "13111120", "13111120", "11111120",
                            "01111200", "00112000", "00020000", "00000000"])
-    spr[SPR_ENEMY] = tile(["11111111"] * 8)
     spr[SPR_SHOT] = tile(["00000000", "00000000", "00011000", "00111100",
                           "00111100", "00011000", "00000000", "00000000"])
     spr[SPR_CURSOR] = tile(["11110000", "10000000", "10000000", "10000000",
                             "00000000", "00000000", "00000000", "00000000"])
+    spr[SPR_SOLDIER:SPR_SOLDIER + 8] = soldier(soldier_art)[0]
     return b"".join(bg + spr)
 
 
@@ -246,7 +279,8 @@ def build_level(number, rows, sheet):
 
 def main():
     settings, out, sheet = map(Path, sys.argv[1:4])
-    levels = read_levels(config.load(settings)["levels"])
+    loaded = config.load(settings)
+    levels = read_levels(loaded["levels"])
     out.mkdir(parents=True, exist_ok=True)
 
     screens, records = [], []
@@ -264,7 +298,7 @@ def main():
         screen.center(12, message)
         screen.center(18, "APERTE START")
         (out / f"{name}.nam").write_bytes(screen.data())
-    (out / "tiles.chr").write_bytes(make_chr(sheet))
+    (out / "tiles.chr").write_bytes(make_chr(sheet, loaded["soldier"]))
 
     constants = {
         "LEVEL_COUNT": len(levels), "SLOT_COUNT": SLOT_COUNT,
@@ -272,13 +306,17 @@ def main():
         "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON, "DIM": DIM,
         "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,
         "SPR_SLOWED": SPR_SLOWED, "SPR_HEART": SPR_HEART,
+        "SPR_ENEMY_2": SPR_ENEMY_2, "SPR_SLOWED_2": SPR_SLOWED_2,
+        "SPR_ENEMY_3": SPR_ENEMY_3, "SPR_SLOWED_3": SPR_SLOWED_3,
+        "SPR_SOLDIER": SPR_SOLDIER,
         "HEART_X": (HUD_COL + HEARTS_OFFSET) * 8,
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
         "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("#-") + 2,
     }
     scenery = ",".join(f"${c:02X}" for c in terrain(sheet)[4])
     (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items())
-                                   + f".define IMG_SCENERY {scenery}\n")
+                                   + f".define IMG_SCENERY {scenery}\n"
+                                   + ".define IMG_SOLDIER " + ",".join(f"${c:02X}" for c in soldier(loaded["soldier"])[1]) + "\n")
 
 
 if __name__ == "__main__":

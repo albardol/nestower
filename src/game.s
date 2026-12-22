@@ -85,36 +85,52 @@
     lda pad1_new
     and #PAD_START
     beq @done
-    ldx wave
-    lda wave_weak, x
-    sta pending_weak
-    clc
-    adc wave_strong, x
-    sta wave_total
-    lda wave_strong, x
-    sta pending_strong
-    lda #0
-    sta mix_acc
+    lda level
+    asl a
+    tax
+    lda level_waves, x
+    sta ptr
+    lda level_waves+1, x
+    sta ptr+1
+    lda wave
+    asl a
+    asl a
+    adc wave            ; onda * ENEMY_TYPES
+    tay
+    ldx #0
+@type:
+    lda (ptr), y
+    sta pending, x
+    lda stagger, x
+    sta spawn_timer, x
+    iny
+    inx
+    cpx #ENEMY_TYPES
+    bne @type
     lda #1
     sta wave_active
-    sta spawn_timer
 @done:
     rts
 .endproc
 
-; Cria um inimigo por intervalo, intercalando os tipos.
+.assert ENEMY_TYPES = 5, error, "call_wave e spawn assumem 5 tipos"
+
+; Cada tipo surge no próprio intervalo.
+; Altera: A, X, Y, tmp0-tmp1
 .proc spawn
     lda wave_active
     beq @done
-    lda pending_weak
-    ora pending_strong
-    beq @done
-    lda spawn_timer
+    ldy #ENEMY_TYPES-1
+@type:
+    lda pending, y
+    beq @next
+    lda spawn_timer, y
     cmp #1
     beq @ready
-    dec spawn_timer
-@done:
-    rts
+    sec
+    sbc #1
+    sta spawn_timer, y
+    bne @next
 @ready:
     ldx #MAX_ENEMIES-1
 @find:
@@ -122,33 +138,42 @@
     beq @free
     dex
     bpl @find
-    rts                 ; limite de inimigos: tenta no próximo quadro
+    bmi @next           ; limite de inimigos: tenta no próximo quadro
 @free:
-    ldy wave
-    lda mix_acc
-    clc
-    adc wave_strong, y
-    cmp wave_total
-    bcc @weak
-    sbc wave_total
-    sta mix_acc
-    dec pending_strong
-    ldy #1
-    bne @create
-@weak:
-    sta mix_acc
-    dec pending_weak
-    ldy #0
-@create:
+    jsr create_enemy
+@next:
+    dey
+    bpl @type
+@done:
+    rts
+.endproc
+
+; Entrada: X = vaga, Y = tipo (preservados)
+; Altera:  A, tmp0-tmp1
+.proc create_enemy
     tya
     sta enemy_type, x
     sty tmp0
-    lda level
+    lda level           ; índice = (fase * ENEMY_TYPES + tipo) * 2
     asl a
-    ora tmp0            ; índice = fase * 2 + tipo
+    sta tmp1
+    asl a
+    asl a
+    adc tmp1            ; fase * 10
+    adc tmp0
+    adc tmp0
     tay
-    lda enemy_start_hp, y
+    lda level_hp, y
     sta enemy_hp, x
+    lda level_hp+1, y
+    sta enemy_hp_hi, x
+    ldy tmp0
+    lda enemy_spawn, y
+    sta spawn_timer, y
+    lda pending, y
+    sec
+    sbc #1
+    sta pending, y
     lda #1
     sta enemy_alive, x
     lda start_x
@@ -164,8 +189,6 @@
     lda segment_length
     sta enemy_left, x
     inc alive_count
-    lda #SPAWN_INTERVAL
-    sta spawn_timer
     rts
 .endproc
 
@@ -212,9 +235,17 @@
     bpl @next
     rts
 @base:
+    lda enemy_type, x
+    sta tmp0
     jsr kill_enemy
     lda lives
     beq @skip
+    lda tmp0
+    cmp #ENEMY_BOSS     ; o chefe na base encerra a fase
+    bne @one
+    lda #1
+    sta lives
+@one:
     dec lives
     lda #1
     sta hud_dirty
@@ -247,21 +278,27 @@
 .proc end_wave
     lda wave_active
     beq @done
-    lda pending_weak
-    ora pending_strong
-    ora alive_count
+    lda alive_count
+    ldx #ENEMY_TYPES-1
+@type:
+    ora pending, x
+    dex
+    bpl @type
+    tax
     bne @done
     sta wave_active
-    lda wave
-    cmp #WAVE_COUNT-1
+    ldx level
+    ldy wave
+    iny
+    tya
+    cmp level_wave_count, x
     beq @win
-    inc wave
+    sta wave
     lda #1
     sta hud_dirty
 @done:
     rts
 @win:
-    ldx level
     cpx #LEVEL_COUNT-1
     beq @victory
     lda #STATE_CLEAR
@@ -272,13 +309,8 @@
 .endproc
 
 .segment "RODATA"
-wave_weak:      .byte WAVE_WEAK_LIST
-wave_strong:    .byte WAVE_STRONG_LIST
-.assert wave_strong - wave_weak = WAVE_COUNT, error, "uma quantidade por onda"
-.assert * - wave_strong = WAVE_COUNT, error, "uma quantidade por onda"
-enemy_start_hp: .byte ENEMY_HP_LIST
-.assert * - enemy_start_hp >= LEVEL_COUNT*2, error, "falta um par de vidas em ENEMY_HP_LIST"
-enemy_speed:    .byte ENEMY_WEAK_SPEED, ENEMY_STRONG_SPEED
+.include "waves.inc"
+stagger:        .byte 1, 9, 17, 25, 33   ; para os tipos não surgirem no mesmo ponto
 level_data:
 .repeat LEVEL_COUNT, i
     .word levels + i*LEVEL_SIZE

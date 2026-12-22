@@ -59,7 +59,7 @@ MENU_LEN   = 24
     ldy #<WAVE_ADDR
     jsr vbuf_start
     ldy wave
-    iny                 ; número exibido: 1 a WAVE_COUNT (até 19)
+    iny                 ; número exibido: 1 a 19
     cpy #10
     bcs @two
     tya
@@ -101,8 +101,6 @@ MENU_LEN   = 24
     tya
     jmp vbuf_put
 .endproc
-
-.assert WAVE_COUNT < 20, error, "o HUD mostra a onda com até dois dígitos, dezena 1"
 
 ; Linha do menu e atributos (opção sem dinheiro fica apagada).
 ; Altera: A, X, Y, tmp1-tmp5

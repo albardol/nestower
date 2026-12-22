@@ -25,6 +25,6 @@ make TOWERS=minhas-torres.png             # troca o desenho das torres
 
 Há de 1 a 9 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fase.
 
-O balanceamento fica em `include/balance.inc`, as paletas em `include/palettes.inc` e os mapas em `assets/maps/`.
+As paletas ficam em `include/palettes.inc` e os mapas em `assets/maps/`.
 
-`game.config` define a ordem das fases (de 1 a 9 mapas), e, em `sprites`, a folha de cenário (`tiles`) e a imagem das torres (`towers`), com caminhos relativos à raiz do projeto. Para usar outro arquivo: `make CONFIG=caminho/outro.config`.
+`game.config` define o balanceamento (`start`, `enemies`, `towers`), as fases em `levels` (de 1 a 9, cada uma com `map`, `life_percent` e `waves`) e, em `sprites`, a folha de cenário (`tiles`) e a imagem das torres (`towers`), com caminhos relativos à raiz do projeto. Para usar outro arquivo: `make CONFIG=caminho/outro.config`.

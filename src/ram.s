@@ -19,6 +19,8 @@ vbuf_len:    .res 1
 hit_type:    .res 1      ; tipo da torre cujo projétil chegou
 oam_index:   .res 1
 oam_start:   .res 1
+oam_free:    .res 1      ; posições livres na OAM neste quadro
+enemy_first: .res 1      ; primeiro inimigo desenhado; gira a cada quadro
 
 .segment "OAM"
 oam: .res 256
@@ -28,15 +30,12 @@ vbuf:           .res 128
 attr_shadow:    .res 64
 lives:          .res 1
 money:          .res 2
-wave:           .res 1   ; 0 a WAVE_COUNT-1
+wave:           .res 1   ; 0 ao número de ondas da fase - 1
 wave_active:    .res 1
 hud_dirty:      .res 1
 menu_dirty:     .res 1
-pending_weak:   .res 1
-pending_strong: .res 1
-wave_total:     .res 1
-mix_acc:        .res 1
-spawn_timer:    .res 1
+pending:        .res ENEMY_TYPES   ; inimigos da onda que faltam surgir
+spawn_timer:    .res ENEMY_TYPES
 alive_count:    .res 1
 cursor:         .res 1
 menu_open:      .res 1   ; 0 = fechado, 1 = construir, 2 = evoluir
@@ -44,6 +43,7 @@ menu_sel:       .res 1
 enemy_alive:    .res MAX_ENEMIES
 enemy_type:     .res MAX_ENEMIES
 enemy_hp:       .res MAX_ENEMIES
+enemy_hp_hi:    .res MAX_ENEMIES
 enemy_slow:     .res MAX_ENEMIES   ; quadros de lentidão restantes
 enemy_x:        .res MAX_ENEMIES   ; centro
 enemy_y:        .res MAX_ENEMIES

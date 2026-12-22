@@ -14,24 +14,11 @@ Os textos na tela não têm acentos. O título só aparece ao ligar o jogo e dep
 
 ## Fases
 
-São de 1 a 9 fases, cada uma com um mapa e 10 ondas. A quantidade e a ordem dos mapas vêm de `game.config`; hoje são 2 (`corridor`, `run`).
+São de 1 a 9 fases, cada uma com um mapa, um multiplicador de vida (`life_percent`) e sua própria lista de ondas, tudo em `game.config`. Hoje são 2: `run` (100%) e `corridor` (130%).
 
 - As vidas seguem de uma fase para a outra. Ao repetir uma fase, voltam ao valor que tinham na entrada.
 - Dinheiro, torres e ondas reiniciam a cada fase.
-- A vida dos inimigos cresce a cada fase; velocidade e recompensa não mudam.
-
-Vida dos inimigos conforme a posição da fase:
-
-| Fase | Fraco | Resistente |
-|---|---|---|
-| 1 | 3 | 20 |
-| 2 | 4 | 24 |
-| 3 | 4 | 28 |
-| 4 | 5 | 32 |
-| 5 | 5 | 36 |
-| 6 | 6 | 40 |
-
-Para mais de 6 fases, acrescente linhas em `ENEMY_HP_LIST`.
+- `life_percent` multiplica a vida de todos os inimigos, inclusive o chefe; defesa, velocidade e recompensa não mudam.
 
 Mapas disponíveis em `assets/maps/`:
 
@@ -59,15 +46,15 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 - O caminho começa no único `#` da borda esquerda e termina em `B`.
 - Ele não pode se ramificar, e dois trechos paralelos precisam de pelo menos um bloco entre si.
 - São exatamente 10 espaços de torre e no máximo 32 trechos retos.
-- As fases, sua ordem (de 1 a 9) e as imagens usadas (em `sprites`) estão em `game.config`. A vida dos inimigos de cada fase segue a mesma ordem, em `ENEMY_HP_LIST` (`include/balance.inc`), que precisa ter ao menos uma linha por fase.
+- As fases, sua ordem (de 1 a 9) e as imagens usadas (em `sprites`) estão em `game.config`.
 
 ## Regras
 
-- O objetivo é sobreviver às 10 ondas de cada fase, começando com 5 vidas.
-- Cada inimigo que chega à base tira 1 vida.
-- Start chama a próxima onda, só quando a anterior terminou. O primeiro inimigo surge na hora.
-- A fase termina quando a onda 10 acaba com pelo menos 1 vida. A derrota é imediata ao chegar a 0 vidas.
-- O dinheiro inicial é 150; só se ganha dinheiro matando inimigos. Somando tudo, uma fase rende até 2380.
+- O objetivo é sobreviver a todas as ondas de cada fase, começando com 5 vidas.
+- Cada inimigo que chega à base tira 1 vida. O chefe tira todas: é derrota imediata.
+- Start chama a próxima onda, só quando a anterior terminou.
+- A fase termina quando a última onda acaba com pelo menos 1 vida. A derrota é imediata ao chegar a 0 vidas.
+- O dinheiro inicial é 150; só se ganha dinheiro matando inimigos. Com a composição atual, uma fase rende até 2568.
 - É possível construir e evoluir a qualquer momento. Não há venda.
 
 ## Controles
@@ -97,8 +84,8 @@ Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na com
 | Atiradora | 125 | 3 s (180 quadros) | um | inimigos resistentes |
 | Congeladora | 75 | 1 s (60 quadros) | área | retardar grupos |
 
-- Todas têm alcance de 40 px.
-- A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros.
+- Custo, dano, intervalo, alcance e área vêm de `towers` em `game.config` (`gatling`, `cannon`, `sniper`, `frost`, na ordem da tabela). Hoje todas têm alcance de 40 px.
+- A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros. O canhão ignora o drone, que voa e não é atingido nem pela área; a congeladora ignora o chefe, que é imune à lentidão.
 - Ela atira assim que há um alvo e o intervalo já passou.
 - Canhão e congeladora atingem todos a até 24 px do alvo no momento do impacto, mesmo fora do alcance.
 - A congeladora não causa dano. O inimigo atingido anda à metade da velocidade e fica vazado. O efeito não se acumula: um novo tiro só prolonga a lentidão.
@@ -109,9 +96,9 @@ Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 
 | Torre | O que melhora | Nível 1 | Nível 2 | Nível 3 |
 |---|---|---|---|---|
-| Metralhadora | dano | 1 | 2 | 3 |
-| Canhão | dano | 10 | 16 | 24 |
-| Atiradora | dano | 30 | 45 | 60 |
+| Metralhadora | dano | 10 | 20 | 30 |
+| Canhão | dano | 100 | 160 | 240 |
+| Atiradora | dano | 300 | 450 | 600 |
 | Congeladora | duração da lentidão | 2 s | 3 s | 4 s |
 
 - No nível 3, o menu mostra "NIVEL MAXIMO".
@@ -126,30 +113,38 @@ Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 
 ## Inimigos
 
-Sprites quadrados de 8×8 em duas cores.
+O soldado é desenhado em 16×16 com dois quadros (`sprites.soldier` em `game.config`), que se alternam a cada 4 px andados, e é espelhado quando anda para a esquerda. Os demais são quadrados coloridos: 8×8, e o chefe 16×16.
 
-| Inimigo | Vida | Velocidade | Recompensa |
-|---|---|---|---|
-| Fraco | ver Fases | 40 px/s | 5 |
-| Resistente | ver Fases | 20 px/s | 15 |
+| Inimigo | `game.config` | Cor | Vida | Defesa | Velocidade | Recompensa | Surge a cada |
+|---|---|---|---|---|---|---|---|
+| Soldado | `soldier` | da imagem | 120 | 10% | 30 px/s | 10 | 1 s |
+| Drone | `drone` | ciano | 60 | 0% | 60 px/s | 8 | 1 s |
+| Enxame | `swarm` | amarelo | 30 | 0% | 30 px/s | 2 | 0,25 s |
+| Blindado | `armored` | vermelho | 350 | 50% | 18 px/s | 25 | 1 s |
+| Chefe | `boss` | roxo | 3000 | 30% | 12 px/s | 200 | 1 s |
+
+- A defesa reduz o dano de cada tiro em porcentagem.
+- O inimigo lento fica vazado; o soldado lento muda de cor.
 
 ## Ondas
 
-| Onda | Fracos | Resistentes |
-|---|---|---|
-| 1 | 8 | 0 |
-| 2 | 12 | 0 |
-| 3 | 8 | 3 |
-| 4 | 10 | 6 |
-| 5 | 15 | 10 |
-| 6 | 15 | 12 |
-| 7 | 20 | 12 |
-| 8 | 20 | 15 |
-| 9 | 25 | 18 |
-| 10 | 25 | 20 |
+Composição atual, igual nas duas fases:
 
-- Surge um inimigo por segundo, com os tipos intercalados nas ondas mistas.
-- Há no máximo 12 inimigos vivos; o surgimento espera quando o limite é atingido.
+| Onda | Soldado | Drone | Enxame | Blindado | Chefe |
+|---|---|---|---|---|---|
+| 1 | 8 | | | | |
+| 2 | 12 | | | | |
+| 3 | 8 | 4 | | | |
+| 4 | 6 | | 16 | | |
+| 5 | 10 | | | 3 | |
+| 6 | 10 | 8 | | 3 | |
+| 7 | 8 | | 30 | 4 | |
+| 8 | 15 | 10 | | 6 | |
+| 9 | 15 | 10 | 30 | 8 | |
+| 10 | 10 | | 20 | 6 | 1 |
+
+- Cada tipo surge no próprio intervalo, ao mesmo tempo que os outros.
+- Há no máximo 16 inimigos vivos; o surgimento espera quando o limite é atingido.
 - Inimigo que chega à base não rende dinheiro.
 
 ## HUD
@@ -179,9 +174,9 @@ As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão l
 ## Requisitos técnicos
 
 - Quando houver mais de 8 sprites em uma linha, alternar a prioridade na OAM a cada quadro.
-- Manter os valores de balanceamento desta página em um único arquivo de código: `include/balance.inc`.
-- Sprites em uso: no máximo 12 inimigos, 10 projéteis, 4 do seletor e 5 corações. Torres, caminho, base e HUD são fundo.
-- Limites do código: até 127 inimigos por onda, até 19 ondas (HUD) e vida de inimigo até 255.
+- Os valores de balanceamento ficam só em `game.config`; `tools/gen_balance.py` gera deles `balance.inc`, `waves.inc` e `combat.inc` em `build/`.
+- Sprites em uso: no máximo 16 inimigos (soldado e chefe usam 4 sprites cada; se passar de 64, os excedentes piscam), 10 projéteis, 4 do seletor e 5 corações. Torres, caminho, base e HUD são fundo.
+- Limites: 1 a 19 ondas por fase, até 255 inimigos de cada tipo por onda, vida até 65535, velocidade até 60 px/s e dinheiro até 9999.
 
 ## Balanceamento a validar
 
@@ -189,7 +184,8 @@ Os valores são iniciais e ainda precisam ser confirmados jogando:
 
 - Evoluir o canhão e a atiradora soma menos dano que construir outra torre igual pelo mesmo preço.
 - O dano real da metralhadora é limitado pelo tempo de voo do projétil, pois há um projétil por torre.
-- Não há chefes; a atiradora serve contra os inimigos resistentes.
+- A vida do chefe contra o dano possível até o fim do caminho.
+- O desempenho com muitos inimigos e torres ao mesmo tempo.
 - As ondas 6 a 10 rendem bastante dinheiro, o que pode deixar o fim das fases fácil.
 - Nas últimas posições da ordem, um mapa de caminho curto combina com inimigos resistentes e pode ficar difícil demais.
 

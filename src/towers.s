@@ -4,6 +4,12 @@
 .import vbuf_start, vbuf_put, kill_enemy
 .export update_build, update_towers, update_shots
 
+.segment "ZEROPAGE"
+reach:       .res 1      ; alcance + 1 ou raio da área + 1
+reach_sq:    .res 2
+skip_type:   .res 1      ; inimigo que a torre não mira
+hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
+
 .segment "CODE"
 ; Seletor de espaço e menus de construção e evolução.
 ; Altera: A, X, Y, tmp0-tmp2
@@ -223,8 +229,19 @@
 
 ; Entrada: X = torre
 ; Saída:   Y = inimigo escolhido ou $FF
-; Altera:  A, Y, tmp0-tmp4
+; Altera:  A, Y, tmp0-tmp5
 .proc find_target
+    ldy tower_type, x
+    lda tower_range-1, y
+    clc
+    adc #1
+    sta reach
+    lda range_sq_lo-1, y
+    sta reach_sq
+    lda range_sq_hi-1, y
+    sta reach_sq+1
+    lda tower_ignores-1, y
+    sta skip_type
     lda #$FF
     sta tmp0            ; melhor até agora
     lda #0
@@ -234,13 +251,16 @@
 @enemy:
     lda enemy_alive, y
     beq @skip
+    lda enemy_type, y
+    cmp skip_type
+    beq @skip
     lda enemy_x, y
     sec
     sbc slot_x, x
     bcs :+
     eor #$FF
     adc #1
-:   cmp #TOWER_RANGE+1
+:   cmp reach
     bcs @skip
     sta tmp3
     lda enemy_y, y
@@ -249,13 +269,13 @@
     bcs :+
     eor #$FF
     adc #1
-:   cmp #TOWER_RANGE+1
+:   cmp reach
     bcs @skip
     jsr square_sum
     ; dx² + dy² <= alcance² ?
-    lda #<(TOWER_RANGE*TOWER_RANGE)
+    lda reach_sq
     cmp tmp3
-    lda #>(TOWER_RANGE*TOWER_RANGE)
+    lda reach_sq+1
     sbc tmp5
     bcc @skip
     lda tmp1
@@ -386,7 +406,7 @@
     rts
 .endproc
 
-; Entrada: A = |dy|, tmp3 = |dx|, ambos até TOWER_RANGE
+; Entrada: A = |dy|, tmp3 = |dx|, ambos até SQUARE_MAX
 ; Saída:   tmp5:tmp3 = dx² + dy²
 ; Altera:  A (preserva X e Y)
 .proc square_sum
@@ -417,12 +437,20 @@
     sta shot_active, x
     lda tower_type, x
     sta hit_type
+    ; linha da tabela: ((tipo-1)*3 + nível) * 5
     asl a
     adc hit_type        ; tipo * 3 (carry desligado após o asl)
     adc tower_level, x
-    tay
-    lda tower_power-TOWER_MAX_LEVEL, y
-    sta tmp0            ; dano ou duração
+    sec
+    sbc #TOWER_MAX_LEVEL
+    sta tmp0
+    asl a
+    asl a
+    adc tmp0
+    sta hit_row
+    ldy tower_level, x
+    lda slow_time, y
+    sta tmp0            ; duração da lentidão
     txa
     pha
     lda hit_type
@@ -435,13 +463,22 @@
     jsr damage_enemy
     jmp @done
 @area:
+    ldy hit_type
+    lda tower_splash-1, y
+    clc
+    adc #1
+    sta reach
+    lda splash_sq_lo-1, y
+    sta reach_sq
+    lda splash_sq_hi-1, y
+    sta reach_sq+1
     ldy shot_target, x
     lda enemy_x, y      ; guarda o centro: o alvo pode morrer no laço
     sta tmp1
     lda enemy_y, y
     sta tmp2
     ldx #MAX_ENEMIES-1
-@enemy:                 ; cerca de 1700 ciclos por explosão
+@enemy:
     lda enemy_alive, x
     beq @next
     lda enemy_x, x
@@ -450,7 +487,7 @@
     bcs :+
     eor #$FF
     adc #1
-:   cmp #SPLASH_RADIUS+1
+:   cmp reach
     bcs @next
     sta tmp3
     lda enemy_y, x
@@ -459,12 +496,12 @@
     bcs :+
     eor #$FF
     adc #1
-:   cmp #SPLASH_RADIUS+1
+:   cmp reach
     bcs @next
     jsr square_sum
-    lda #<(SPLASH_RADIUS*SPLASH_RADIUS)
+    lda reach_sq
     cmp tmp3
-    lda #>(SPLASH_RADIUS*SPLASH_RADIUS)
+    lda reach_sq+1
     sbc tmp5
     bcc @next
     lda hit_type
@@ -473,6 +510,9 @@
     jsr damage_enemy
     jmp @next
 @freeze:                ; não acumula nem encurta a lentidão atual
+    lda enemy_type, x
+    cmp #ENEMY_BOSS     ; o chefe é imune
+    beq @next
     lda tmp0
     cmp enemy_slow, x
     bcc @next
@@ -486,15 +526,25 @@
     rts
 .endproc
 
-; Tira tmp0 de vida; recompensa se o inimigo morrer.
-; Entrada: X = inimigo (preservado), tmp0 = dano
-; Altera:  A, Y
+; Aplica o dano da tabela; recompensa se o inimigo morrer.
+; Entrada: X = inimigo (preservado), hit_row
+; Altera:  A, Y, tmp4
 .proc damage_enemy
+    lda enemy_type, x
+    clc
+    adc hit_row
+    tay
     lda enemy_hp, x
     sec
-    sbc tmp0
-    beq @dead
+    sbc damage_lo, y
+    sta tmp4
+    lda enemy_hp_hi, x
+    sbc damage_hi, y
     bcc @dead
+    sta enemy_hp_hi, x
+    ora tmp4
+    beq @dead
+    lda tmp4
     sta enemy_hp, x
     rts
 @dead:
@@ -511,28 +561,17 @@
 .endproc
 
 .segment "RODATA"
-tower_cost:
-    .byte TOWER_MG_COST, TOWER_CANNON_COST, TOWER_SNIPER_COST, TOWER_FREEZER_COST
-tower_power:
-    .byte TOWER_MG_POWER_LIST
-    .byte TOWER_CANNON_POWER_LIST
-    .byte TOWER_SNIPER_POWER_LIST
-    .byte TOWER_FREEZER_POWER_LIST
-.assert * - tower_power = TOWER_COUNT*TOWER_MAX_LEVEL, error, "um valor por torre e nível"
-.assert TOWER_MAX_LEVEL = 3, error, "o índice da tabela assume 3 níveis"
-tower_delay:
-    .byte TOWER_MG_COOLDOWN, TOWER_CANNON_COOLDOWN
-    .byte TOWER_SNIPER_COOLDOWN, TOWER_FREEZER_COOLDOWN
+.include "combat.inc"
 tower_tile:             ; 3 níveis de 4 tiles por tipo
     .byte TILE_TOWER, TILE_TOWER+12, TILE_TOWER+24, TILE_TOWER+36
 tower_attr:   .byte PAL_OF_MG*$55, PAL_OF_CANNON*$55, PAL_OF_SNIPER*$55, PAL_OF_FREEZER*$55
-enemy_reward: .byte ENEMY_WEAK_REWARD, ENEMY_STRONG_REWARD
 square_lo:
-.repeat TOWER_RANGE+1, i
+.repeat SQUARE_MAX+1, i
     .byte <(i*i)
 .endrepeat
 square_hi:
-.repeat TOWER_RANGE+1, i
+.repeat SQUARE_MAX+1, i
     .byte >(i*i)
 .endrepeat
-.assert SPLASH_RADIUS <= TOWER_RANGE, error, "a tabela de quadrados vai até o alcance"
+.assert TOWER_MAX_LEVEL = 3, error, "o índice da tabela de dano assume 3 níveis"
+.assert ENEMY_TYPES = 5, error, "o índice da tabela de dano assume 5 inimigos"

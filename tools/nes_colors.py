@@ -6,6 +6,7 @@ OVERRIDES = {
     (255, 255, 255): 0x30,
     (143, 151, 74): 0x18, (82, 75, 36): 0x08,
     (223, 113, 38): 0x27, (102, 57, 49): 0x07,
+    (31, 35, 5): None, (146, 153, 70): 0x18, (179, 194, 73): 0x29,
 }
 
 # tabela de referência ($00 a $3F); cada emulador mostra tons um pouco diferentes
