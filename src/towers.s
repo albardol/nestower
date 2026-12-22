@@ -4,7 +4,7 @@
 .export update_build, update_towers, update_shots
 
 .segment "CODE"
-; Seletor de espaço e menu de construção.
+; Seletor de espaço e menus de construção e evolução.
 ; Altera: A, X, Y, tmp0-tmp2
 .proc update_build
     lda menu_open
@@ -34,12 +34,13 @@
 :   lda pad1_new
     and #PAD_A
     beq @done
-    ldx cursor
-    lda tower_type, x
-    bne @done
     lda #1
-    sta menu_open
     sta menu_dirty
+    ldx cursor
+    ldy tower_type, x
+    beq :+
+    lda #2              ; espaço ocupado: menu de evolução
+:   sta menu_open
     lda #0
     sta menu_sel
 @done:
@@ -48,6 +49,13 @@
 @menu:
     lda #1
     sta menu_dirty      ; o dinheiro pode ter mudado
+    lda pad1_new
+    and #PAD_B
+    bne @close
+    lda menu_open
+    cmp #2
+    beq @upgrade
+
     lda pad1_new
     and #PAD_LEFT|PAD_UP
     beq :+
@@ -59,27 +67,35 @@
     lda #1
     sta menu_sel
 :   lda pad1_new
-    and #PAD_B
-    bne @close
-    lda pad1_new
     and #PAD_A
     beq @done
     ldy menu_sel
-    lda money
-    sec
-    sbc tower_cost, y
-    tax
-    lda money+1
-    sbc #0
+    jsr pay
     bcc @done           ; sem dinheiro
-    sta money+1
-    stx money
     ldx cursor
     iny
     tya
     sta tower_type, x
     lda #0
+    sta tower_level, x
     sta tower_cooldown, x
+    beq @draw
+
+@upgrade:
+    lda pad1_new
+    and #PAD_A
+    beq @done
+    ldx cursor
+    lda tower_level, x
+    cmp #TOWER_MAX_LEVEL-1
+    beq @close
+    ldy tower_type, x
+    dey
+    jsr pay
+    bcc @done
+    ldx cursor
+    inc tower_level, x
+@draw:
     lda #1
     sta hud_dirty
     jsr draw_tower
@@ -89,19 +105,44 @@
     rts
 .endproc
 
+; Cobra o preço de uma torre (construção ou evolução).
+; Entrada: Y = 0 rápida, 1 forte (preservado)
+; Saída:   carry ligado se pagou
+; Altera:  A, X
+.proc pay
+    lda money
+    sec
+    sbc tower_cost, y
+    tax
+    lda money+1
+    sbc #0
+    bcc @done
+    sta money+1
+    stx money
+@done:
+    rts
+.endproc
+
 ; Põe no buffer os 4 tiles e o atributo da torre nova.
 ; Entrada: X = espaço
 ; Altera:  A, X, Y, tmp0-tmp2
 .proc draw_tower
     stx tmp1
+    lda tower_level, x
+    asl a
+    asl a
+    clc
+    adc #TILE_TOWER
+    sta tmp3            ; primeiro tile do nível
     ldy slot_nt_lo, x
     lda slot_nt_hi, x
     tax
     lda #2
     jsr vbuf_start
-    lda #TILE_TOWER
+    lda tmp3
     jsr vbuf_put
-    lda #TILE_TOWER+1
+    inc tmp3
+    lda tmp3
     jsr vbuf_put
     ldx tmp1
     lda slot_nt_lo, x
@@ -112,9 +153,11 @@
     tax
     lda #2
     jsr vbuf_start
-    lda #TILE_TOWER+2
+    inc tmp3
+    lda tmp3
     jsr vbuf_put
-    lda #TILE_TOWER+3
+    inc tmp3
+    lda tmp3
     jsr vbuf_put
 
     ldx tmp1
@@ -360,8 +403,12 @@
     lda #0
     sta shot_active, x
     stx tmp5
-    ldy tower_type, x
-    lda tower_damage-1, y
+    lda tower_type, x
+    asl a
+    adc tower_type, x   ; tipo * 3 (carry desligado após o asl)
+    adc tower_level, x
+    tay
+    lda tower_damage-TOWER_MAX_LEVEL, y
     sta tmp0
     ldy shot_target, x
     lda enemy_hp, y
@@ -390,7 +437,11 @@
 
 .segment "RODATA"
 tower_cost:   .byte TOWER_RAPID_COST, TOWER_STRONG_COST
-tower_damage: .byte TOWER_RAPID_DAMAGE, TOWER_STRONG_DAMAGE
+tower_damage:
+    .byte TOWER_RAPID_DAMAGE_LIST
+    .byte TOWER_STRONG_DAMAGE_LIST
+.assert * - tower_damage = 2*TOWER_MAX_LEVEL, error, "um dano por nível"
+.assert TOWER_MAX_LEVEL = 3, error, "o índice do dano assume 3 níveis"
 tower_delay:  .byte TOWER_RAPID_COOLDOWN, TOWER_STRONG_COOLDOWN
 enemy_reward: .byte ENEMY_WEAK_REWARD, ENEMY_STRONG_REWARD
 palette_all:  .byte $FF, $55, $AA

@@ -5,8 +5,10 @@ START_LIVES = 5           ; um dígito no HUD; acumulam entre as fases
 ; Índice 0 = torre rápida, 1 = torre forte
 TOWER_RAPID_COST      = 50
 TOWER_STRONG_COST     = 100
-TOWER_RAPID_DAMAGE    = 1
-TOWER_STRONG_DAMAGE   = 10
+; dano nos níveis 1, 2 e 3; cada evolução custa o preço da torre
+.define TOWER_RAPID_DAMAGE_LIST   1,  2,  3
+.define TOWER_STRONG_DAMAGE_LIST 10, 16, 24
+TOWER_MAX_LEVEL       = 3
 TOWER_RAPID_COOLDOWN  = 15     ; quadros
 TOWER_STRONG_COOLDOWN = 90
 TOWER_RANGE           = 40     ; px, no máximo 127
@@ -29,7 +31,8 @@ ENEMY_STRONG_REWARD = 15
 
 MAX_ENEMIES    = 12
 SPAWN_INTERVAL = 60            ; quadros
-WAVE_COUNT     = 5
+WAVE_COUNT     = 10
 
-.define WAVE_WEAK_LIST    8, 12, 8, 10, 15
-.define WAVE_STRONG_LIST  0,  0, 3,  6, 10
+; no máximo 127 inimigos por onda
+.define WAVE_WEAK_LIST    8, 12, 8, 10, 15, 15, 20, 20, 25, 25
+.define WAVE_STRONG_LIST  0,  0, 3,  6, 10, 12, 12, 15, 18, 20

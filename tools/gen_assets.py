@@ -9,10 +9,11 @@ from pathlib import Path
 COLS, ROWS = 16, 12
 TOP = 2  # blocos de 16 px reservados ao HUD
 
-TILE_PATH, TILE_BASE, TILE_SLOT, TILE_TOWER, TILE_ICON = 1, 2, 6, 10, 14
+TILE_PATH, TILE_BASE, TILE_SLOT, TILE_ICON, TILE_TOWER = 1, 2, 6, 10, 16
+TOWER_LEVELS = 3  # 4 tiles por nível a partir de TILE_TOWER
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR = 0, 1, 2
 HUD_COL = 1
-HUD_TEXT = "FASE 0  VIDA 0  $000  ONDA 0/5"
+HUD_TEXT = "FASE 0 VIDA 0 $0000 ONDA 00/10"
 LEVEL_COUNT = 6
 SLOT_COUNT = 10
 MAX_SEGMENTS = 32
@@ -72,7 +73,19 @@ def make_chr():
     bg[TILE_PATH] = tile(["11111111"] * 8)
     bg[TILE_BASE:TILE_BASE + 4] = block(lambda x, y: 3 if 5 <= x <= 10 and y >= 8 else (2 if y >= 2 else 0))
     bg[TILE_SLOT:TILE_SLOT + 4] = block(lambda x, y: 1 if (x in (1, 14) or y in (1, 14)) and 0 < x < 15 and 0 < y < 15 else 0)
-    bg[TILE_TOWER:TILE_TOWER + 4] = block(lambda x, y: 2 if radius2(x, y) <= 49 else 0)
+    def tower(level):
+        digit = FONT[str(level)]
+
+        def color(x, y):
+            if 5 <= x <= 9 and 4 <= y <= 10 and digit[y - 4] & (16 >> (x - 5)):
+                return 3  # número do nível
+            return 2 if radius2(x, y) <= 49 else 0
+
+        return block(color)
+
+    for level in range(TOWER_LEVELS):
+        first = TILE_TOWER + level * 4
+        bg[first:first + 4] = tower(level + 1)
     bg[TILE_ICON] = tile(["00222200", "02222220", "22222222", "22222222",
                           "22222222", "22222222", "02222220", "00222200"])
     spr[SPR_ENEMY] = tile(["11111111"] * 8)
@@ -226,7 +239,7 @@ def main():
         "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,
         "HUD_LIVES_COL": HUD_COL + HUD_TEXT.index("VIDA 0") + 5,
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
-        "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("0/"),
+        "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("00/"),
     }
     (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items()))
 

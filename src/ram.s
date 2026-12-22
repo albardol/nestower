@@ -38,7 +38,7 @@ mix_acc:        .res 1
 spawn_timer:    .res 1
 alive_count:    .res 1
 cursor:         .res 1
-menu_open:      .res 1
+menu_open:      .res 1   ; 0 = fechado, 1 = construir, 2 = evoluir
 menu_sel:       .res 1
 enemy_alive:    .res MAX_ENEMIES
 enemy_type:     .res MAX_ENEMIES
@@ -51,6 +51,7 @@ enemy_left:     .res MAX_ENEMIES   ; px que faltam no trecho
 enemy_dist_lo:  .res MAX_ENEMIES   ; distância percorrida
 enemy_dist_hi:  .res MAX_ENEMIES
 tower_type:     .res SLOT_COUNT    ; 0 = vazio, 1 = rápida, 2 = forte
+tower_level:    .res SLOT_COUNT    ; 0 a TOWER_MAX_LEVEL-1
 tower_cooldown: .res SLOT_COUNT
 shot_active:    .res SLOT_COUNT    ; um projétil por torre
 shot_x:         .res SLOT_COUNT

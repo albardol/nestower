@@ -19,7 +19,7 @@ STATE_CLEAR = 4     ; fase concluída
 .global cursor, menu_open, menu_sel
 .global enemy_alive, enemy_type, enemy_hp, enemy_x, enemy_y
 .global enemy_frac, enemy_seg, enemy_left, enemy_dist_lo, enemy_dist_hi
-.global tower_type, tower_cooldown
+.global tower_type, tower_level, tower_cooldown
 .global shot_active, shot_x, shot_y, shot_target
 .global level, lives_start
 .global level_ram, start_x, start_y, segment_count, segment_dx, segment_dy, segment_length

@@ -26,6 +26,14 @@ class RomTest(unittest.TestCase):
             self.assertGreaterEqual(address, 0x8000)
 
 
+class ChrTest(unittest.TestCase):
+    def test_each_tower_level_looks_different(self):
+        chr_data = gen_assets.make_chr()
+        first, size = gen_assets.TILE_TOWER * 16, 4 * 16
+        levels = {chr_data[first + i * size:first + (i + 1) * size] for i in range(3)}
+        self.assertEqual(len(levels), 3)
+
+
 class MapTest(unittest.TestCase):
     def each_level(self):
         for number, rows in enumerate(LEVELS, 1):

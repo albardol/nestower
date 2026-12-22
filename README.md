@@ -18,7 +18,7 @@ make run      # abre no fceux; use EMULATOR=... para outro emulador
 |---|---|
 | Start | começa o jogo, chama a próxima onda, avança ou repete a fase |
 | Direcional | escolhe o espaço de torre (ou a torre, no menu) |
-| A | abre o menu de construção; confirma a torre |
+| A | constrói ou evolui a torre (até o nível 3) |
 | B | fecha o menu |
 
 São 6 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fase.

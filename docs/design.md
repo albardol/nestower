@@ -10,11 +10,11 @@ Título "NESTOWER" → fase 1 → ... → fase 6.
 - Ao concluir a fase 6: "VITORIA"; Start volta ao título.
 - Ao perder: "DERROTA"; Start repete a mesma fase.
 
-Os textos na tela não têm acentos.
+Os textos na tela não têm acentos. O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console.
 
 ## Fases
 
-São 6 fases, cada uma com um mapa e 5 ondas.
+São 6 fases, cada uma com um mapa e 10 ondas.
 
 - As vidas seguem de uma fase para a outra. Ao repetir uma fase, voltam ao valor que tinham na entrada.
 - Dinheiro, torres e ondas reiniciam a cada fase.
@@ -29,38 +29,57 @@ São 6 fases, cada uma com um mapa e 5 ondas.
 | 5 | U duplo | 5 | 36 |
 | 6 | S curto | 6 | 40 |
 
-Os mapas estão em `assets/maps/`. Todos têm 10 espaços de torre.
+Todos os mapas têm 10 espaços de torre. Quanto mais curto o caminho, menos tempo os inimigos ficam ao alcance.
 
-## Mapa da fase 1
+| Fase | Comprimento do caminho |
+|---|---|
+| 1 | 1328 px |
+| 2 | 880 px |
+| 3 | 944 px |
+| 4 | 1328 px |
+| 5 | 704 px |
+| 6 | 608 px |
 
-Caminho em caracol no sentido horário, do canto superior esquerdo até a base no centro, com 10 espaços de torre nas faixas livres. O esboço abaixo mostra o formato, não a grade final.
+## Mapas
 
-```
-E > > > > > > > > > > >
-. . . . . . . . . . . v
-. . > > > > > > > . . v
-. . ^ . . . . . v . . v
-. . ^ . . B < < < . . v
-. . ^ . . . . . . . . v
-. . ^ < < < < < < < < <
+Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos de 16×16 px abaixo do HUD:
 
-E = entrada   B = base   . = área livre
-```
+| Símbolo | Significado |
+|---|---|
+| `#` | caminho |
+| `B` | base, no fim do caminho |
+| `o` | espaço de torre |
+| `.` | área livre |
+
+- O caminho começa no único `#` da borda esquerda e termina em `B`.
+- Ele não pode se ramificar, e dois trechos paralelos precisam de pelo menos um bloco entre si.
+- São exatamente 10 espaços de torre e no máximo 32 trechos retos.
+- O número de fases (6) está em `tools/gen_assets.py`; acrescentar uma fase também exige incluir o mapa e a tela em `src/game.s` e `src/ppu.s` e a vida dos inimigos em `include/balance.inc`.
 
 ## Regras
 
-- O objetivo é sobreviver às 5 ondas de cada uma das 6 fases, começando com 5 vidas.
+- O objetivo é sobreviver às 10 ondas de cada uma das 6 fases, começando com 5 vidas.
 - Cada inimigo que chega à base tira 1 vida.
-- Start chama a próxima onda.
-- O dinheiro inicial é 150; só se ganha dinheiro matando inimigos.
-- É possível construir a qualquer momento. Não há venda nem melhoria.
+- Start chama a próxima onda, só quando a anterior terminou. O primeiro inimigo surge na hora.
+- A fase termina quando a onda 10 acaba com pelo menos 1 vida. A derrota é imediata ao chegar a 0 vidas.
+- O dinheiro inicial é 150; só se ganha dinheiro matando inimigos. Somando tudo, uma fase rende até 2380.
+- É possível construir e evoluir a qualquer momento. Não há venda.
 
 ## Controles
 
-- Direcional: escolhe o espaço de torre.
-- A: abre o menu de construção no HUD. Em espaço ocupado, não faz nada.
-- Com o menu aberto: direcional escolhe a torre, A confirma e B fecha. O jogo não para.
-- Torre sem dinheiro suficiente aparece apagada.
+| Situação | Botão | Ação |
+|---|---|---|
+| Telas de título e de fim | Start | avança |
+| Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
+| Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução |
+| Partida | Start | chama a próxima onda |
+| Menu de construção | Direcional | escolhe a torre rápida ou a forte |
+| Menus | A | confirma e fecha |
+| Menus | B | fecha sem comprar |
+
+- O seletor são quatro cantos em volta do espaço.
+- Os menus ocupam uma linha do HUD e o jogo não para.
+- Opção sem dinheiro suficiente aparece apagada, e A não faz nada.
 
 ## Torres
 
@@ -71,7 +90,28 @@ Círculos de cores diferentes, desenhados no fundo (não são sprites).
 | Rápida | 50 | 1 | 0,25 s (15 quadros) | 40 px |
 | Forte | 100 | 10 | 1,5 s (90 quadros) | 40 px |
 
-A torre mira o inimigo mais avançado no caminho que esteja dentro do alcance.
+- A torre mira o inimigo mais avançado no caminho que esteja dentro do alcance, medido entre os centros.
+- Ela atira assim que há um alvo e o intervalo já passou.
+
+## Evolução das torres
+
+Cada torre tem 3 níveis. Só o dano muda; o número do nível aparece no centro do círculo.
+
+| Torre | Nível 1 | Nível 2 | Nível 3 | Custo por evolução |
+|---|---|---|---|---|
+| Rápida | 1 | 2 | 3 | 50 |
+| Forte | 10 | 16 | 24 | 100 |
+
+- No nível 3, o menu mostra "NIVEL MAXIMO".
+- O dano vale o nível da torre no momento do impacto.
+- As torres e seus níveis são removidos a cada fase.
+
+Dano por segundo:
+
+| Torre | Nível 1 | Nível 2 | Nível 3 |
+|---|---|---|---|
+| Rápida | 4 | 8 | 12 |
+| Forte | 6,7 | 10,7 | 16 |
 
 ## Projéteis
 
@@ -97,19 +137,36 @@ Sprites quadrados de 8×8 em duas cores.
 | 3 | 8 | 3 |
 | 4 | 10 | 6 |
 | 5 | 15 | 10 |
+| 6 | 15 | 12 |
+| 7 | 20 | 12 |
+| 8 | 20 | 15 |
+| 9 | 25 | 18 |
+| 10 | 25 | 20 |
 
 - Surge um inimigo por segundo, com os tipos intercalados nas ondas mistas.
 - Há no máximo 12 inimigos vivos; o surgimento espera quando o limite é atingido.
+- Inimigo que chega à base não rende dinheiro.
 
 ## HUD
 
-No topo: fase, vidas, dinheiro e onda (`FASE 1  VIDA 5  $150  ONDA 1/5`).
+- Linha de status: fase, vidas, dinheiro e onda (`FASE 1 VIDA 5 $0150 ONDA 01/10`). Entre ondas, mostra a próxima.
+- Linha de baixo: menu de construção ou de evolução, quando aberto.
 
 ## Requisitos técnicos
 
 - Quando houver mais de 8 sprites em uma linha, alternar a prioridade na OAM a cada quadro.
-- Manter os valores de balanceamento desta página em um único arquivo de código.
+- Manter os valores de balanceamento desta página em um único arquivo de código: `include/balance.inc`.
+- Sprites em uso: no máximo 12 inimigos, 10 projéteis e 4 do seletor. Torres, caminho, base e HUD são fundo.
+- Limites do código: até 127 inimigos por onda, até 19 ondas (HUD) e vida de inimigo até 255.
+
+## Balanceamento a validar
+
+Os valores são iniciais e ainda precisam ser confirmados jogando:
+
+- Evoluir rende pouco: por 100, uma torre forte nova soma 10 de dano e a evolução soma 6 ou 8. Na rápida, as duas opções somam o mesmo.
+- As ondas 6 a 10 rendem bastante dinheiro, o que pode deixar o fim das fases fácil.
+- As fases 5 e 6 combinam caminho curto e inimigos resistentes.
 
 ## Fora do escopo
 
-Pontuação, progressão de torres ou melhorias, salvamento, som e pausa.
+Pontuação, venda de torres, salvamento, som e pausa.

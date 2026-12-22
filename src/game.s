@@ -19,6 +19,7 @@
     ldx #SLOT_COUNT-1
 @towers:
     sta tower_type, x
+    sta tower_level, x
     sta tower_cooldown, x
     sta shot_active, x
     dex
@@ -268,6 +269,8 @@
 .segment "RODATA"
 wave_weak:      .byte WAVE_WEAK_LIST
 wave_strong:    .byte WAVE_STRONG_LIST
+.assert wave_strong - wave_weak = WAVE_COUNT, error, "uma quantidade por onda"
+.assert * - wave_strong = WAVE_COUNT, error, "uma quantidade por onda"
 enemy_start_hp: .byte ENEMY_HP_LIST
 .assert * - enemy_start_hp = LEVEL_COUNT*2, error, "um par de vidas por fase"
 enemy_speed:    .byte ENEMY_WEAK_SPEED, ENEMY_STRONG_SPEED
