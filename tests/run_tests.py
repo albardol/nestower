@@ -6,14 +6,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import config  # noqa: E402
 import gen_assets  # noqa: E402
 import gen_towers  # noqa: E402
 import png  # noqa: E402
 
-ROM = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "build/nestower.nes").read_bytes()
-SHEET = Path(sys.argv[2] if len(sys.argv) > 2 else ROOT / "docs/assets/tiles-003.png")
-ART = Path(sys.argv[3] if len(sys.argv) > 3 else ROOT / "docs/assets/towers-001.png")
-LEVELS = gen_assets.read_levels(ROOT / "assets/maps")
+ARGS = sys.argv[1:] + [None] * 4
+ROM = Path(ARGS[0] or ROOT / "build/nestower.nes").read_bytes()
+SETTINGS = config.load(ARGS[1] or ROOT / "game.config")
+SHEET = Path(ARGS[2] or SETTINGS["tiles"])
+ART = Path(ARGS[3] or SETTINGS["towers"])
+LEVELS = gen_assets.read_levels(SETTINGS["levels"])
+ALL_MAPS = sorted((ROOT / "assets/maps").glob("*.map"))
 
 
 class RomTest(unittest.TestCase):
@@ -56,13 +60,15 @@ class TerrainTest(unittest.TestCase):
 
 class MapTest(unittest.TestCase):
     def each_level(self):
-        for number, rows in enumerate(LEVELS, 1):
-            with self.subTest(fase=number):
+        # todos os mapas da pasta, mesmo os que não estão na configuração
+        for name, rows in zip(ALL_MAPS, gen_assets.read_levels(ALL_MAPS)):
+            with self.subTest(mapa=name.name):
                 cells, segments = gen_assets.trace_path(rows)
                 yield rows, cells, segments, gen_assets.find_slots(rows)
 
-    def test_six_distinct_levels(self):
-        self.assertEqual(len({tuple(rows) for rows in LEVELS}), 6)
+    def test_configured_levels_are_in_the_rom_order(self):
+        records = b"".join(gen_assets.build_level(n, rows, SHEET)[1] for n, rows in enumerate(LEVELS, 1))
+        self.assertIn(records, ROM)
 
     def test_path_ends_at_base(self):
         for rows, cells, segments, _ in self.each_level():
@@ -72,8 +78,7 @@ class MapTest(unittest.TestCase):
 
     def test_empty_block_is_black_and_not_a_slot(self):
         rows = list(LEVELS[0])
-        y = next(i for i, row in enumerate(rows) if "." in row)
-        x = rows[y].index(".")
+        y, x = next((y, x) for y, row in enumerate(rows) for x, c in enumerate(row) if c in ".:")
         rows[y] = rows[y][:x] + ":" + rows[y][x + 1:]
         screen, _ = gen_assets.build_level(1, rows, SHEET)
         top = (y + gen_assets.TOP) * 64 + x * 2

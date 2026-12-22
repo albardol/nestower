@@ -33,7 +33,8 @@ SPLASH_RADIUS         = 24     ; área do canhão e da congeladora, até TOWER_R
 PROJECTILE_SPEED      = 4      ; px por quadro
 
 ; Índice 0 = inimigo fraco, 1 = resistente
-; vida dos inimigos, uma linha por fase (no máximo 255)
+; vida dos inimigos, uma linha por fase, na ordem de game.config (no máximo
+; 255). Linhas que sobram são ignoradas
 .linecont +
 ;                        fraco, resistente
 .define ENEMY_HP_LIST        3, 20, \

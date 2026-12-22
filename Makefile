@@ -3,10 +3,13 @@ CA65     ?= ca65
 LD65     ?= ld65
 PYTHON   ?= python3
 EMULATOR ?= fceux
-# folha de cenário (fundo e caminho): make TILES=caminho/da/folha.png
-TILES    ?= docs/assets/tiles-003.png
-# desenho das torres: make TOWERS=caminho/das/torres.png
-TOWERS   ?= docs/assets/towers-001.png
+# fases, cenário e torres vêm do arquivo de configuração. TILES e TOWERS podem
+# ser trocados na linha de comando: make TILES=caminho/da/folha.png
+CONFIG   ?= game.config
+setting   = $(shell $(PYTHON) tools/config.py $(CONFIG) $(1))
+TILES    ?= $(call setting,tiles)
+TOWERS   ?= $(call setting,towers)
+MAPS     := $(call setting,levels)
 
 BUILD := build
 ROM   := $(BUILD)/nestower.nes
@@ -23,11 +26,11 @@ all: $(ROM)
 # só muda quando TILES muda, para regerar mesmo que a outra folha seja mais antiga
 $(STAMP): FORCE
 	@mkdir -p $(BUILD)
-	@echo '$(TILES)' | cmp -s - $@ || echo '$(TILES)' > $@
+	@echo '$(CONFIG) $(TILES) $(MAPS)' | cmp -s - $@ || echo '$(CONFIG) $(TILES) $(MAPS)' > $@
 
-$(GEN): tools/gen_assets.py tools/tiles.py tools/png.py tools/nes_colors.py $(TILES) $(STAMP) $(wildcard assets/maps/level*.txt)
+$(GEN): tools/gen_assets.py tools/tiles.py tools/png.py tools/nes_colors.py tools/config.py $(CONFIG) $(TILES) $(STAMP) $(MAPS)
 	@mkdir -p $(BUILD)
-	$(PYTHON) tools/gen_assets.py assets/maps $(BUILD) $(TILES)
+	$(PYTHON) tools/gen_assets.py $(CONFIG) $(BUILD) $(TILES)
 	@touch $@
 
 $(TOWERS_STAMP): FORCE
@@ -48,7 +51,7 @@ run: $(ROM)
 	$(EMULATOR) $(ROM)
 
 test: $(ROM)
-	$(PYTHON) tests/run_tests.py $(ROM) $(TILES) $(TOWERS)
+	$(PYTHON) tests/run_tests.py $(ROM) $(CONFIG) $(TILES) $(TOWERS)
 
 clean:
 	rm -rf $(BUILD)

@@ -277,13 +277,10 @@ wave_strong:    .byte WAVE_STRONG_LIST
 .assert wave_strong - wave_weak = WAVE_COUNT, error, "uma quantidade por onda"
 .assert * - wave_strong = WAVE_COUNT, error, "uma quantidade por onda"
 enemy_start_hp: .byte ENEMY_HP_LIST
-.assert * - enemy_start_hp = LEVEL_COUNT*2, error, "um par de vidas por fase"
+.assert * - enemy_start_hp >= LEVEL_COUNT*2, error, "falta um par de vidas em ENEMY_HP_LIST"
 enemy_speed:    .byte ENEMY_WEAK_SPEED, ENEMY_STRONG_SPEED
 level_data:
-    .word level_1, level_2, level_3, level_4, level_5, level_6
-level_1: .incbin "level1.bin"
-level_2: .incbin "level2.bin"
-level_3: .incbin "level3.bin"
-level_4: .incbin "level4.bin"
-level_5: .incbin "level5.bin"
-level_6: .incbin "level6.bin"
+.repeat LEVEL_COUNT, i
+    .word levels + i*LEVEL_SIZE
+.endrepeat
+levels: .incbin "levels.bin"

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Gera CHR, nametables e tabelas das fases (tudo arte original).
 
-Uso: gen_assets.py <pasta dos mapas> <pasta de saída> <folha de cenário.png>
+Uso: gen_assets.py <game.config> <pasta de saída> <folha de cenário.png>
 """
 import sys
 from pathlib import Path
 
+import config
 import png
 from nes_colors import nes_color
 from tiles import block, tile
@@ -24,7 +25,6 @@ PAL_TILES, PAL_HUD = 2, 3
 HUD_COL = 1
 HUD_TEXT = "LIFE:        $0000  LEVEL #-00"  # "#" = fase; corações em tempo de jogo
 HEARTS_OFFSET = 6
-LEVEL_COUNT = 6
 SLOT_COUNT = 10
 MAX_SEGMENTS = 32
 
@@ -187,8 +187,8 @@ def neighbor(slots, i, dx, dy):
     return min(options)[1] if options else i
 
 
-def read_levels(folder):
-    return [read_level(folder / f"level{n}.txt") for n in range(1, LEVEL_COUNT + 1)]
+def read_levels(files):
+    return [read_level(f) for f in files]
 
 
 def find_slots(rows):
@@ -240,13 +240,18 @@ def build_level(number, rows, sheet):
 
 
 def main():
-    maps, out, sheet = map(Path, sys.argv[1:4])
+    settings, out, sheet = map(Path, sys.argv[1:4])
+    levels = read_levels(config.load(settings)["levels"])
     out.mkdir(parents=True, exist_ok=True)
 
-    for number, rows in enumerate(read_levels(maps), 1):
+    screens, records = [], []
+    for number, rows in enumerate(levels, 1):
         screen, record = build_level(number, rows, sheet)
-        (out / f"level{number}.nam").write_bytes(screen.data())
-        (out / f"level{number}.bin").write_bytes(record)
+        screens.append(screen.data())
+        records.append(record)
+    # telas e registros têm tamanho fixo; o jogo calcula o endereço de cada fase
+    (out / "levels.nam").write_bytes(b"".join(screens))
+    (out / "levels.bin").write_bytes(b"".join(records))
 
     for name, message in (("title", "NESTOWER"), ("win", "VITORIA"), ("lose", "DERROTA"),
                           ("clear", "FASE CONCLUIDA")):
@@ -257,7 +262,7 @@ def main():
     (out / "tiles.chr").write_bytes(make_chr(sheet))
 
     constants = {
-        "LEVEL_COUNT": LEVEL_COUNT, "SLOT_COUNT": SLOT_COUNT,
+        "LEVEL_COUNT": len(levels), "SLOT_COUNT": SLOT_COUNT,
         "MAX_SEGMENTS": MAX_SEGMENTS, "LEVEL_SIZE": len(record),
         "TILE_TOWER": TILE_TOWER, "TILE_ICON": TILE_ICON, "DIM": DIM,
         "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,

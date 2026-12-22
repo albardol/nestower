@@ -162,7 +162,9 @@
 screens:
     .word screen_title, 0, screen_win, screen_lose, screen_clear
 level_screens:
-    .word screen_1, screen_2, screen_3, screen_4, screen_5, screen_6
+.repeat LEVEL_COUNT, i
+    .word screen_levels + i*1024
+.endrepeat
 
 palettes:               ; cores em include/palettes.inc
     ; fundo
@@ -180,9 +182,4 @@ screen_title: .incbin "title.nam"
 screen_win:   .incbin "win.nam"
 screen_lose:  .incbin "lose.nam"
 screen_clear: .incbin "clear.nam"
-screen_1:     .incbin "level1.nam"
-screen_2:     .incbin "level2.nam"
-screen_3:     .incbin "level3.nam"
-screen_4:     .incbin "level4.nam"
-screen_5:     .incbin "level5.nam"
-screen_6:     .incbin "level6.nam"
+screen_levels: .incbin "levels.nam"

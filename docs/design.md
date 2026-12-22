@@ -4,45 +4,49 @@ Tower defense simplificado para NES, em uma única tela.
 
 ## Fluxo de telas
 
-Título "NESTOWER" → fase 1 → ... → fase 6.
+Título "NESTOWER" → fase 1 → ... → última fase.
 
 - Ao concluir uma fase: "FASE CONCLUIDA"; Start começa a próxima.
-- Ao concluir a fase 6: "VITORIA"; Start volta ao título.
+- Ao concluir a última fase: "VITORIA"; Start volta ao título.
 - Ao perder: "DERROTA"; Start repete a mesma fase.
 
 Os textos na tela não têm acentos. O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console.
 
 ## Fases
 
-São 6 fases, cada uma com um mapa e 10 ondas.
+São de 1 a 9 fases, cada uma com um mapa e 10 ondas. A quantidade e a ordem dos mapas vêm de `game.config`; hoje são 2 (`corridor`, `run`).
 
 - As vidas seguem de uma fase para a outra. Ao repetir uma fase, voltam ao valor que tinham na entrada.
 - Dinheiro, torres e ondas reiniciam a cada fase.
 - A vida dos inimigos cresce a cada fase; velocidade e recompensa não mudam.
 
-| Fase | Mapa | Fraco | Resistente |
-|---|---|---|---|
-| 1 | caracol horário | 3 | 20 |
-| 2 | zigue-zague horizontal | 4 | 24 |
-| 3 | zigue-zague vertical | 4 | 28 |
-| 4 | caracol anti-horário | 5 | 32 |
-| 5 | U duplo | 5 | 36 |
-| 6 | S curto | 6 | 40 |
+Vida dos inimigos conforme a posição da fase:
 
-Todos os mapas têm 10 espaços de torre. Quanto mais curto o caminho, menos tempo os inimigos ficam ao alcance.
+| Fase | Fraco | Resistente |
+|---|---|---|
+| 1 | 3 | 20 |
+| 2 | 4 | 24 |
+| 3 | 4 | 28 |
+| 4 | 5 | 32 |
+| 5 | 5 | 36 |
+| 6 | 6 | 40 |
 
-| Fase | Comprimento do caminho |
-|---|---|
-| 1 | 1328 px |
-| 2 | 880 px |
-| 3 | 944 px |
-| 4 | 1328 px |
-| 5 | 704 px |
-| 6 | 608 px |
+Para mais de 6 fases, acrescente linhas em `ENEMY_HP_LIST`.
+
+Mapas disponíveis em `assets/maps/`:
+
+| Mapa | Formato | Comprimento do caminho |
+|---|---|---|
+| `spiral.map` | caracol horário | 1408 px |
+| `snail.map` | caracol anti-horário | 1328 px |
+| `vertical-corridor.map` | zigue-zague vertical | 944 px |
+| `corridor.map` | zigue-zague horizontal | 880 px |
+| `w-level.map` | U duplo | 704 px |
+| `run.map` | S curto | 608 px |
 
 ## Mapas
 
-Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos de 16×16 px abaixo do HUD:
+Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos de 16×16 px abaixo do HUD:
 
 | Símbolo | Significado |
 |---|---|
@@ -55,11 +59,11 @@ Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos
 - O caminho começa no único `#` da borda esquerda e termina em `B`.
 - Ele não pode se ramificar, e dois trechos paralelos precisam de pelo menos um bloco entre si.
 - São exatamente 10 espaços de torre e no máximo 32 trechos retos.
-- O número de fases (6) está em `tools/gen_assets.py`; acrescentar uma fase também exige incluir o mapa e a tela em `src/game.s` e `src/ppu.s` e a vida dos inimigos em `include/balance.inc`.
+- As fases, sua ordem (de 1 a 9) e as imagens usadas (em `sprites`) estão em `game.config`. A vida dos inimigos de cada fase segue a mesma ordem, em `ENEMY_HP_LIST` (`include/balance.inc`), que precisa ter ao menos uma linha por fase.
 
 ## Regras
 
-- O objetivo é sobreviver às 10 ondas de cada uma das 6 fases, começando com 5 vidas.
+- O objetivo é sobreviver às 10 ondas de cada fase, começando com 5 vidas.
 - Cada inimigo que chega à base tira 1 vida.
 - Start chama a próxima onda, só quando a anterior terminou. O primeiro inimigo surge na hora.
 - A fase termina quando a onda 10 acaba com pelo menos 1 vida. A derrota é imediata ao chegar a 0 vidas.
@@ -187,7 +191,7 @@ Os valores são iniciais e ainda precisam ser confirmados jogando:
 - O dano real da metralhadora é limitado pelo tempo de voo do projétil, pois há um projétil por torre.
 - Não há chefes; a atiradora serve contra os inimigos resistentes.
 - As ondas 6 a 10 rendem bastante dinheiro, o que pode deixar o fim das fases fácil.
-- As fases 5 e 6 combinam caminho curto e inimigos resistentes.
+- Nas últimas posições da ordem, um mapa de caminho curto combina com inimigos resistentes e pode ficar difícil demais.
 
 ## Fora do escopo
 
