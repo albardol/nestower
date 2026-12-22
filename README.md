@@ -10,7 +10,7 @@ Requer `cc65` e `python3` (Debian/Ubuntu: `sudo apt install cc65`).
 make          # gera build/nestower.nes
 make test     # testes estáticos da ROM e do mapa
 make run      # abre no fceux; use EMULATOR=... para outro emulador
-make TILES=docs/assets/tiles-002.png   # troca a folha de cenário (fundo e caminho)
+make TILES=docs/assets/tiles-001.png   # troca a folha de cenário (fundo e caminho)
 make TOWERS=minhas-torres.png             # troca o desenho das torres
 ```
 

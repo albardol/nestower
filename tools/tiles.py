@@ -16,8 +16,3 @@ def block(color_at):
         tile(["".join(str(color_at(ox + x, oy + y)) for x in range(8)) for y in range(8)])
         for oy in (0, 8) for ox in (0, 8)
     ]
-
-
-def square(x, y):
-    """Quadrado onde fica a torre: cinza (cor 1) com margem preta de 1 px."""
-    return 1 if 0 < x < 15 and 0 < y < 15 else 0

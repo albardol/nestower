@@ -4,7 +4,7 @@ LD65     ?= ld65
 PYTHON   ?= python3
 EMULATOR ?= fceux
 # folha de cenário (fundo e caminho): make TILES=caminho/da/folha.png
-TILES    ?= docs/assets/tiles-001.png
+TILES    ?= docs/assets/tiles-003.png
 # desenho das torres: make TOWERS=caminho/das/torres.png
 TOWERS   ?= docs/assets/towers-001.png
 

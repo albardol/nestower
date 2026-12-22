@@ -11,7 +11,7 @@ import gen_towers  # noqa: E402
 import png  # noqa: E402
 
 ROM = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "build/nestower.nes").read_bytes()
-SHEET = Path(sys.argv[2] if len(sys.argv) > 2 else ROOT / "docs/assets/tiles-001.png")
+SHEET = Path(sys.argv[2] if len(sys.argv) > 2 else ROOT / "docs/assets/tiles-003.png")
 ART = Path(sys.argv[3] if len(sys.argv) > 3 else ROOT / "docs/assets/towers-001.png")
 LEVELS = gen_assets.read_levels(ROOT / "assets/maps")
 
@@ -49,7 +49,7 @@ class ChrTest(unittest.TestCase):
 
 class TerrainTest(unittest.TestCase):
     def test_ground_and_path_differ(self):
-        ground, path, colors = gen_assets.terrain(SHEET)
+        ground, path, _, colors = gen_assets.terrain(SHEET)
         self.assertNotEqual(ground, path)
         self.assertEqual(len(colors), 3)
 
@@ -69,6 +69,17 @@ class MapTest(unittest.TestCase):
             x, y = cells[-1]
             self.assertEqual(rows[y][x], "B")
             self.assertLessEqual(len(segments), gen_assets.MAX_SEGMENTS)
+
+    def test_empty_block_is_black_and_not_a_slot(self):
+        rows = list(LEVELS[0])
+        y = next(i for i, row in enumerate(rows) if "." in row)
+        x = rows[y].index(".")
+        rows[y] = rows[y][:x] + ":" + rows[y][x + 1:]
+        screen, _ = gen_assets.build_level(1, rows, SHEET)
+        top = (y + gen_assets.TOP) * 64 + x * 2
+        drawn = [screen.tiles[top + i] for i in (0, 1, 32, 33)]
+        self.assertEqual(drawn, list(range(gen_assets.TILE_SLOT, gen_assets.TILE_SLOT + 4)))
+        self.assertEqual(len(gen_assets.find_slots(rows)), 10)
 
     def test_ten_slots(self):
         for *_, slots in self.each_level():

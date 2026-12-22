@@ -50,6 +50,7 @@ Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos
 | `B` | base, no fim do caminho |
 | `o` | espaço de torre |
 | `.` | área livre |
+| `:` | bloco vazio, preto e sem interação |
 
 - O caminho começa no único `#` da borda esquerda e termina em `B`.
 - Ele não pode se ramificar, e dois trechos paralelos precisam de pelo menos um bloco entre si.
@@ -83,7 +84,7 @@ Cada fase é um arquivo `assets/maps/levelN.txt`, com uma grade de 16×12 blocos
 
 ## Torres
 
-Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `docs/assets/towers-001.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, e as áreas transparentes mostram o quadrado cinza (`SLOT_GRAY`), com margem preta de 1 px; além do preto, cada linha usa até 2 cores. O desenho identifica o nível.
+Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `docs/assets/towers-001.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 2 cores. O desenho identifica o nível.
 
 | Torre | Custo | Intervalo | Alvos | Ideal contra |
 |---|---|---|---|---|
@@ -158,16 +159,16 @@ O fundo usa as 4 paletas do NES, cada uma com 3 cores além do preto.
 
 | Paleta | Uso | De onde vêm as cores |
 |---|---|---|
-| 0 e 1 | torres | imagem das torres (`make TOWERS=arquivo.png`), mais o cinza do quadrado |
-| 2 | fundo do mapa e caminho | folha de cenário (`make TILES=arquivo.png`) |
-| 3 | HUD, telas de texto, espaços vazios e base | `include/palettes.inc` |
+| 0 e 1 | torres | imagem das torres (`make TOWERS=arquivo.png`), mais a cor do texto do menu sem dinheiro (`DIM_COLOR`) |
+| 2 | fundo do mapa, caminho e base | folha de cenário (`make TILES=arquivo.png`) |
+| 3 | HUD e telas de texto | `include/palettes.inc` |
 
 As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão listadas em `include/palettes.inc`. As que vêm das imagens aparecem como nomes `IMG_*`, que podem ser trocados por valores fixos.
 
 - As cores das imagens são convertidas para os códigos do NES em `tools/nes_colors.py`: algumas têm código escolhido à mão (`OVERRIDES`) e as demais viram a mais parecida.
-- A folha de cenário tem dois tiles de 16×16 lado a lado (fundo à esquerda, caminho à direita), ampliados 4×, iguais em todas as fases, com até 3 cores além do preto. O padrão é `docs/assets/tiles-001.png`.
+- A folha de cenário tem blocos de 16×16 lado a lado, na ordem fundo (`.`), caminho (`#`) e base (`B`), em qualquer ampliação inteira (48×16 px ou um múltiplo), iguais em todas as fases, com até 3 cores além do preto. Sem o terceiro bloco, a base é desenhada pelo gerador. O padrão é `docs/assets/tiles-003.png`.
 - Nas torres, o preto da imagem é o contorno e cada torre usa até 2 outras cores. Somando as quatro, há no máximo 2 combinações diferentes.
-- Torres e espaços vazios ficam sobre um quadrado cinza.
+- As torres e os espaços vazios ficam sobre fundo preto, sem borda; o seletor marca onde construir.
 - Os sprites (inimigos, projéteis, seletor e coração) são configurados em `include/palettes.inc`.
 - Uma opção sem dinheiro aparece em cinza.
 

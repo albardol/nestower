@@ -9,7 +9,7 @@ from pathlib import Path
 
 import png
 from nes_colors import nes_color
-from tiles import block, square
+from tiles import block
 
 TOWER_TYPES, TOWER_LEVELS = 4, 3
 
@@ -30,9 +30,8 @@ def tower_rows(image):
 def tower_tiles(image):
     """Converte a grade de torres (linhas = tipos, colunas = níveis) em tiles.
 
-    Preto é o contorno (cor 0, o preto do fundo). Transparente vira o quadrado
-    cinza (cor 1), com uma margem preta de 1 px. As outras cores de cada linha
-    viram 2 (a mais escura) e 3.
+    Transparente e preto são o preto de fundo (cor 0). As outras cores de cada
+    linha viram 2 (a mais escura) e 3.
     """
     tiles = []
     for lines, colors in tower_rows(image):
@@ -40,7 +39,7 @@ def tower_tiles(image):
         for level in range(TOWER_LEVELS):
             def pixel(x, y):
                 color = lines[y][level * 16 + x]
-                return value[color[:3]] if color[3] > 127 else square(x, y)
+                return value[color[:3]] if color[3] > 127 else 0
             tiles += block(pixel)
     return tiles
 
