@@ -86,6 +86,18 @@ class BalanceTest(unittest.TestCase):
             self.assertEqual(gen_balance.damage("cannon", level, "drone", self.data), 0)
             self.assertEqual(gen_balance.damage("frost", level, "soldier", self.data), 0)
 
+    def test_sell_value_is_a_percentage_of_everything_paid(self):
+        data = json.loads(json.dumps(self.data))
+        data["start"]["sell_percent"] = 50
+        data["towers"]["cannon"]["cost"] = 100
+        data["towers"]["sniper"]["cost"] = 125
+        self.assertEqual([gen_balance.sell_value("cannon", n, data) for n in range(3)], [50, 100, 150])
+        self.assertEqual(gen_balance.sell_value("sniper", 0, data), 62)     # arredonda para baixo
+
+    def test_sell_values_are_in_the_rom(self):
+        values = [gen_balance.sell_value(t, n, self.data) for t in config.TOWERS for n in range(3)]
+        self.assertIn(bytes(v & 255 for v in values) + bytes(v >> 8 for v in values), ROM)
+
     def test_every_enemy_can_be_hurt(self):
         for enemy in config.ENEMIES:
             self.assertGreater(gen_balance.damage("sniper", 0, enemy, self.data), 0, enemy)

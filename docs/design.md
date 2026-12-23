@@ -55,7 +55,7 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 - As ondas começam sozinhas: a primeira 3 s depois do começo da fase, e cada uma das seguintes 3 s depois do fim da anterior (`start.wave_delay` em `game.config`, até 4,25 s).
 - A fase termina quando a última onda acaba com pelo menos 1 vida. A derrota é imediata ao chegar a 0 vidas.
 - O dinheiro inicial é 150; só se ganha dinheiro matando inimigos. Com a composição atual, uma fase rende até 2568.
-- É possível construir e evoluir a qualquer momento. Não há venda.
+- É possível construir e evoluir a qualquer momento. É possível vender uma torre (veja "Venda de torres").
 
 ## Controles
 
@@ -63,10 +63,11 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 |---|---|---|
 | Telas de título e de fim | Start | avança |
 | Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
-| Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução |
+| Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução e venda |
 | Menu de construção | Direcional | percorre as quatro torres |
+| Menu da torre | Direcional | alterna entre evoluir e vender |
 | Menus | A | confirma e fecha |
-| Menus | B | fecha sem comprar |
+| Menus | B | fecha sem comprar nem vender |
 
 - O seletor são quatro cantos em volta do espaço.
 - Os menus ocupam uma linha do HUD e o jogo não para. Mostram o nome em inglês (GATLING, CANNON, SNIPER, FROST) e o preço, sem ícone.
@@ -103,6 +104,12 @@ Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 - No nível 3, o menu mostra "MAX LEVEL".
 - Vale o nível da torre no momento do impacto.
 - As torres e seus níveis são removidos a cada fase.
+
+## Venda de torres
+
+- No menu da torre, o direcional alterna entre `UPGRADE LEVEL N` (ou `MAX LEVEL`) e `SELL`, com o valor ao lado. O menu sempre abre na evolução, e A em `SELL` vende sem pedir confirmação.
+- O valor é um percentual do total pago (construção e evoluções), arredondado para baixo: `start.sell_percent` em `game.config`, de 0 a 100 (hoje 50).
+- O espaço volta a ficar vazio e o projétil em voo daquela torre desaparece.
 
 ## Projéteis
 
@@ -152,8 +159,8 @@ Composição atual, igual nas duas fases:
 
 ## HUD
 
-- Linha de status: `LIFE: ♥♥♥♥♥  $0150  LEVEL 1-3`, com um coração por vida, o dinheiro e `fase-onda`. Entre ondas, mostra a próxima.
-- O coração é arte própria de 8×8, com brilho e sombra, desenhado com sprites nas cores do cenário (`SPR_PAL_HEART`).
+- Linha de status: `LIFE: ▮▮▮▮▮  $0150  LEVEL 1-3`, com a barra de vida, o dinheiro e `fase-onda`. Entre ondas, mostra a próxima.
+- A barra tem 5 segmentos de 8×8 desenhados no fundo, um por vida: cheio em laranja e perdido em cinza, na paleta do HUD.
 
 ## Cores
 
@@ -171,14 +178,14 @@ As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão l
 - A folha de cenário tem blocos de 16×16 lado a lado, na ordem fundo (`.`), caminho (`#`), base (`B`) e espaço de torre (`o`), em qualquer ampliação inteira (64×16 px ou um múltiplo), iguais em todas as fases, com até 3 cores além do preto. Sem o terceiro bloco, a base é desenhada pelo gerador; sem o quarto, o espaço de torre é preto. O padrão é `assets/sprites/tiles-003.png`.
 - Nas torres, o preto da imagem é o contorno e cada torre usa até 3 outras cores. Somando as quatro, há no máximo 2 combinações diferentes.
 - O desenho atual das torres já traz o tijolo atrás delas, com as cores do cenário. O espaço de torre vazio usa o quarto bloco da folha; o bloco `:` é preto.
-- Os sprites (inimigos, projéteis, seletor e coração) são configurados em `include/palettes.inc`.
+- Os sprites (inimigos, projéteis e seletor) são configurados em `include/palettes.inc`.
 - O menu usa a mesma paleta e cor do "LIFE"; uma opção sem dinheiro aparece em cinza (`DIM_COLOR`).
 
 ## Requisitos técnicos
 
 - Quando houver mais de 8 sprites em uma linha, alternar a prioridade na OAM a cada quadro.
 - Os valores de balanceamento ficam só em `game.config`; `tools/gen_balance.py` gera deles `balance.inc`, `waves.inc` e `combat.inc` em `build/`.
-- Sprites em uso: no máximo 16 inimigos (soldado, drone, blindado e chefe usam 4 sprites cada; o enxame, 1; se passar de 64, os excedentes piscam), 10 projéteis, 4 do seletor e 5 corações. Torres, caminho, base e HUD são fundo.
+- Sprites em uso: no máximo 16 inimigos (soldado, drone, blindado e chefe usam 4 sprites cada; o enxame, 1; se passar de 64, os excedentes piscam), 10 projéteis e 4 do seletor. Torres, caminho, base e HUD são fundo.
 - Limites: 1 a 19 ondas por fase, até 255 inimigos de cada tipo por onda, vida até 65535, velocidade até 60 px/s e dinheiro até 9999.
 
 ## Balanceamento a validar
@@ -194,4 +201,4 @@ Os valores são iniciais e ainda precisam ser confirmados jogando:
 
 ## Fora do escopo
 
-Pontuação, venda de torres, salvamento, som e pausa.
+Pontuação, salvamento, som e pausa.

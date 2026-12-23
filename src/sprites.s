@@ -25,7 +25,7 @@ top_edge:    .res 1
     rts
 .endproc
 
-; Corações, seletor, inimigos e projéteis. A ordem gira para que,
+; Seletor, inimigos e projéteis. A ordem gira para que,
 ; com mais de 8 por linha, os sprites pisquem em vez de sumir.
 ; Altera: A, X, Y, tmp0-tmp5
 .proc draw_sprites
@@ -42,25 +42,6 @@ top_edge:    .res 1
     lda #64
     sta oam_free
 
-    ldx lives           ; um coração por vida, no HUD
-    beq @cursor
-    lda #HEART_X
-    sta tmp0
-    lda #8
-    sta tmp1
-    lda #3
-    sta tmp3
-@heart:
-    lda #SPR_HEART
-    jsr put_sprite
-    lda tmp0
-    clc
-    adc #8
-    sta tmp0
-    dex
-    bne @heart
-
-@cursor:
     ldx cursor
     ldy #3
 @corner:

@@ -176,7 +176,7 @@ palettes:               ; cores em include/palettes.inc
     .byte COLOR_BACKDROP, SPR_PAL_ENEMY_ART
     .byte COLOR_BACKDROP, SPR_PAL_ENEMIES_B
     .byte COLOR_BACKDROP, SPR_PAL_SHOT
-    .byte COLOR_BACKDROP, SPR_PAL_HEART
+    .byte COLOR_BACKDROP, SPR_PAL_FREE
 
 screen_title: .incbin "title.nam"
 screen_win:   .incbin "win.nam"

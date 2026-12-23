@@ -46,7 +46,7 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     ldx cursor
     ldy tower_type, x
     beq :+
-    lda #2              ; espaço ocupado: menu de evolução
+    lda #2              ; espaço ocupado: menu da torre
 :   sta menu_open
     lda #0
     sta menu_sel
@@ -89,10 +89,18 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     sta tower_cooldown, x
     beq @draw
 
-@upgrade:
+@upgrade:               ; menu da torre: menu_sel 0 = evoluir, 1 = vender
     lda pad1_new
+    and #PAD_UP|PAD_DOWN|PAD_LEFT|PAD_RIGHT
+    beq :+
+    lda menu_sel
+    eor #1
+    sta menu_sel
+:   lda pad1_new
     and #PAD_A
     beq @done
+    lda menu_sel
+    bne @sell
     ldx cursor
     lda tower_level, x
     cmp #TOWER_MAX_LEVEL-1
@@ -111,7 +119,41 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     lda #0
     sta menu_open
     rts
+@sell:
+    ldx cursor
+    jsr sell_index
+    lda money
+    clc
+    adc sell_lo, y
+    sta money
+    lda money+1
+    adc sell_hi, y
+    sta money+1
+    lda #0
+    sta tower_type, x
+    sta tower_level, x
+    sta tower_cooldown, x
+    sta shot_active, x  ; o projétil em voo some com a torre
+    beq @draw
 .endproc
+
+; Índice de uma torre nas tabelas de venda.
+; Entrada: X = espaço ocupado (preservado)
+; Saída:   Y = (tipo - 1) * 3 + nível
+; Altera:  A, tmp0
+.export sell_index
+.proc sell_index
+    lda tower_type, x
+    sec
+    sbc #1
+    sta tmp0
+    asl a
+    adc tmp0
+    adc tower_level, x
+    tay
+    rts
+.endproc
+.assert TOWER_MAX_LEVEL = 3, error, "as tabelas de venda assumem 3 níveis"
 
 ; Cobra o preço de uma torre (construção ou evolução).
 ; Entrada: Y = tipo - 1 (preservado)
@@ -131,7 +173,7 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     rts
 .endproc
 
-; Põe no buffer os 4 tiles e o atributo da torre nova.
+; Põe no buffer os 4 tiles e o atributo do espaço (torre ou vazio).
 ; Entrada: X = espaço
 ; Altera:  A, X, Y, tmp0-tmp2
 .proc draw_tower
@@ -141,7 +183,7 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     asl a
     asl a
     clc
-    adc tower_tile-1, y
+    adc tower_tile, y
     sta tmp3            ; primeiro tile do tipo e nível
     ldy slot_nt_lo, x
     lda slot_nt_hi, x
@@ -173,7 +215,7 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     ldy slot_attr, x    ; índice na tabela de atributos
     lda tower_type, x
     tax
-    lda tower_attr-1, x
+    lda tower_attr, x
     ldx tmp1
     and slot_attr_mask, x
     sta tmp2
@@ -562,9 +604,17 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
 
 .segment "RODATA"
 .include "combat.inc"
+; por tipo, com o espaço vazio (tipo 0) na frente
 tower_tile:             ; 3 níveis de 4 tiles por tipo
-    .byte TILE_TOWER, TILE_TOWER+12, TILE_TOWER+24, TILE_TOWER+36
-tower_attr:   .byte PAL_OF_MG*$55, PAL_OF_CANNON*$55, PAL_OF_SNIPER*$55, PAL_OF_FREEZER*$55
+    .byte TILE_SLOT, TILE_TOWER, TILE_TOWER+12, TILE_TOWER+24, TILE_TOWER+36
+tower_attr:
+    .byte PAL_SLOT*$55, PAL_OF_MG*$55, PAL_OF_CANNON*$55, PAL_OF_SNIPER*$55, PAL_OF_FREEZER*$55
+sell_lo:
+    .byte <SELL_MG_1, <SELL_MG_2, <SELL_MG_3, <SELL_CANNON_1, <SELL_CANNON_2, <SELL_CANNON_3
+    .byte <SELL_SNIPER_1, <SELL_SNIPER_2, <SELL_SNIPER_3, <SELL_FREEZER_1, <SELL_FREEZER_2, <SELL_FREEZER_3
+sell_hi:
+    .byte >SELL_MG_1, >SELL_MG_2, >SELL_MG_3, >SELL_CANNON_1, >SELL_CANNON_2, >SELL_CANNON_3
+    .byte >SELL_SNIPER_1, >SELL_SNIPER_2, >SELL_SNIPER_3, >SELL_FREEZER_1, >SELL_FREEZER_2, >SELL_FREEZER_3
 square_lo:
 .repeat SQUARE_MAX+1, i
     .byte <(i*i)

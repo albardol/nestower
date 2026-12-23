@@ -17,15 +17,14 @@
 .define BG_PAL_TOWERS_A     IMG_TOWERS_A   ; 0
 .define BG_PAL_TOWERS_B     IMG_TOWERS_B   ; 1
 .define BG_PAL_SCENERY      IMG_SCENERY                   ; 2: fundo do mapa, caminho e base
-.define BG_PAL_HUD          DIM_COLOR,$27,$31  ; 3: texto do HUD e menus (base só em folhas sem ela)
+.define BG_PAL_HUD          DIM_COLOR,$27,$31  ; 3: texto e barra de vida do HUD (base só em folhas sem ela)
 
 ; --- sprites ---
 .define SPR_PAL_ENEMY_ART   IMG_ENEMIES     ; 0: inimigos desenhados (cores da imagem)
 .define SPR_PAL_ENEMIES_B   $16,$14,$14     ; 1: blindado, chefe (3ª cor livre)
 .define SPR_PAL_SHOT        $30,$2C,$28     ; 2: projétil e seletor, drone, enxame
                                             ;    (e inimigo desenhado lento)
-.define SPR_PAL_HEART       IMG_SCENERY     ; 3: coração, com as cores do cenário
-                                            ;    (sombra, corpo, brilho)
+.define SPR_PAL_FREE        IMG_SCENERY     ; 3: sem uso
 
 ; --- paleta de cada torre: 0 = BG_PAL_TOWERS_A, 1 = BG_PAL_TOWERS_B ---
 .define PAL_OF_MG           IMG_PAL_OF_MG           ; metralhadora

@@ -45,10 +45,12 @@ def three(value, where, low, high, kind=int):
 
 def check(data):
     keys(data, "game.config", ("start", "enemies", "towers", "levels", "sprites"))
-    keys(data["start"], "start", ("money", "lives", "wave_delay"))
+    keys(data["start"], "start", ("money", "lives", "wave_delay", "sell_percent"))
     number(data["start"]["money"], "start.money", 0, 9999)
     number(data["start"]["lives"], "start.lives", 1, 5)
     number(data["start"]["wave_delay"], "start.wave_delay", 1 / FPS, 4.25, float)
+
+    number(data["start"]["sell_percent"], "start.sell_percent", 0, 100)
 
     keys(data["enemies"], "enemies", ENEMIES)
     for name, enemy in data["enemies"].items():

@@ -1,13 +1,15 @@
-; HUD (dinheiro, fase-onda) e menus de construção e evolução
+; HUD (vida, dinheiro, fase-onda) e menus de construção e evolução
 .include "common.inc"
-.import vbuf_start, vbuf_put
+.import vbuf_start, vbuf_put, sell_index
 .export update_hud
 
+LIFE_ADDR  = $2000 + 32*1 + HUD_LIFE_COL
+LIFE_SLOTS = 5
 MONEY_ADDR = $2000 + 32*1 + HUD_MONEY_COL
 WAVE_ADDR  = $2000 + 32*1 + HUD_WAVE_COL
 MENU_ADDR  = $2000 + 32*2 + 4
 MENU_LEN   = 24
-.assert START_LIVES <= 5, error, "o HUD reserva 5 corações"
+.assert START_LIVES <= LIFE_SLOTS, error, "a barra de vida tem 5 segmentos"
 
 .segment "CODE"
 ; Põe no buffer o que mudou no HUD.
@@ -32,6 +34,21 @@ MENU_LEN   = 24
 .endproc
 
 .proc put_status
+    lda #LIFE_SLOTS
+    ldx #>LIFE_ADDR
+    ldy #<LIFE_ADDR
+    jsr vbuf_start
+    ldy #0              ; um segmento por vida possível
+@life:
+    lda #TILE_LIFE
+    cpy lives
+    bcc :+
+    lda #TILE_LOST
+:   jsr vbuf_put
+    iny
+    cpy #LIFE_SLOTS
+    bne @life
+
     lda #4
     ldx #>MONEY_ADDR
     ldy #<MONEY_ADDR
@@ -139,6 +156,8 @@ MENU_LEN   = 24
     rts
 
 @upgrade:
+    lda menu_sel
+    bne @sell
     ldx cursor
     lda tower_level, x
     cmp #TOWER_MAX_LEVEL-1
@@ -172,6 +191,34 @@ MENU_LEN   = 24
     iny
     dec tmp1
     bne @char
+    rts
+
+@sell:                  ; texto fixo com o valor desta torre no meio
+    ldy #0
+:   lda sell_text, y
+    jsr vbuf_put
+    iny
+    cpy #SELL_PREFIX
+    bne :-
+    ldx cursor
+    jsr sell_index
+    tya
+    asl a
+    asl a               ; 4 letras por valor
+    tay
+    lda #4
+    sta tmp1
+:   lda sell_price, y
+    jsr vbuf_put
+    iny
+    dec tmp1
+    bne :-
+    ldy #SELL_PREFIX
+:   lda sell_text, y
+    jsr vbuf_put
+    iny
+    cpy #MENU_LEN-4
+    bne :-
     rts
 .endproc
 
@@ -218,9 +265,19 @@ menu_text:
 .assert * - menu_text = MENU_LEN*TOWER_COUNT, error, "menu com tamanho errado"
 
 upgrade_text:           ; "#" vira o número do próximo nível
-    .byte "> UPGRADE LEVEL #  ", .sprintf("$%3d ", TOWER_MG_COST)
-    .byte "> UPGRADE LEVEL #  ", .sprintf("$%3d ", TOWER_CANNON_COST)
-    .byte "> UPGRADE LEVEL #  ", .sprintf("$%3d ", TOWER_SNIPER_COST)
-    .byte "> UPGRADE LEVEL #  ", .sprintf("$%3d ", TOWER_FREEZER_COST)
-    .byte "       MAX LEVEL        "
+    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_MG_COST)
+    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_CANNON_COST)
+    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_SNIPER_COST)
+    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_FREEZER_COST)
+    .byte "< MAX LEVEL           > "
 .assert * - upgrade_text = MENU_LEN*(TOWER_COUNT+1), error, "menu de evolução com tamanho errado"
+
+SELL_PREFIX = 17
+sell_text:              ; o valor entra depois do prefixo
+    .byte "< SELL           ", " > "
+.assert * - sell_text = MENU_LEN-4, error, "menu de venda com tamanho errado"
+sell_price:             ; 3 níveis por torre
+    .byte .sprintf("$%3d", SELL_MG_1), .sprintf("$%3d", SELL_MG_2), .sprintf("$%3d", SELL_MG_3)
+    .byte .sprintf("$%3d", SELL_CANNON_1), .sprintf("$%3d", SELL_CANNON_2), .sprintf("$%3d", SELL_CANNON_3)
+    .byte .sprintf("$%3d", SELL_SNIPER_1), .sprintf("$%3d", SELL_SNIPER_2), .sprintf("$%3d", SELL_SNIPER_3)
+    .byte .sprintf("$%3d", SELL_FREEZER_1), .sprintf("$%3d", SELL_FREEZER_2), .sprintf("$%3d", SELL_FREEZER_3)

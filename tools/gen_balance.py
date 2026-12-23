@@ -45,6 +45,12 @@ def table(name, values, kind="byte"):
     return "\n".join(lines) + "\n"
 
 
+def sell_value(tower, level, data):
+    """Percentual do total pago: a construção e cada evolução custam o preço da torre."""
+    paid = data["towers"][tower]["cost"] * (level + 1)
+    return paid * data["start"]["sell_percent"] // 100
+
+
 def constants(data):
     towers = data["towers"]
     lines = ["; gerado por tools/gen_balance.py a partir do game.config",
@@ -55,6 +61,8 @@ def constants(data):
              f"TOWER_MAX_LEVEL = {TOWER_MAX_LEVEL}"]
     lines += [f"TYPE_{n} = {i}" for i, n in enumerate(LEVEL_NAMES, 1)]
     lines += [f"TOWER_{n}_COST = {towers[t]['cost']}" for n, t in zip(LEVEL_NAMES, TOWERS)]
+    lines += [f"SELL_{n}_{level + 1} = {sell_value(t, level, data)}"
+              for n, t in zip(LEVEL_NAMES, TOWERS) for level in range(TOWER_MAX_LEVEL)]
     lines += [f"ENEMY_{n.upper()} = {i}" for i, n in enumerate(ENEMIES)]
     square = max(max(t["range"], t.get("splash", 0)) for t in towers.values())
     lines += [f"ENEMY_TYPES = {len(ENEMIES)}", f"MAX_ENEMIES = {MAX_ENEMIES}",

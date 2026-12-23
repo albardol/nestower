@@ -16,10 +16,11 @@ TOP = 2  # blocos de 16 px reservados ao HUD
 
 TILE_BASE, TILE_SLOT = 2, 6
 TILE_EMPTY = 0        # tile em branco
+TILE_LIFE, TILE_LOST = 10, 11   # segmentos da barra de vida
 TILE_GROUND, TILE_PATH = 224, 228    # 4 tiles cada
 TILE_TOWER = 96       # lugar de towers.chr (gen_towers.py): 4 torres x 3 níveis x 4 tiles
 DIM = 128             # letra apagada = código + DIM, desenhada na cor 1
-SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED, SPR_HEART = 0, 1, 2, 3, 4
+SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED = 0, 1, 2, 3
 # os mesmos quadrados nas cores 2 e 3 da paleta
 SPR_ENEMY_2, SPR_SLOWED_2, SPR_ENEMY_3, SPR_SLOWED_3 = 5, 6, 7, 8
 SPR_ART = 16          # por inimigo: 2 quadros de 4 tiles (16x16)
@@ -29,8 +30,8 @@ ART_SMALL = ("swarm",)                # só o 8x8 de cima, à esquerda: 1 sprite
 # paletas de fundo: 0 e 1 são das torres (palettes.inc), 2 do cenário, 3 do HUD e da base
 PAL_TILES, PAL_HUD = 2, 3
 HUD_COL = 1
-HUD_TEXT = "LIFE:        $0000  LEVEL #-00"  # "#" = fase; corações em tempo de jogo
-HEARTS_OFFSET = 6
+HUD_TEXT = "LIFE:        $0000  LEVEL #-00"  # "#" = fase; barra de vida em tempo de jogo
+LIFE_OFFSET = 6
 SLOT_COUNT = 10
 MAX_SEGMENTS = 32
 
@@ -151,6 +152,9 @@ def make_chr(sheet, art):
     bg[TILE_BASE:TILE_BASE + 4] = base or block(
         lambda x, y: 3 if 5 <= x <= 10 and y >= 8 else (2 if y >= 2 else 0))
     bg[TILE_SLOT:TILE_SLOT + 4] = slot or [bytes(16)] * 4
+    # segmento da barra: cheio na cor 2 do HUD, perdido na cor 1
+    for index, color in ((TILE_LIFE, "2"), (TILE_LOST, "1")):
+        bg[index] = tile(["0" + color * 6 + "0"] * 7 + ["0" * 8])
     # cópia apagada do texto
     for code in range(32, 96):
         low, high = bg[code][:8], bg[code][8:]
@@ -160,9 +164,6 @@ def make_chr(sheet, art):
         edge = color + "000000" + color
         spr[solid] = tile([color * 8] * 8)
         spr[hollow] = tile([color * 8] + [edge] * 6 + [color * 8])
-    # coração: 1 = sombra, 2 = corpo, 3 = brilho (da cor mais escura à mais clara)
-    spr[SPR_HEART] = tile(["02202200", "23222210", "23222210", "22222210",
-                           "02222100", "00221000", "00010000", "00000000"])
     spr[SPR_SHOT] = tile(["00000000", "00000000", "00011000", "00111100",
                           "00111100", "00011000", "00000000", "00000000"])
     spr[SPR_CURSOR] = tile(["11110000", "10000000", "10000000", "10000000",
@@ -331,14 +332,18 @@ def main():
         "MAX_SEGMENTS": MAX_SEGMENTS, "LEVEL_SIZE": len(record),
         "TILE_TOWER": TILE_TOWER, "DIM": DIM,
         "SPR_ENEMY": SPR_ENEMY, "SPR_SHOT": SPR_SHOT, "SPR_CURSOR": SPR_CURSOR,
-        "SPR_SLOWED": SPR_SLOWED, "SPR_HEART": SPR_HEART,
+        "SPR_SLOWED": SPR_SLOWED,
         "SPR_ENEMY_2": SPR_ENEMY_2, "SPR_SLOWED_2": SPR_SLOWED_2,
         "SPR_ENEMY_3": SPR_ENEMY_3, "SPR_SLOWED_3": SPR_SLOWED_3,
         "SPR_ART": SPR_ART, "ART_TILES": ART_TILES,
-        "HEART_X": (HUD_COL + HEARTS_OFFSET) * 8,
+        "TILE_LIFE": TILE_LIFE, "TILE_LOST": TILE_LOST,
+        "HUD_LIFE_COL": HUD_COL + LIFE_OFFSET,
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
         "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("#-") + 2,
     }
+    # espaço vazio, para redesenhar depois de uma venda
+    constants["TILE_SLOT"] = TILE_SLOT
+    constants["PAL_SLOT"] = PAL_TILES if terrain(sheet)[3] else PAL_HUD
     scenery = ",".join(f"${c:02X}" for c in terrain(sheet)[4])
     _, drawn, colors = enemy_art(loaded["enemies"])
     (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items())
