@@ -34,11 +34,12 @@ Só com metralhadora dava para vencer sem perder vida, e evoluí-la ao nível 3 
 
 - As quantidades de inimigos crescem a partir da onda 4, até +30% da onda 7 em diante. O chefe passou de 3000 para 5000 de vida.
 - A fase 1 mantém a própria ordem de ondas. As fases 2 a 25 usam a mesma lista.
-- **São 25 fases**, e a 25ª é a última. Os 19 mapas novos são `stage-01` a `stage-19`.
+- **São 25 fases**, e a 25ª é a última. Os 19 mapas novos são `long-climb` a `goblet`.
 - **A dificuldade cresce aos poucos.** A vida de cada fase foi calibrada como uma fração do máximo que a simulação vence naquele mapa: de 51% na fase 1 a 82% na 25. Em todas, ao menos uma ordem de compras vence sem perder vida. A tabela de fases está em [`design.md`](design.md).
 - **As 10 ondas foram mantidas**, apesar da duração total.
 - **As vidas continuam passando de uma fase para a outra.**
-- **Senha em vez de salvamento**, guardando fase e vidas.
+- **Senha em vez de salvamento**, guardando fase e vidas. Aparece na abertura de cada fase e em "LEVEL CLEAR", não em "GAME OVER".
+- **Cada mapa tem um nome em inglês**, inspirado no formato do caminho, mostrado numa tela própria antes da fase. O nome vem do arquivo do mapa.
 
 ## Como os números foram obtidos
 

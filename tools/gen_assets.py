@@ -333,6 +333,23 @@ def password_codes():
     return codes
 
 
+INTRO_ROWS = (11, 14)     # linhas do número e do nome na tela de abertura
+INTRO_PW_ROW = 21
+
+
+def level_title(path):
+    """Nome mostrado antes da fase, tirado do nome do arquivo: a-b.map vira "A B"."""
+    name = Path(path).stem.replace("-", " ").upper()
+    if len(name) > 28 or any(c != " " and c not in FONT for c in name):
+        sys.exit(f"{path}: o nome do mapa aparece na tela; use até 28 letras, números e hífens")
+    return name
+
+
+def intro_text(number, path):
+    """As 2 linhas de 32 tiles escritas na tela de abertura da fase."""
+    return f"{f'LEVEL {number:2}':^32}{level_title(path):^32}".encode()
+
+
 def main():
     settings, out, sheet = map(Path, sys.argv[1:4])
     loaded = config.load(settings)
@@ -346,6 +363,8 @@ def main():
         records.append(record)
     # telas e registros têm tamanho fixo; o jogo calcula o endereço de cada fase
     (out / "levels.map").write_bytes(b"".join(layouts))
+    (out / "intro.txt").write_bytes(b"".join(
+        intro_text(n, path) for n, path in enumerate(loaded["levels"], 1)))
     # linha de status igual em todas as fases; o número entra ao carregar
     hud = Screen()
     hud.text(0, HUD_COL, HUD_TEXT.replace("##", "  "))
@@ -359,9 +378,13 @@ def main():
         screen.center(18, "PRESS START")
         if name == "title":
             screen.center(21, "SELECT: PASSWORD")
-        if name in ("lose", "clear"):
+        if name == "clear":
             screen.center(PW_SHOW_ROW, PW_LABEL)
         (out / f"{name}.nam").write_bytes(screen.data())
+    screen = Screen()
+    screen.center(18, "PRESS START")
+    screen.center(INTRO_PW_ROW, PW_LABEL)
+    (out / "intro.nam").write_bytes(screen.data())
     screen = Screen()
     screen.center(8, "ENTER PASSWORD")
     screen.text(PW_ENTRY_ROW, PW_ENTRY_COL, " ".join(PW_ALPHABET[0] * PW_LENGTH))
@@ -395,6 +418,8 @@ def main():
         "PW_WRONG_LEN": len(PW_WRONG), "PW_SHOW_ROW": PW_SHOW_ROW,
         "PW_SHOW_COL": (32 - len(PW_LABEL)) // 2 + PW_LABEL.index(":") + 2,
     })
+    constants.update({"INTRO_NUMBER_ROW": INTRO_ROWS[0], "INTRO_NAME_ROW": INTRO_ROWS[1],
+                      "INTRO_PW_ROW": INTRO_PW_ROW})
     # espaço vazio, para redesenhar depois de uma venda
     constants["TILE_SLOT"] = TILE_SLOT
     constants["PAL_SLOT"] = PAL_TILES if terrain(sheet)[3] else PAL_HUD

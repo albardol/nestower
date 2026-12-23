@@ -3,6 +3,7 @@
 .import read_pad1, ppu_init, load_screen, wait_frame, vram_flush
 .import start_phase, update_play, update_hud, draw_sprites, clear_oam
 .import open_password, update_password
+.export open_intro
 
 .segment "HEADER"
     .byte "NES", $1A
@@ -77,7 +78,7 @@
     rts                 ; salto pela tabela
 .segment "RODATA"
 table:
-    .word update_title-1, update_play-1, update_win-1, update_lose-1, update_clear-1, update_password-1
+    .word update_title-1, update_play-1, update_win-1, update_lose-1, update_clear-1, update_password-1, update_intro-1
 .segment "CODE"
 .endproc
 
@@ -99,7 +100,7 @@ table:
     sta level
     lda #START_LIVES
     sta lives
-    jsr start_phase
+    jsr open_intro
 @done:
     rts
 .endproc
@@ -119,7 +120,7 @@ table:
     beq @done
     lda lives_start
     sta lives
-    jsr start_phase
+    jsr open_intro
 @done:
     rts
 .endproc
@@ -129,6 +130,21 @@ table:
     jsr start_pressed
     beq @done
     inc level
+    jsr open_intro
+@done:
+    rts
+.endproc
+
+; Mostra o número e o nome da fase "level"; a partida só começa no Start.
+; Altera: A, X, Y, ptr
+.proc open_intro
+    lda #STATE_INTRO
+    jmp load_screen
+.endproc
+
+.proc update_intro
+    jsr start_pressed
+    beq @done
     jsr start_phase
 @done:
     rts

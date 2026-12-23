@@ -8,6 +8,7 @@ STATE_WIN   = 2
 STATE_LOSE  = 3
 STATE_CLEAR = 4     ; fase concluída
 STATE_PASSWORD = 5
+STATE_INTRO = 6     ; número e nome antes da fase
 
 ; memória (definida em ram.s)
 .globalzp frame_ready, mask_shadow, pad1, pad1_new, pad1_prev

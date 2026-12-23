@@ -24,7 +24,7 @@ make TOWERS=minhas-torres.png             # troca o desenho das torres
 | A | constrói ou evolui a torre (até o nível 3) |
 | B | fecha o menu |
 
-São 25 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fase. Para continuar depois, anote a senha das telas de fim e digite-a a partir do título (Select).
+São 25 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fase. Para continuar depois, anote a senha da abertura da fase e digite-a a partir do título (Select).
 
 As paletas ficam em `include/palettes.inc` e os mapas em `assets/maps/`.
 

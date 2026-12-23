@@ -89,9 +89,11 @@ LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
     dex
     bpl @attr
     lda state
-    cmp #STATE_LOSE
-    beq @password
-    cmp #STATE_CLEAR
+    cmp #STATE_INTRO
+    bne :+
+    jsr write_intro
+    jmp @password
+:   cmp #STATE_CLEAR
     bne @done
 @password:
     jsr write_password
@@ -231,6 +233,48 @@ LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
     rts
 .endproc
 
+; Escreve o número e o nome da fase "level" na tela de abertura, com a
+; renderização desligada.
+; Altera: A, X, Y, ptr
+.proc write_intro
+    lda level           ; ptr = intro_text + level * 64
+    lsr a
+    lsr a
+    sta ptr+1
+    lda level
+    and #3
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    clc
+    adc #<intro_text
+    sta ptr
+    lda ptr+1
+    adc #>intro_text
+    sta ptr+1
+
+    ldy #0
+    ldx #>($2000 + 32*INTRO_NUMBER_ROW)
+    lda #<($2000 + 32*INTRO_NUMBER_ROW)
+    jsr @row
+    ldx #>($2000 + 32*INTRO_NAME_ROW)
+    lda #<($2000 + 32*INTRO_NAME_ROW)
+@row:                   ; 32 tiles de (ptr),y no endereço X:A
+    bit PPUSTATUS
+    stx PPUADDR
+    sta PPUADDR
+    ldx #32
+:   lda (ptr), y
+    sta PPUDATA
+    iny
+    dex
+    bne :-
+    rts
+.endproc
+
 ; Abre um bloco no buffer de VRAM.
 ; Entrada: A = tamanho (1 a 32), X = endereço alto, Y = endereço baixo
 ; Altera:  A, X
@@ -296,7 +340,7 @@ LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
 
 .segment "RODATA"
 screens:
-    .word screen_title, 0, screen_win, screen_lose, screen_clear, screen_password
+    .word screen_title, 0, screen_win, screen_lose, screen_clear, screen_password, screen_intro
 level_layouts:
 .repeat LEVEL_COUNT, i
     .word screen_levels + i*LAYOUT_SIZE
@@ -319,6 +363,8 @@ screen_win:   .incbin "win.nam"
 screen_lose:  .incbin "lose.nam"
 screen_clear: .incbin "clear.nam"
 screen_password: .incbin "password.nam"
+screen_intro: .incbin "intro.nam"
+intro_text:   .incbin "intro.txt"
 screen_levels: .incbin "levels.map"
 hud_row:       .incbin "hud.row"
 ; 4 tiles por tipo de bloco, na ordem de BLOCK_CODE em tools/gen_assets.py

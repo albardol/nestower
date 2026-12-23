@@ -24,31 +24,31 @@ Ordem atual. A porcentagem compensa o comprimento do caminho e o desenho do mapa
 
 | Fase | Mapa | Caminho | Vida dos inimigos |
 |---|---|---|---|
-| 1 | `run` | 608 px | 100% |
-| 2 | `corridor` | 880 px | 150% |
-| 3 | `stage-01` | 928 px | 115% |
-| 4 | `stage-02` | 864 px | 160% |
-| 5 | `stage-03` | 1040 px | 175% |
-| 6 | `stage-04` | 816 px | 165% |
-| 7 | `vertical-corridor` | 944 px | 200% |
-| 8 | `stage-05` | 976 px | 170% |
-| 9 | `stage-06` | 848 px | 165% |
-| 10 | `stage-07` | 1040 px | 195% |
-| 11 | `stage-08` | 800 px | 165% |
+| 1 | `short-s` | 608 px | 100% |
+| 2 | `zigzag` | 880 px | 150% |
+| 3 | `long-climb` | 928 px | 115% |
+| 4 | `watchtower` | 864 px | 160% |
+| 5 | `castle` | 1040 px | 175% |
+| 6 | `fish-hook` | 816 px | 165% |
+| 7 | `columns` | 944 px | 200% |
+| 8 | `stairway` | 976 px | 170% |
+| 9 | `big-key` | 848 px | 165% |
+| 10 | `chimney` | 1040 px | 195% |
+| 11 | `swan` | 800 px | 165% |
 | 12 | `snail` | 1328 px | 250% |
-| 13 | `stage-09` | 896 px | 175% |
-| 14 | `stage-10` | 832 px | 190% |
-| 15 | `stage-11` | 992 px | 180% |
-| 16 | `stage-12` | 768 px | 190% |
+| 13 | `anchor` | 896 px | 175% |
+| 14 | `pipeline` | 832 px | 190% |
+| 15 | `trident` | 992 px | 180% |
+| 16 | `bridge` | 768 px | 190% |
 | 17 | `spiral` | 1408 px | 265% |
-| 18 | `stage-13` | 912 px | 195% |
-| 19 | `stage-14` | 752 px | 195% |
-| 20 | `stage-15` | 880 px | 225% |
-| 21 | `stage-16` | 752 px | 215% |
-| 22 | `stage-17` | 704 px | 190% |
-| 23 | `stage-18` | 784 px | 230% |
-| 24 | `stage-19` | 784 px | 215% |
-| 25 | `w-level` | 704 px | 190% |
+| 18 | `lighthouse` | 912 px | 195% |
+| 19 | `elbow` | 752 px | 195% |
+| 20 | `crane` | 880 px | 225% |
+| 21 | `bull-horns` | 752 px | 215% |
+| 22 | `serpent` | 704 px | 190% |
+| 23 | `harbor` | 784 px | 230% |
+| 24 | `goblet` | 784 px | 215% |
+| 25 | `double-u` | 704 px | 190% |
 
 ## Mapas
 
@@ -76,13 +76,17 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 - O dinheiro inicial é 225; só se ganha dinheiro matando inimigos. Com a composição atual, uma fase rende até 2010, contando o inicial.
 - É possível construir e evoluir a qualquer momento. É possível vender uma torre (veja "Venda de torres").
 
+## Abertura de fase
+
+Antes de cada fase, inclusive ao repetir ou entrar por senha, uma tela mostra o número, o nome, "PRESS START" e a senha da fase. A partida e a contagem da primeira onda só começam com o Start. O nome vem do arquivo do mapa: `fish-hook.map` aparece como "FISH HOOK" (até 28 letras, números e hífens).
+
 ## Senha
 
 Não há salvamento: a senha permite continuar depois de desligar o console.
 
 - Guarda a fase e as vidas. Dinheiro e torres já reiniciam a cada fase.
 - São 4 consoantes (`BCDFGHJKLMNPQRST`). Dois códigos diferem em pelo menos 2 letras, então errar uma não leva a outra fase. Não mudam quando o `game.config` muda.
-- "LEVEL CLEAR" mostra a senha da próxima fase com as vidas atuais. "GAME OVER" mostra a da fase perdida com as vidas que o jogador tinha ao entrar nela.
+- A tela de abertura mostra a senha da fase que vai começar, com as vidas atuais. "LEVEL CLEAR" já mostra a da próxima. "GAME OVER" não mostra senha; ao repetir, ela aparece na abertura.
 - No título, Select abre a tela "ENTER PASSWORD". Cima e baixo trocam a letra, esquerda e direita mudam de posição, Start confirma e B volta ao título.
 - Senha inválida mostra "WRONG PASSWORD" e a tela continua aberta.
 
@@ -91,6 +95,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 | Situação | Botão | Ação |
 |---|---|---|
 | Telas de título e de fim | Start | avança |
+| Abertura de fase | Start | começa a partida |
 | Título | Select | abre a tela de senha |
 | Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
 | Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução e venda |
@@ -168,7 +173,7 @@ Os inimigos vêm de uma folha (`sprites.enemies` em `game.config`) com uma linha
 
 ## Ondas
 
-Fase 1 (`run`):
+Fase 1 (`short-s`):
 
 | Onda | Soldado | Drone | Enxame | Blindado | Chefe |
 |---|---|---|---|---|---|

@@ -1,13 +1,14 @@
 ; Senha: guarda a próxima fase e as vidas. Dinheiro e torres reiniciam a cada
 ; fase, então não precisam entrar. Os códigos vêm de tools/gen_assets.py.
 .include "common.inc"
-.import load_screen, vbuf_start, vbuf_put, start_phase
+.import load_screen, vbuf_start, vbuf_put, open_intro
 .export open_password, update_password, write_password
 
 LETTERS_ADDR = $2000 + 32*PW_ENTRY_ROW + PW_ENTRY_COL
 CURSOR_ADDR  = LETTERS_ADDR + 32
 WRONG_ADDR   = $2000 + 32*PW_WRONG_ROW + PW_WRONG_COL
-SHOW_ADDR    = $2000 + 32*PW_SHOW_ROW + PW_SHOW_COL
+CLEAR_ADDR   = $2000 + 32*PW_SHOW_ROW + PW_SHOW_COL
+INTRO_ADDR   = $2000 + 32*INTRO_PW_ROW + PW_SHOW_COL
 FIELD_LEN    = PW_LENGTH*2 - 1      ; letras separadas por um espaço
 
 .segment "BSS"
@@ -73,7 +74,7 @@ pw_wrong:   .res 1
     jmp draw_fields
 .endproc
 
-; Procura a senha digitada na tabela; se for válida, começa a fase.
+; Procura a senha digitada na tabela; se for válida, abre a fase.
 .proc check
     lda #<password_codes
     sta ptr
@@ -95,7 +96,7 @@ pw_wrong:   .res 1
     ldx tmp1
     inx
     stx lives
-    jmp start_phase
+    jmp open_intro
 @next:
     lda ptr
     clc
@@ -171,19 +172,24 @@ pw_wrong:   .res 1
     rts
 .endproc
 
-; Escreve a senha na tela de fim de fase ou de derrota, com a renderização
-; desligada. Ao concluir, leva à próxima fase com as vidas atuais; ao perder,
-; repete a fase com as vidas que o jogador tinha ao entrar.
-; Altera: A, X, Y, ptr, tmp0
+; Escreve a senha na tela de abertura ou de fim de fase, com a renderização
+; desligada. Na abertura, leva à fase que vai começar; ao concluir, à próxima.
+; Nos dois casos, com as vidas atuais.
+; Altera: A, X, Y, ptr, tmp0, tmp1
 .proc write_password
     ldx level
-    ldy lives_start
+    lda #<INTRO_ADDR
+    sta tmp1
+    ldy #>INTRO_ADDR
     lda state
     cmp #STATE_CLEAR
     bne :+
-    inx
-    ldy lives
-:   sty tmp0
+    inx                 ; a próxima fase
+    lda #<CLEAR_ADDR
+    sta tmp1
+    ldy #>CLEAR_ADDR
+:   lda lives
+    sta tmp0
     lda #<(password_codes - PW_LENGTH)  ; vidas começam em 1
     sta ptr
     lda #>(password_codes - PW_LENGTH)
@@ -210,9 +216,8 @@ pw_wrong:   .res 1
     bne @lives
 
     bit PPUSTATUS
-    lda #>SHOW_ADDR
-    sta PPUADDR
-    lda #<SHOW_ADDR
+    sty PPUADDR         ; Y:tmp1 = endereço (os laços acima não mexem em Y)
+    lda tmp1
     sta PPUADDR
     ldy #0
 @letter:

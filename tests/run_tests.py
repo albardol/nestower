@@ -78,6 +78,14 @@ class PasswordTest(unittest.TestCase):
                 self.assertGreaterEqual(sum(x != y for x, y in zip(a, b)), 2)
 
 
+class IntroTest(unittest.TestCase):
+    def test_level_names_come_from_the_map_files(self):
+        self.assertEqual(gen_assets.level_title("a/fish-hook.map"), "FISH HOOK")
+        text = b"".join(gen_assets.intro_text(n, p) for n, p in enumerate(SETTINGS["levels"], 1))
+        self.assertEqual(len(text), 64 * len(LEVELS))
+        self.assertIn(text, ROM)
+
+
 class TerrainTest(unittest.TestCase):
     def test_ground_and_path_differ(self):
         ground, path, *_, colors = gen_assets.terrain(SHEET)
