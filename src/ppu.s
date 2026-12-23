@@ -173,7 +173,7 @@ palettes:               ; cores em include/palettes.inc
     .byte COLOR_BACKDROP, BG_PAL_SCENERY
     .byte COLOR_BACKDROP, BG_PAL_HUD
     ; sprites
-    .byte COLOR_BACKDROP, SPR_PAL_SOLDIER
+    .byte COLOR_BACKDROP, SPR_PAL_ENEMY_ART
     .byte COLOR_BACKDROP, SPR_PAL_ENEMIES_B
     .byte COLOR_BACKDROP, SPR_PAL_SHOT
     .byte COLOR_BACKDROP, SPR_PAL_HEART

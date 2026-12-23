@@ -137,8 +137,8 @@ top_edge:    .res 1
     sbc #4
     sta tmp1
     ldy enemy_type, x
-    cpy #ENEMY_SOLDIER
-    beq @soldier
+    lda enemy_drawn, y
+    bne @art
     lda enemy_attr, y
     sta tmp3
     lda enemy_slow, x
@@ -156,25 +156,32 @@ top_edge:    .res 1
     lda #0
     sta tmp5            ; não avança o tile
     beq @big
-@soldier:
-    lda enemy_dist_lo, x
+@art:
+    lda #0              ; paleta da imagem
+    sta tmp3
+    lda enemy_slow, x
+    beq :+
+    lda #2              ; lento: muda de cor
+    sta tmp3
+:   lda enemy_dist_lo, x
     and #%00000100      ; troca de quadro a cada 4 px andados
     clc
-    adc #SPR_SOLDIER
+    adc art_tile, y
     sta tmp4
     lda #1
     sta tmp5
-    lda #0              ; paleta do soldado
-    ldy enemy_slow, x
-    beq :+
-    lda #2              ; lento: muda de cor
-:   sta tmp3
+    sty tmp2
     ldy enemy_seg, x
     lda segment_dx, y
-    bpl @big
+    bpl :+
     lda tmp3            ; andando para a esquerda: espelha
     ora #$40
     sta tmp3
+:   ldy tmp2
+    cpy #ENEMY_SWARM    ; 8x8: um sprite só
+    bne @big
+    lda tmp4
+    jmp put_sprite
 @big:
     lda tmp0
     sec
@@ -256,7 +263,13 @@ top_edge:    .res 1
 .endproc
 
 .segment "RODATA"
-; por tipo: soldado (não usa), drone, enxame, blindado, chefe
+; por tipo: soldado, drone, enxame, blindado, chefe
+enemy_drawn:     .byte IMG_ENEMY_DRAWN   ; 1 = arte da folha, 0 = quadrado
+art_tile:
+.repeat ENEMY_TYPES, i
+    .byte SPR_ART + i * ART_TILES
+.endrepeat
+; quadrados (só valem para quem não tem desenho)
 enemy_tile:      .byte SPR_ENEMY, SPR_ENEMY_2, SPR_ENEMY_3, SPR_ENEMY, SPR_ENEMY_2
 enemy_slow_tile: .byte SPR_SLOWED, SPR_SLOWED_2, SPR_SLOWED_3, SPR_SLOWED, SPR_SLOWED_2
 enemy_attr:      .byte 0, 2, 2, 1, 1

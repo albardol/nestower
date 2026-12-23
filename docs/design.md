@@ -112,18 +112,22 @@ Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 
 ## Inimigos
 
-O soldado é desenhado em 16×16 com dois quadros (`sprites.soldier` em `game.config`), que se alternam a cada 4 px andados, e é espelhado quando anda para a esquerda. Os demais são quadrados coloridos: 8×8, e o chefe 16×16.
+Os inimigos vêm de uma folha (`sprites.enemies` em `game.config`) com uma linha por tipo, na ordem da tabela abaixo, e 2 quadros de 16×16 por linha, em qualquer ampliação inteira (32×80 px ou um múltiplo). Soldado e drone são obrigatórios. Nos demais, enquanto o quadro 2 estiver vazio, o jogo ignora a linha e desenha um quadrado colorido: 8×8, e o chefe 16×16.
+
+- O inimigo desenhado alterna os quadros a cada 4 px andados e é espelhado quando anda para a esquerda.
+- O enxame usa só o 8×8 de cima, à esquerda, de cada quadro (1 sprite); os demais usam 16×16 (4 sprites).
+- Todos os desenhados dividem uma paleta: a folha usa no máximo 3 cores, contando o preto. Transparente não conta.
 
 | Inimigo | `game.config` | Cor | Vida | Defesa | Velocidade | Recompensa | Surge a cada |
 |---|---|---|---|---|---|---|---|
 | Soldado | `soldier` | da imagem | 120 | 10% | 30 px/s | 10 | 1 s |
-| Drone | `drone` | ciano | 60 | 0% | 60 px/s | 8 | 1 s |
-| Enxame | `swarm` | amarelo | 30 | 0% | 30 px/s | 2 | 0,25 s |
-| Blindado | `armored` | vermelho | 350 | 50% | 18 px/s | 25 | 1 s |
+| Drone | `drone` | da imagem | 60 | 0% | 60 px/s | 8 | 1 s |
+| Enxame | `swarm` | da imagem | 30 | 0% | 30 px/s | 2 | 0,25 s |
+| Blindado | `armored` | da imagem | 350 | 50% | 18 px/s | 25 | 1 s |
 | Chefe | `boss` | roxo | 3000 | 30% | 12 px/s | 200 | 1 s |
 
 - A defesa reduz o dano de cada tiro em porcentagem.
-- O inimigo lento fica vazado; o soldado lento muda de cor.
+- O inimigo lento muda de cor, se for desenhado, ou fica vazado, se for um quadrado.
 
 ## Ondas
 
@@ -174,7 +178,7 @@ As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão l
 
 - Quando houver mais de 8 sprites em uma linha, alternar a prioridade na OAM a cada quadro.
 - Os valores de balanceamento ficam só em `game.config`; `tools/gen_balance.py` gera deles `balance.inc`, `waves.inc` e `combat.inc` em `build/`.
-- Sprites em uso: no máximo 16 inimigos (soldado e chefe usam 4 sprites cada; se passar de 64, os excedentes piscam), 10 projéteis, 4 do seletor e 5 corações. Torres, caminho, base e HUD são fundo.
+- Sprites em uso: no máximo 16 inimigos (soldado, drone, blindado e chefe usam 4 sprites cada; o enxame, 1; se passar de 64, os excedentes piscam), 10 projéteis, 4 do seletor e 5 corações. Torres, caminho, base e HUD são fundo.
 - Limites: 1 a 19 ondas por fase, até 255 inimigos de cada tipo por onda, vida até 65535, velocidade até 60 px/s e dinheiro até 9999.
 
 ## Balanceamento a validar

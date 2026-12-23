@@ -22,7 +22,10 @@ DIM = 128             # letra apagada = código + DIM, desenhada na cor 1
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED, SPR_HEART = 0, 1, 2, 3, 4
 # os mesmos quadrados nas cores 2 e 3 da paleta
 SPR_ENEMY_2, SPR_SLOWED_2, SPR_ENEMY_3, SPR_SLOWED_3 = 5, 6, 7, 8
-SPR_SOLDIER = 16      # 2 quadros de 4 tiles (16x16)
+SPR_ART = 16          # por inimigo: 2 quadros de 4 tiles (16x16)
+ART_TILES = 8
+ART_REQUIRED = ("soldier", "drone")   # os demais podem ficar sem desenho
+ART_SMALL = ("swarm",)                # só o 8x8 de cima, à esquerda: 1 sprite
 # paletas de fundo: 0 e 1 são das torres (palettes.inc), 2 do cenário, 3 do HUD e da base
 PAL_TILES, PAL_HUD = 2, 3
 HUD_COL = 1
@@ -82,15 +85,19 @@ def terrain(sheet):
     return ground, path, base, slot, colors + [0x0F] * (3 - len(colors))
 
 
-def soldier(path):
-    """Lê os 2 quadros de 16x16 do soldado: 8 tiles de sprite e as 3 cores.
+def enemy_art(path):
+    """Lê a folha dos inimigos: uma linha por tipo, 2 quadros de 16x16.
 
+    Devolve os tiles de sprite (8 por tipo), quais tipos têm desenho e as 3 cores,
+    comuns a todos. Sem o quadro 2, o inimigo é provisório e vira um quadrado.
     Transparente é a cor 0 do sprite; o preto da imagem é uma cor visível.
     """
     image = png.read(path)
-    scale = len(image) // 16
-    if not scale or len(image) != 16 * scale or len(image[0]) != 32 * scale:
-        sys.exit(f"{path}: precisa ter 2 quadros de 16x16 (32x16 ou um múltiplo)")
+    count = len(config.ENEMIES)
+    scale = len(image[0]) // 32
+    if not scale or len(image[0]) != 32 * scale or len(image) != 16 * count * scale:
+        sys.exit(f"{path}: precisa ter {count} linhas de 2 quadros de 16x16 "
+                 f"(32x{16 * count} ou um múltiplo)")
 
     def code(pixel):
         if pixel[3] <= 127:
@@ -98,18 +105,39 @@ def soldier(path):
         color = nes_color(pixel)
         return 0x0F if color is None else color
 
-    frames = [[[code(image[y * scale][(n * 16 + x) * scale]) for x in range(16)]
-               for y in range(16)] for n in range(2)]
-    colors = sorted({c for f in frames for line in f for c in line if c is not None},
+    cells, drawn = [], []
+    for row, name in enumerate(config.ENEMIES):
+        frames = [[[code(image[(row * 16 + y) * scale][(n * 16 + x) * scale]) for x in range(16)]
+                   for y in range(16)] for n in range(2)]
+        filled = [any(c is not None for line in f for c in line) for f in frames]
+        if name in ART_REQUIRED and not all(filled):
+            sys.exit(f"{path}: {name} precisa dos 2 quadros")
+        has_art = filled[1]
+        if has_art and not filled[0]:
+            sys.exit(f"{path}: {name} tem o quadro 2 sem o quadro 1")
+        if has_art and name in ART_SMALL and any(
+                f[y][x] is not None for f in frames for y in range(16) for x in range(16)
+                if x >= 8 or y >= 8):
+            sys.exit(f"{path}: {name} só pode usar o 8x8 de cima, à esquerda, de cada quadro")
+        cells.append(frames)
+        drawn.append(has_art)
+
+    colors = sorted({c for frames, has_art in zip(cells, drawn) if has_art
+                     for f in frames for line in f for c in line if c is not None},
                     key=lambda c: (c != 0x0F, c >> 4, c))
     if len(colors) > 3:
-        sys.exit(f"{path}: usa mais de 3 cores; um sprite do NES só comporta 3")
+        sys.exit(f"{path}: usa mais de 3 cores; os inimigos dividem uma paleta de sprite")
     value = {None: 0, **{c: i + 1 for i, c in enumerate(colors)}}
-    tiles = [t for f in frames for t in block(lambda x, y: value[f[y][x]])]
-    return tiles, colors + [0x0F] * (3 - len(colors))
+    tiles = []
+    for frames, has_art in zip(cells, drawn):
+        if has_art:
+            tiles += [t for f in frames for t in block(lambda x, y: value[f[y][x]])]
+        else:
+            tiles += [bytes(16)] * ART_TILES
+    return tiles, drawn, colors + [0x0F] * (3 - len(colors))
 
 
-def make_chr(sheet, soldier_art):
+def make_chr(sheet, art):
     bg = [bytes(16)] * 256
     spr = [bytes(16)] * 256
     for char, rows in FONT.items():
@@ -139,7 +167,8 @@ def make_chr(sheet, soldier_art):
                           "00111100", "00011000", "00000000", "00000000"])
     spr[SPR_CURSOR] = tile(["11110000", "10000000", "10000000", "10000000",
                             "00000000", "00000000", "00000000", "00000000"])
-    spr[SPR_SOLDIER:SPR_SOLDIER + 8] = soldier(soldier_art)[0]
+    tiles = enemy_art(art)[0]
+    spr[SPR_ART:SPR_ART + len(tiles)] = tiles
     return b"".join(bg + spr)
 
 
@@ -295,7 +324,7 @@ def main():
         screen.center(12, message)
         screen.center(18, "PRESS START")
         (out / f"{name}.nam").write_bytes(screen.data())
-    (out / "tiles.chr").write_bytes(make_chr(sheet, loaded["soldier"]))
+    (out / "tiles.chr").write_bytes(make_chr(sheet, loaded["enemies"]))
 
     constants = {
         "LEVEL_COUNT": len(levels), "SLOT_COUNT": SLOT_COUNT,
@@ -305,15 +334,17 @@ def main():
         "SPR_SLOWED": SPR_SLOWED, "SPR_HEART": SPR_HEART,
         "SPR_ENEMY_2": SPR_ENEMY_2, "SPR_SLOWED_2": SPR_SLOWED_2,
         "SPR_ENEMY_3": SPR_ENEMY_3, "SPR_SLOWED_3": SPR_SLOWED_3,
-        "SPR_SOLDIER": SPR_SOLDIER,
+        "SPR_ART": SPR_ART, "ART_TILES": ART_TILES,
         "HEART_X": (HUD_COL + HEARTS_OFFSET) * 8,
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
         "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("#-") + 2,
     }
     scenery = ",".join(f"${c:02X}" for c in terrain(sheet)[4])
+    _, drawn, colors = enemy_art(loaded["enemies"])
     (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items())
                                    + f".define IMG_SCENERY {scenery}\n"
-                                   + ".define IMG_SOLDIER " + ",".join(f"${c:02X}" for c in soldier(loaded["soldier"])[1]) + "\n")
+                                   + ".define IMG_ENEMIES " + ",".join(f"${c:02X}" for c in colors) + "\n"
+                                   + ".define IMG_ENEMY_DRAWN " + ",".join(str(int(d)) for d in drawn) + "\n")
 
 
 if __name__ == "__main__":

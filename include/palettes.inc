@@ -20,10 +20,10 @@
 .define BG_PAL_HUD          DIM_COLOR,$27,$31  ; 3: texto do HUD e menus (base só em folhas sem ela)
 
 ; --- sprites ---
-.define SPR_PAL_SOLDIER     IMG_SOLDIER     ; 0: soldado (cores da imagem)
+.define SPR_PAL_ENEMY_ART   IMG_ENEMIES     ; 0: inimigos desenhados (cores da imagem)
 .define SPR_PAL_ENEMIES_B   $16,$14,$14     ; 1: blindado, chefe (3ª cor livre)
 .define SPR_PAL_SHOT        $30,$2C,$28     ; 2: projétil e seletor, drone, enxame
-                                            ;    (e soldado lento)
+                                            ;    (e inimigo desenhado lento)
 .define SPR_PAL_HEART       IMG_SCENERY     ; 3: coração, com as cores do cenário
                                             ;    (sombra, corpo, brilho)
 

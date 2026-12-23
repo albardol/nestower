@@ -10,7 +10,7 @@ setting   = $(shell $(PYTHON) tools/config.py $(CONFIG) $(1))
 TILES    ?= $(call setting,tiles)
 TOWERS   ?= $(call setting,towers)
 MAPS     := $(call setting,levels)
-SOLDIER  := $(call setting,soldier)
+ENEMIES  := $(call setting,enemies)
 
 BUILD := build
 ROM   := $(BUILD)/nestower.nes
@@ -27,9 +27,9 @@ all: $(ROM)
 # só muda quando TILES muda, para regerar mesmo que a outra folha seja mais antiga
 $(STAMP): FORCE
 	@mkdir -p $(BUILD)
-	@echo '$(CONFIG) $(TILES) $(MAPS) $(SOLDIER)' | cmp -s - $@ || echo '$(CONFIG) $(TILES) $(MAPS) $(SOLDIER)' > $@
+	@echo '$(CONFIG) $(TILES) $(MAPS) $(ENEMIES)' | cmp -s - $@ || echo '$(CONFIG) $(TILES) $(MAPS) $(ENEMIES)' > $@
 
-$(GEN): tools/gen_assets.py tools/tiles.py tools/png.py tools/nes_colors.py tools/config.py tools/gen_balance.py $(CONFIG) $(TILES) $(STAMP) $(MAPS) $(SOLDIER)
+$(GEN): tools/gen_assets.py tools/tiles.py tools/png.py tools/nes_colors.py tools/config.py tools/gen_balance.py $(CONFIG) $(TILES) $(STAMP) $(MAPS) $(ENEMIES)
 	@mkdir -p $(BUILD)
 	$(PYTHON) tools/gen_balance.py $(CONFIG) $(BUILD)
 	$(PYTHON) tools/gen_assets.py $(CONFIG) $(BUILD) $(TILES)

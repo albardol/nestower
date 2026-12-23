@@ -53,11 +53,15 @@ class ChrTest(unittest.TestCase):
         self.assertEqual((len(palettes), len(used)), (2, 4))
 
 
-    def test_soldier_has_two_frames_in_the_rom(self):
-        tiles, colors = gen_assets.soldier(SETTINGS["soldier"])
-        self.assertNotEqual(tiles[:4], tiles[4:])
+    def test_enemy_art_is_in_the_rom(self):
+        tiles, drawn, colors = gen_assets.enemy_art(SETTINGS["enemies"])
+        self.assertEqual(len(tiles), len(config.ENEMIES) * gen_assets.ART_TILES)
         self.assertEqual(len(colors), 3)
-        start = 16 + 32 * 1024 + 4096 + gen_assets.SPR_SOLDIER * 16
+        for name in gen_assets.ART_REQUIRED:
+            start = config.ENEMIES.index(name) * gen_assets.ART_TILES
+            self.assertTrue(drawn[config.ENEMIES.index(name)])
+            self.assertNotEqual(tiles[start:start + 4], tiles[start + 4:start + 8], name)
+        start = 16 + 32 * 1024 + 4096 + gen_assets.SPR_ART * 16
         self.assertEqual(ROM[start:start + len(tiles) * 16], b"".join(tiles))
 
 
