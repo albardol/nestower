@@ -103,8 +103,77 @@ top_edge:    .res 1
 @next_shot:
     dex
     bpl @shot
+    jmp draw_range      ; por último: se faltar OAM, o anel é o primeiro a sumir
+.endproc
+
+; Com um menu aberto, mostra o alcance: da torre escolhida para construir ou da
+; que está no espaço. Pontos fora da tela são pulados.
+; Altera: A, X, Y, tmp0-tmp5
+.proc draw_range
+    lda paused
+    bne @done
+    lda menu_open
+    beq @done
+    ldx cursor
+    ldy tower_type, x
+    cmp #1
+    bne :+
+    ldy menu_sel
+    iny                 ; TYPE_* começa em 1
+:   dey
+    tya
+    asl a
+    asl a
+    sta tmp4
+    asl a
+    adc tmp4            ; (tipo - 1) * RING_DOTS
+    sta tmp4
+    lda #2
+    sta tmp3
+    lda #RING_DOTS
+    sta tmp5
+@dot:
+    ldy tmp4
+    lda ring_dx, y
+    bmi @left
+    clc
+    adc slot_x, x
+    bcs @skip           ; passou da borda direita
+    bcc @x
+@left:
+    clc
+    adc slot_x, x
+    bcc @skip           ; passou da borda esquerda
+@x:
+    sec
+    sbc #4              ; o ponto fica no meio do tile
+    bcc @skip
+    sta tmp0
+    lda ring_dy, y
+    bmi @above
+    clc
+    adc slot_y, x
+    bcs @skip
+    bcc @y
+@above:
+    clc
+    adc slot_y, x
+    bcc @skip
+@y:
+    sec
+    sbc #4
+    bcc @skip
+    sta tmp1
+    lda #SPR_RANGE
+    jsr put_sprite
+@skip:
+    inc tmp4
+    dec tmp5
+    bne @dot
+@done:
     rts
 .endproc
+.assert RING_DOTS = 12, error, "o índice do anel assume 12 pontos"
 
 ; Entrada: X = inimigo
 ; Altera:  A, Y, tmp0-tmp5
@@ -244,6 +313,7 @@ top_edge:    .res 1
 .endproc
 
 .segment "RODATA"
+.include "ring.inc"         ; ring_dx, ring_dy: RING_DOTS pontos por torre
 ; por tipo: soldado, drone, enxame, blindado, chefe
 enemy_drawn:     .byte IMG_ENEMY_DRAWN   ; 1 = arte da folha, 0 = quadrado
 art_tile:

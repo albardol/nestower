@@ -7,6 +7,7 @@ balance.inc: constantes (incluído por common.inc)
 waves.inc:   ondas e vida dos inimigos por fase (src/game.s)
 combat.inc:  tabelas das torres e recompensas (src/towers.s)
 """
+import math
 import sys
 from pathlib import Path
 
@@ -21,6 +22,7 @@ NOBODY = 0xFF
 
 
 SCORE_DIGITS = 6
+RING_DOTS = 12
 
 
 def frames(seconds):
@@ -66,7 +68,7 @@ def constants(data):
     lines += [f"TOWER_{n}_COST = {towers[t]['cost']}" for n, t in zip(LEVEL_NAMES, TOWERS)]
     lines += [f"SELL_{n}_{level + 1} = {sell_value(t, level, data)}"
               for n, t in zip(LEVEL_NAMES, TOWERS) for level in range(TOWER_MAX_LEVEL)]
-    lines += [f"SCORE_DIGITS = {SCORE_DIGITS}", f"SCORE_LIFE = {len(ENEMIES)}"]
+    lines += [f"SCORE_DIGITS = {SCORE_DIGITS}", f"RING_DOTS = {RING_DOTS}", f"SCORE_LIFE = {len(ENEMIES)}"]
     lines += [f"ENEMY_{n.upper()} = {i}" for i, n in enumerate(ENEMIES)]
     square = max(max(t["range"], t.get("splash", 0)) for t in towers.values())
     lines += [f"ENEMY_TYPES = {len(ENEMIES)}", f"MAX_ENEMIES = {MAX_ENEMIES}",
@@ -116,6 +118,15 @@ def score(data):
     return "; gerado por tools/gen_balance.py a partir do game.config\n" + table("score_points", digits)
 
 
+def ring(data):
+    """Pontos do anel de alcance de cada torre, em relação ao centro do espaço."""
+    out = ["; gerado por tools/gen_balance.py a partir do game.config\n"]
+    for name, wave in (("ring_dx", math.cos), ("ring_dy", math.sin)):
+        out.append(table(name, (round(data["towers"][t]["range"] * wave(2 * math.pi * i / RING_DOTS)) & 255
+                                for t in TOWERS for i in range(RING_DOTS))))
+    return "".join(out)
+
+
 def main():
     data = config.load(sys.argv[1])["data"]
     out = Path(sys.argv[2])
@@ -124,6 +135,7 @@ def main():
     (out / "waves.inc").write_text(waves(data))
     (out / "combat.inc").write_text(combat(data))
     (out / "score.inc").write_text(score(data))
+    (out / "ring.inc").write_text(ring(data))
 
 
 if __name__ == "__main__":

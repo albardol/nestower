@@ -115,6 +115,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 | Menus | B | fecha sem comprar nem vender |
 
 - O seletor são quatro cantos em volta do espaço.
+- Com um menu aberto, um anel de 12 pontos mostra o alcance: da torre escolhida, no menu de construção, ou da torre do espaço. O raio vem de `towers` em `game.config`; pontos fora da tela não aparecem, e o anel some na pausa.
 - Os menus ocupam uma linha do HUD e o jogo não para. Mostram o nome em inglês (GATLING, CANNON, SNIPER, FROST) e o preço, sem ícone.
 - Opção sem dinheiro suficiente aparece apagada, e A não faz nada.
 
@@ -251,7 +252,7 @@ As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão l
 
 - Quando houver mais de 8 sprites em uma linha, alternar a prioridade na OAM a cada quadro.
 - Os valores de balanceamento ficam só em `game.config`; `tools/gen_balance.py` gera deles `balance.inc`, `waves.inc` e `combat.inc` em `build/`.
-- Sprites em uso: no máximo 16 inimigos (soldado, drone, blindado e chefe usam 4 sprites cada; o enxame, 1; se passar de 64, os excedentes piscam), 10 projéteis e 4 do seletor. Torres, caminho, base e HUD são fundo.
+- Sprites em uso: no máximo 16 inimigos (soldado, drone, blindado e chefe usam 4 sprites cada; o enxame, 1; se passar de 64, os excedentes piscam), 10 projéteis, 4 do seletor e 12 do anel de alcance (o primeiro a sumir se faltar espaço). Torres, caminho, base e HUD são fundo.
 - Cada fase ocupa na ROM uma grade de 16×12 blocos e os atributos (256 bytes); a tela é montada ao carregar, com a renderização desligada.
 - Limites: 1 a 25 fases, 1 a 19 ondas por fase, até 255 inimigos de cada tipo por onda, vida até 65535, velocidade até 60 px/s e dinheiro até 9999.
 

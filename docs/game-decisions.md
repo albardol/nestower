@@ -55,6 +55,10 @@ Só com metralhadora dava para vencer sem perder vida, e evoluí-la ao nível 3 
 
 Start congela tudo, sem permitir construir: planejar sem pressa deixaria o jogo mais fácil.
 
+## Alcance visível
+
+Anel fixo de 12 pontos, só com um menu aberto, para não poluir a tela durante a partida.
+
 ## Como os números foram obtidos
 
 Por uma simulação em Python das regras do jogo, com compras automáticas. Ela **não foi comparada com o jogo no emulador** e não está no repositório; os números indicam tendência.

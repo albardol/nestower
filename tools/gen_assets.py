@@ -24,6 +24,7 @@ DIM = 128             # letra apagada = código + DIM, desenhada na cor 1
 SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED = 0, 1, 2, 3
 # os mesmos quadrados nas cores 2 e 3 da paleta
 SPR_ENEMY_2, SPR_SLOWED_2, SPR_ENEMY_3, SPR_SLOWED_3 = 5, 6, 7, 8
+SPR_RANGE = 9         # ponto do anel de alcance
 SPR_ART = 16          # por inimigo: 2 quadros de 4 tiles (16x16)
 ART_TILES = 8
 ART_REQUIRED = ("soldier", "drone")   # os demais podem ficar sem desenho
@@ -177,6 +178,7 @@ def make_chr(sheet, art):
         edge = color + "000000" + color
         spr[solid] = tile([color * 8] * 8)
         spr[hollow] = tile([color * 8] + [edge] * 6 + [color * 8])
+    spr[SPR_RANGE] = tile(["00000000"] * 3 + ["00011000"] * 2 + ["00000000"] * 3)
     spr[SPR_SHOT] = tile(["00000000", "00000000", "00011000", "00111100",
                           "00111100", "00011000", "00000000", "00000000"])
     spr[SPR_CURSOR] = tile(["11110000", "10000000", "10000000", "10000000",
@@ -408,7 +410,7 @@ def main():
         "SPR_SLOWED": SPR_SLOWED,
         "SPR_ENEMY_2": SPR_ENEMY_2, "SPR_SLOWED_2": SPR_SLOWED_2,
         "SPR_ENEMY_3": SPR_ENEMY_3, "SPR_SLOWED_3": SPR_SLOWED_3,
-        "SPR_ART": SPR_ART, "ART_TILES": ART_TILES,
+        "SPR_ART": SPR_ART, "SPR_RANGE": SPR_RANGE, "ART_TILES": ART_TILES,
         "TILE_LIFE": TILE_LIFE, "TILE_LOST": TILE_LOST,
         "TILE_EMPTY": TILE_EMPTY, "TILE_BASE": TILE_BASE,
         "TILE_GROUND": TILE_GROUND, "TILE_PATH": TILE_PATH,

@@ -124,6 +124,14 @@ class BalanceTest(unittest.TestCase):
         digits = bytes(int(d) for k in config.SCORE_KEYS for d in f"{points[k]:06}")
         self.assertIn(digits, ROM)
 
+    def test_range_ring_matches_the_tower_range(self):
+        ring = gen_balance.ring(self.data)
+        values = [int(v) for line in ring.split("ring_dx:\n")[1].split("ring_dy:")[0].splitlines()
+                  for v in line.split(None, 1)[1].split(",")]
+        for i, tower in enumerate(config.TOWERS):
+            self.assertEqual(values[i * gen_balance.RING_DOTS], self.data["towers"][tower]["range"], tower)
+        self.assertIn(bytes(values), ROM)
+
     def test_every_enemy_can_be_hurt(self):
         for enemy in config.ENEMIES:
             self.assertGreater(gen_balance.damage("sniper", 0, enemy, self.data), 0, enemy)
