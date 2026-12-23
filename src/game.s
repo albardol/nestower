@@ -1,6 +1,7 @@
 ; Partida: fases, ondas e inimigos
 .include "common.inc"
 .import load_screen, update_build, update_towers, update_shots
+.import save_score, add_score, update_hi_score
 .export start_phase, update_play, kill_enemy
 
 .segment "CODE"
@@ -9,6 +10,7 @@
 .proc start_phase
     lda lives
     sta lives_start
+    jsr save_score
     jsr load_level
     ldx #MAX_ENEMIES-1
     lda #0
@@ -72,6 +74,7 @@
     jsr move_enemies
     lda lives
     bne @alive
+    jsr update_hi_score
     lda #STATE_LOSE
     jmp load_screen
 @alive:
@@ -303,6 +306,13 @@
 @done:
     rts
 @win:
+    ldx lives           ; bônus por vida que sobrou
+@bonus:
+    lda #SCORE_LIFE
+    jsr add_score
+    dex
+    bne @bonus
+    ldx level
     cpx #LEVEL_COUNT-1
     beq @victory
     lda #CLEAR_FRAMES
@@ -310,6 +320,7 @@
     lda #STATE_CLEAR
     jmp load_screen
 @victory:
+    jsr update_hi_score
     lda #STATE_WIN
     jmp load_screen
 .endproc

@@ -1,6 +1,6 @@
-; HUD (vida, dinheiro, fase-onda) e menus de construção e evolução
+; HUD (vida, dinheiro, pontos, fase-onda) e menus de construção e evolução
 .include "common.inc"
-.import vbuf_start, vbuf_put, sell_index
+.import vbuf_start, vbuf_put, sell_index, put_score
 .export update_hud
 
 LIFE_ADDR  = $2000 + 32*1 + HUD_LIFE_COL
@@ -23,6 +23,7 @@ MENU_LEN   = 24
     lda #0
     sta hud_dirty
     jsr put_status
+    jsr put_score
 @menu:
     lda menu_dirty
     beq @done

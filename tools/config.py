@@ -10,6 +10,7 @@ from pathlib import Path
 
 # a ordem é a mesma das tabelas do jogo
 ENEMIES = ("soldier", "drone", "swarm", "armored", "boss")
+SCORE_KEYS = ENEMIES + ("life",)   # pontos por inimigo e por vida no fim da fase
 TOWERS = ("gatling", "cannon", "sniper", "frost")
 SPRITE_KEYS = ("tiles", "towers", "enemies")
 MAX_LEVELS = 25  # limite da ROM e da senha
@@ -44,13 +45,17 @@ def three(value, where, low, high, kind=int):
 
 
 def check(data):
-    keys(data, "game.config", ("start", "enemies", "towers", "levels", "sprites"))
+    keys(data, "game.config", ("start", "score", "enemies", "towers", "levels", "sprites"))
     keys(data["start"], "start", ("money", "lives", "wave_delay", "sell_percent"))
     number(data["start"]["money"], "start.money", 0, 9999)
     number(data["start"]["lives"], "start.lives", 1, 5)
     number(data["start"]["wave_delay"], "start.wave_delay", 1 / FPS, 4.25, float)
 
     number(data["start"]["sell_percent"], "start.sell_percent", 0, 100)
+
+    keys(data["score"], "score", SCORE_KEYS)
+    for name, points in data["score"].items():
+        number(points, f"score.{name}", 0, 9999)
 
     keys(data["enemies"], "enemies", ENEMIES)
     for name, enemy in data["enemies"].items():

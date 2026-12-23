@@ -28,4 +28,4 @@ São 25 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fas
 
 As paletas ficam em `include/palettes.inc` e os mapas em `assets/maps/`.
 
-`game.config` define o balanceamento (`start`, `enemies`, `towers`), as fases em `levels` (de 1 a 25, cada uma com `map`, `life_percent` e `waves`) e, em `sprites`, a folha de cenário (`tiles`) e a imagem das torres (`towers`), com caminhos relativos à raiz do projeto. Para usar outro arquivo: `make CONFIG=caminho/outro.config`.
+`game.config` define o balanceamento (`start`, `score`, `enemies`, `towers`), as fases em `levels` (de 1 a 25, cada uma com `map`, `life_percent` e `waves`) e, em `sprites`, a folha de cenário (`tiles`) e a imagem das torres (`towers`), com caminhos relativos à raiz do projeto. Para usar outro arquivo: `make CONFIG=caminho/outro.config`.

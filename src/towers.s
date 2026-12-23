@@ -1,7 +1,7 @@
 ; Construção, mira e projéteis
 .include "common.inc"
 .include "palettes.inc"
-.import vbuf_start, vbuf_put, kill_enemy
+.import vbuf_start, vbuf_put, kill_enemy, add_score
 .export update_build, update_towers, update_shots
 
 .segment "ZEROPAGE"
@@ -599,6 +599,8 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     inc money+1
 :   lda #1
     sta hud_dirty
+    lda enemy_type, x
+    jsr add_score
     jmp kill_enemy
 .endproc
 

@@ -1,7 +1,7 @@
 ; Acesso à PPU e buffer de VRAM
 .include "common.inc"
 .include "palettes.inc"
-.import write_password
+.import write_password, write_scores
 
 LEVEL_COLS  = 16
 LEVEL_ROWS  = 12
@@ -88,6 +88,7 @@ LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
     sta attr_shadow, x
     dex
     bpl @attr
+    jsr write_scores
     lda state
     cmp #STATE_INTRO
     bne :+

@@ -80,6 +80,15 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 
 Antes de cada fase, inclusive ao repetir ou entrar por senha, uma tela mostra o número, o nome, "PRESS START" e a senha da fase. A partida e a contagem da primeira onda só começam com o Start. O nome vem do arquivo do mapa: `fish-hook.map` aparece como "FISH HOOK" (até 28 letras, números e hífens).
 
+## Pontuação
+
+- Cada inimigo morto por uma torre dá pontos; o que chega à base não dá. Ao concluir uma fase, cada vida restante vale um bônus, inclusive na última.
+- Valores em `score`, no `game.config` (0 a 9999): soldado 10, drone 15, enxame 5, blindado 30, chefe 500 e 200 por vida.
+- São 6 dígitos, até 999999.
+- Ao repetir a fase, a pontuação volta ao valor que tinha na entrada. A senha não a guarda: entrar por senha começa do zero.
+- "GAME OVER" e "VICTORY" mostram a pontuação e o recorde; o título mostra o recorde.
+- O recorde é atualizado no "GAME OVER" e no "VICTORY", sobrevive ao botão Reset e se perde ao desligar o console.
+
 ## Senha
 
 Não há salvamento: a senha permite continuar depois de desligar o console.
@@ -209,7 +218,7 @@ Demais fases:
 
 ## HUD
 
-- Linha de status: `LIFE: ▮▮▮▮▮  $0150  LEVEL  1-3`, com a barra de vida, o dinheiro e `fase-onda`. Entre ondas, mostra a próxima.
+- Linha de status: `▮▮▮▮▮  $0150  001250   1-3`, com a barra de vida, o dinheiro, a pontuação e `fase-onda`, sem rótulos. Entre ondas, mostra a próxima.
 - A barra tem 5 segmentos de 8×8 desenhados no fundo, um por vida: cheio em laranja e perdido em cinza, na paleta do HUD.
 
 ## Cores
@@ -229,7 +238,7 @@ As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão l
 - Nas torres, o preto da imagem é o contorno e cada torre usa até 3 outras cores. Somando as quatro, há no máximo 2 combinações diferentes.
 - O desenho atual das torres já traz o tijolo atrás delas, com as cores do cenário. O espaço de torre vazio usa o quarto bloco da folha; o bloco `:` é preto.
 - Os sprites (inimigos, projéteis e seletor) são configurados em `include/palettes.inc`.
-- O menu usa a mesma paleta e cor do "LIFE"; uma opção sem dinheiro aparece em cinza (`DIM_COLOR`).
+- O menu usa a mesma paleta e cor da linha de status; uma opção sem dinheiro aparece em cinza (`DIM_COLOR`).
 
 ## Requisitos técnicos
 
@@ -253,4 +262,4 @@ Os valores são iniciais e ainda precisam ser confirmados jogando:
 
 ## Fora do escopo
 
-Pontuação, salvamento (há senha), som e pausa.
+Salvamento (há senha), som e pausa.

@@ -119,6 +119,11 @@ class BalanceTest(unittest.TestCase):
         values = [gen_balance.sell_value(t, n, self.data) for t in config.TOWERS for n in range(3)]
         self.assertIn(bytes(v & 255 for v in values) + bytes(v >> 8 for v in values), ROM)
 
+    def test_score_points_are_in_the_rom(self):
+        points = self.data["score"]
+        digits = bytes(int(d) for k in config.SCORE_KEYS for d in f"{points[k]:06}")
+        self.assertIn(digits, ROM)
+
     def test_every_enemy_can_be_hurt(self):
         for enemy in config.ENEMIES:
             self.assertGreater(gen_balance.damage("sniper", 0, enemy, self.data), 0, enemy)

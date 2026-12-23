@@ -43,6 +43,14 @@ Só com metralhadora dava para vencer sem perder vida, e evoluí-la ao nível 3 
 - **Senha em vez de salvamento**, guardando fase e vidas. Aparece só na abertura de cada fase.
 - **Cada mapa tem um nome em inglês**, inspirado no formato do caminho, mostrado numa tela própria antes da fase. O nome vem do arquivo do mapa.
 
+## Pontuação
+
+- Inimigos mortos (10, 15, 5, 30 e 500) e 200 por vida ao fim de cada fase.
+- Linha de status sem os textos "LIFE:" e "LEVEL", para caber.
+- Repetir a fase devolve a pontuação da entrada, para não acumular perdendo de propósito.
+- A senha continua com 4 letras e não guarda a pontuação.
+- Recorde sem salvamento: sobrevive ao Reset e se perde ao desligar.
+
 ## Como os números foram obtidos
 
 Por uma simulação em Python das regras do jogo, com compras automáticas. Ela **não foi comparada com o jogo no emulador** e não está no repositório; os números indicam tendência.

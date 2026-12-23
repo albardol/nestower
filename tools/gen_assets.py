@@ -30,11 +30,14 @@ ART_REQUIRED = ("soldier", "drone")   # os demais podem ficar sem desenho
 ART_SMALL = ("swarm",)                # só o 8x8 de cima, à esquerda: 1 sprite
 # paletas de fundo: 0 e 1 são das torres (palettes.inc), 2 do cenário, 3 do HUD e da base
 PAL_TILES, PAL_HUD = 2, 3
-HUD_COL = 1
-HUD_TEXT = "LIFE:       $0000  LEVEL ##-00"  # "##" = fase; barra de vida em tempo de jogo
+HUD_COL = 2
+HUD_TEXT = "       $0000  000000  ##-00"  # "##" = fase; barra de vida em tempo de jogo
 # códigos dos blocos na grade de cada fase (mesma ordem de block_tiles em src/ppu.s)
 BLOCK_CODE = {".": 0, "#": 1, "B": 2, "o": 3, ":": 4}
-LIFE_OFFSET = 6
+LIFE_OFFSET = 0       # a barra de vida abre a linha
+# pontuação nas telas de fim e recorde no título
+SCORE_ROW, HI_ROW, TITLE_HI_ROW = 14, 16, 15
+SCORE_LABEL, HI_LABEL = "SCORE    000000", "HI SCORE 000000"
 SLOT_COUNT = 10
 MAX_SEGMENTS = 32
 
@@ -377,7 +380,11 @@ def main():
         screen.center(12, message)
         if name != "clear":           # essa passa sozinha
             screen.center(18, "PRESS START")
+        if name in ("win", "lose"):
+            screen.center(SCORE_ROW, SCORE_LABEL)
+            screen.center(HI_ROW, HI_LABEL)
         if name == "title":
+            screen.center(TITLE_HI_ROW, HI_LABEL)
             screen.center(21, "SELECT: PASSWORD")
         (out / f"{name}.nam").write_bytes(screen.data())
     screen = Screen()
@@ -419,6 +426,11 @@ def main():
     })
     constants.update({"INTRO_NUMBER_ROW": INTRO_ROWS[0], "INTRO_NAME_ROW": INTRO_ROWS[1],
                       "INTRO_PW_ROW": INTRO_PW_ROW})
+    constants.update({
+        "HUD_SCORE_COL": HUD_COL + HUD_TEXT.index("000000"),
+        "SCORE_ROW": SCORE_ROW, "HI_ROW": HI_ROW, "TITLE_HI_ROW": TITLE_HI_ROW,
+        "SCORE_COL": (32 - len(HI_LABEL)) // 2 + HI_LABEL.index("0"),
+    })
     # espaço vazio, para redesenhar depois de uma venda
     constants["TILE_SLOT"] = TILE_SLOT
     constants["PAL_SLOT"] = PAL_TILES if terrain(sheet)[3] else PAL_HUD

@@ -20,6 +20,9 @@ PROJECTILE_SPEED = 4   # px por quadro
 NOBODY = 0xFF
 
 
+SCORE_DIGITS = 6
+
+
 def frames(seconds):
     return max(0, min(255, round(seconds * FPS)))
 
@@ -63,6 +66,7 @@ def constants(data):
     lines += [f"TOWER_{n}_COST = {towers[t]['cost']}" for n, t in zip(LEVEL_NAMES, TOWERS)]
     lines += [f"SELL_{n}_{level + 1} = {sell_value(t, level, data)}"
               for n, t in zip(LEVEL_NAMES, TOWERS) for level in range(TOWER_MAX_LEVEL)]
+    lines += [f"SCORE_DIGITS = {SCORE_DIGITS}", f"SCORE_LIFE = {len(ENEMIES)}"]
     lines += [f"ENEMY_{n.upper()} = {i}" for i, n in enumerate(ENEMIES)]
     square = max(max(t["range"], t.get("splash", 0)) for t in towers.values())
     lines += [f"ENEMY_TYPES = {len(ENEMIES)}", f"MAX_ENEMIES = {MAX_ENEMIES}",
@@ -106,6 +110,12 @@ def combat(data):
     return "".join(out)
 
 
+def score(data):
+    """Pontos já separados em dígitos, do mais alto para o mais baixo."""
+    digits = [int(d) for k in config.SCORE_KEYS for d in f"{data['score'][k]:0{SCORE_DIGITS}}"]
+    return "; gerado por tools/gen_balance.py a partir do game.config\n" + table("score_points", digits)
+
+
 def main():
     data = config.load(sys.argv[1])["data"]
     out = Path(sys.argv[2])
@@ -113,6 +123,7 @@ def main():
     (out / "balance.inc").write_text(constants(data))
     (out / "waves.inc").write_text(waves(data))
     (out / "combat.inc").write_text(combat(data))
+    (out / "score.inc").write_text(score(data))
 
 
 if __name__ == "__main__":

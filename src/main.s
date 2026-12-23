@@ -3,6 +3,7 @@
 .import read_pad1, ppu_init, load_screen, wait_frame, vram_flush
 .import start_phase, update_play, update_hud, draw_sprites, clear_oam
 .import open_password, update_password
+.import init_hi_score, clear_score, restore_score
 .export open_intro
 
 .segment "HEADER"
@@ -13,6 +14,8 @@
     .res 8, 0
 
 .segment "CODE"
+KEEP_START = $E0        ; início de KEEPRAM na página 7 (nrom.cfg)
+
 .proc reset
     sei
     cld
@@ -38,14 +41,17 @@
     sta $0400, x
     sta $0500, x
     sta $0600, x
+    cpx #KEEP_START     ; o fim da RAM guarda o recorde
+    bcs :+
     sta $0700, x
-    inx
+:   inx
     bne @clear
     jsr clear_oam
 @vblank2:
     bit PPUSTATUS
     bpl @vblank2
 
+    jsr init_hi_score
     jsr ppu_init
     lda #PPUCTRL_ON
     sta PPUCTRL
@@ -100,6 +106,7 @@ table:
     sta level
     lda #START_LIVES
     sta lives
+    jsr clear_score
     jsr open_intro
 @done:
     rts
@@ -120,6 +127,7 @@ table:
     beq @done
     lda lives_start
     sta lives
+    jsr restore_score
     jsr open_intro
 @done:
     rts

@@ -1,7 +1,7 @@
 ; Senha: guarda a próxima fase e as vidas. Dinheiro e torres reiniciam a cada
 ; fase, então não precisam entrar. Os códigos vêm de tools/gen_assets.py.
 .include "common.inc"
-.import load_screen, vbuf_start, vbuf_put, open_intro
+.import load_screen, vbuf_start, vbuf_put, open_intro, clear_score
 .export open_password, update_password, write_password
 
 LETTERS_ADDR = $2000 + 32*PW_ENTRY_ROW + PW_ENTRY_COL
@@ -95,6 +95,7 @@ pw_wrong:   .res 1
     ldx tmp1
     inx
     stx lives
+    jsr clear_score     ; a senha não guarda a pontuação
     jmp open_intro
 @next:
     lda ptr
