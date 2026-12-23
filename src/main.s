@@ -125,10 +125,10 @@ table:
     rts
 .endproc
 
-; As vidas seguem para a próxima fase.
+; Passa sozinha depois de CLEAR_FRAMES. As vidas seguem para a próxima fase.
 .proc update_clear
-    jsr start_pressed
-    beq @done
+    dec wave_timer
+    bne @done
     inc level
     jsr open_intro
 @done:

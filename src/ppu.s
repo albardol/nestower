@@ -92,11 +92,8 @@ LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
     cmp #STATE_INTRO
     bne :+
     jsr write_intro
-    jmp @password
-:   cmp #STATE_CLEAR
-    bne @done
-@password:
     jsr write_password
+:
 @done:
     lda #PPUMASK_ON     ; ligada pelo próximo NMI
     sta mask_shadow

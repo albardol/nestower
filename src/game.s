@@ -305,6 +305,8 @@
 @win:
     cpx #LEVEL_COUNT-1
     beq @victory
+    lda #CLEAR_FRAMES
+    sta wave_timer      ; a partida acabou: o contador fica livre
     lda #STATE_CLEAR
     jmp load_screen
 @victory:

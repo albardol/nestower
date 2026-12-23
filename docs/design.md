@@ -6,11 +6,11 @@ Tower defense simplificado para NES, em uma única tela.
 
 Título "NESTOWER" → fase 1 → ... → última fase.
 
-- Ao concluir uma fase: "LEVEL CLEAR"; Start começa a próxima.
+- Ao concluir uma fase: "LEVEL CLEAR" por 2 s, sem botão, e depois a abertura da próxima.
 - Ao concluir a última fase: "VICTORY"; Start volta ao título.
 - Ao perder: "GAME OVER"; Start repete a mesma fase.
 
-Todos os textos na tela são em inglês ("PRESS START" nas telas de título e de fim). O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console. A tela de senha é aberta a partir do título.
+Todos os textos na tela são em inglês ("PRESS START" no título, na abertura de fase, em "GAME OVER" e em "VICTORY"). O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console. A tela de senha é aberta a partir do título.
 
 ## Fases
 
@@ -86,7 +86,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 
 - Guarda a fase e as vidas. Dinheiro e torres já reiniciam a cada fase.
 - São 4 consoantes (`BCDFGHJKLMNPQRST`). Dois códigos diferem em pelo menos 2 letras, então errar uma não leva a outra fase. Não mudam quando o `game.config` muda.
-- A tela de abertura mostra a senha da fase que vai começar, com as vidas atuais. "LEVEL CLEAR" já mostra a da próxima. "GAME OVER" não mostra senha; ao repetir, ela aparece na abertura.
+- A tela de abertura mostra a senha da fase que vai começar, com as vidas atuais. "GAME OVER" não mostra senha; ao repetir, ela aparece na abertura.
 - No título, Select abre a tela "ENTER PASSWORD". Cima e baixo trocam a letra, esquerda e direita mudam de posição, Start confirma e B volta ao título.
 - Senha inválida mostra "WRONG PASSWORD" e a tela continua aberta.
 
@@ -94,7 +94,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 
 | Situação | Botão | Ação |
 |---|---|---|
-| Telas de título e de fim | Start | avança |
+| Título, "GAME OVER" e "VICTORY" | Start | avança |
 | Abertura de fase | Start | começa a partida |
 | Título | Select | abre a tela de senha |
 | Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
@@ -119,7 +119,7 @@ Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na com
 | Atiradora | 100 | 2 s (120 quadros) | um | inimigos resistentes |
 | Congeladora | 75 | 1 s (60 quadros) | área | retardar grupos |
 
-- Custo, dano, intervalo, alcance e área vêm de `towers` em `game.config` (`gatling`, `cannon`, `sniper`, `frost`, na ordem da tabela). Hoje todas têm alcance de 40 px.
+- Custo, dano, intervalo, alcance e área vêm de `towers` em `game.config` (`gatling`, `cannon`, `sniper`, `frost`, na ordem da tabela). Hoje a atiradora tem alcance de 50 px e as demais, de 40 px.
 - A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros. O canhão ignora o drone, que voa e não é atingido nem pela área; a congeladora ignora o chefe, que é imune à lentidão.
 - Ela atira assim que há um alvo e o intervalo já passou.
 - Canhão e congeladora atingem todos a até 24 px do alvo no momento do impacto, mesmo fora do alcance.

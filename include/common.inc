@@ -10,6 +10,8 @@ STATE_CLEAR = 4     ; fase concluída
 STATE_PASSWORD = 5
 STATE_INTRO = 6     ; número e nome antes da fase
 
+CLEAR_FRAMES = 120  ; "LEVEL CLEAR" fica 2 s na tela
+
 ; memória (definida em ram.s)
 .globalzp frame_ready, mask_shadow, pad1, pad1_new, pad1_prev
 .globalzp state, ptr, tmp0, tmp1, tmp2, tmp3, tmp4, tmp5

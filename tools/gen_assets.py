@@ -43,7 +43,7 @@ PW_ALPHABET = "BCDFGHJKLMNPQRST"
 PW_LENGTH, PW_LIVES = 4, 5
 PW_ENTRY_ROW, PW_ENTRY_COL = 12, 12
 PW_WRONG_ROW, PW_WRONG = 16, "WRONG PASSWORD"
-PW_SHOW_ROW, PW_LABEL = 15, "PASSWORD:     "
+PW_LABEL = "PASSWORD:     "
 
 # fonte 5x7, uma linha por número
 FONT = {
@@ -375,11 +375,10 @@ def main():
                           ("clear", "LEVEL CLEAR")):
         screen = Screen()
         screen.center(12, message)
-        screen.center(18, "PRESS START")
+        if name != "clear":           # essa passa sozinha
+            screen.center(18, "PRESS START")
         if name == "title":
             screen.center(21, "SELECT: PASSWORD")
-        if name == "clear":
-            screen.center(PW_SHOW_ROW, PW_LABEL)
         (out / f"{name}.nam").write_bytes(screen.data())
     screen = Screen()
     screen.center(18, "PRESS START")
@@ -415,7 +414,7 @@ def main():
         "PW_LENGTH": PW_LENGTH, "PW_LIVES": PW_LIVES, "PW_LETTERS": len(PW_ALPHABET),
         "PW_ENTRY_ROW": PW_ENTRY_ROW, "PW_ENTRY_COL": PW_ENTRY_COL,
         "PW_WRONG_ROW": PW_WRONG_ROW, "PW_WRONG_COL": (32 - len(PW_WRONG)) // 2,
-        "PW_WRONG_LEN": len(PW_WRONG), "PW_SHOW_ROW": PW_SHOW_ROW,
+        "PW_WRONG_LEN": len(PW_WRONG),
         "PW_SHOW_COL": (32 - len(PW_LABEL)) // 2 + PW_LABEL.index(":") + 2,
     })
     constants.update({"INTRO_NUMBER_ROW": INTRO_ROWS[0], "INTRO_NAME_ROW": INTRO_ROWS[1],

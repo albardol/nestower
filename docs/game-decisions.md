@@ -30,6 +30,8 @@ Só com metralhadora dava para vencer sem perder vida, e evoluí-la ao nível 3 
 | Atiradora | 300 / 450 / 600 | 400 / 700 / 1000 | 3 s → 2 s |
 | Congeladora (duração da lentidão) | 2 / 3 / 4 s | sem mudança | 1 s |
 
+- **Alcance da atiradora:** 40 → 50 px (+25%). As demais continuam em 40 px. A dificuldade das fases não foi recalibrada depois disso.
+
 ## Ondas e fases
 
 - As quantidades de inimigos crescem a partir da onda 4, até +30% da onda 7 em diante. O chefe passou de 3000 para 5000 de vida.
@@ -38,7 +40,7 @@ Só com metralhadora dava para vencer sem perder vida, e evoluí-la ao nível 3 
 - **A dificuldade cresce aos poucos.** A vida de cada fase foi calibrada como uma fração do máximo que a simulação vence naquele mapa: de 51% na fase 1 a 82% na 25. Em todas, ao menos uma ordem de compras vence sem perder vida. A tabela de fases está em [`design.md`](design.md).
 - **As 10 ondas foram mantidas**, apesar da duração total.
 - **As vidas continuam passando de uma fase para a outra.**
-- **Senha em vez de salvamento**, guardando fase e vidas. Aparece na abertura de cada fase e em "LEVEL CLEAR", não em "GAME OVER".
+- **Senha em vez de salvamento**, guardando fase e vidas. Aparece só na abertura de cada fase.
 - **Cada mapa tem um nome em inglês**, inspirado no formato do caminho, mostrado numa tela própria antes da fase. O nome vem do arquivo do mapa.
 
 ## Como os números foram obtidos

@@ -7,7 +7,6 @@
 LETTERS_ADDR = $2000 + 32*PW_ENTRY_ROW + PW_ENTRY_COL
 CURSOR_ADDR  = LETTERS_ADDR + 32
 WRONG_ADDR   = $2000 + 32*PW_WRONG_ROW + PW_WRONG_COL
-CLEAR_ADDR   = $2000 + 32*PW_SHOW_ROW + PW_SHOW_COL
 INTRO_ADDR   = $2000 + 32*INTRO_PW_ROW + PW_SHOW_COL
 FIELD_LEN    = PW_LENGTH*2 - 1      ; letras separadas por um espaço
 
@@ -172,23 +171,12 @@ pw_wrong:   .res 1
     rts
 .endproc
 
-; Escreve a senha na tela de abertura ou de fim de fase, com a renderização
-; desligada. Na abertura, leva à fase que vai começar; ao concluir, à próxima.
-; Nos dois casos, com as vidas atuais.
-; Altera: A, X, Y, ptr, tmp0, tmp1
+; Escreve na tela de abertura a senha da fase que vai começar, com as vidas
+; atuais. Só com a renderização desligada.
+; Altera: A, X, Y, ptr, tmp0
 .proc write_password
     ldx level
-    lda #<INTRO_ADDR
-    sta tmp1
-    ldy #>INTRO_ADDR
-    lda state
-    cmp #STATE_CLEAR
-    bne :+
-    inx                 ; a próxima fase
-    lda #<CLEAR_ADDR
-    sta tmp1
-    ldy #>CLEAR_ADDR
-:   lda lives
+    lda lives
     sta tmp0
     lda #<(password_codes - PW_LENGTH)  ; vidas começam em 1
     sta ptr
@@ -216,8 +204,9 @@ pw_wrong:   .res 1
     bne @lives
 
     bit PPUSTATUS
-    sty PPUADDR         ; Y:tmp1 = endereço (os laços acima não mexem em Y)
-    lda tmp1
+    lda #>INTRO_ADDR
+    sta PPUADDR
+    lda #<INTRO_ADDR
     sta PPUADDR
     ldy #0
 @letter:
