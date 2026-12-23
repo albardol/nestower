@@ -65,6 +65,19 @@ class ChrTest(unittest.TestCase):
         self.assertEqual(ROM[start:start + len(tiles) * 16], b"".join(tiles))
 
 
+class PasswordTest(unittest.TestCase):
+    codes = gen_assets.password_codes()
+
+    def test_one_code_per_level_and_lives(self):
+        self.assertEqual(len(set(self.codes)), config.MAX_LEVELS * gen_assets.PW_LIVES)
+        self.assertIn(b"".join(self.codes), ROM)
+
+    def test_one_wrong_letter_is_not_another_code(self):
+        for i, a in enumerate(self.codes):
+            for b in self.codes[i + 1:]:
+                self.assertGreaterEqual(sum(x != y for x, y in zip(a, b)), 2)
+
+
 class TerrainTest(unittest.TestCase):
     def test_ground_and_path_differ(self):
         ground, path, *_, colors = gen_assets.terrain(SHEET)

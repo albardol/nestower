@@ -10,26 +10,45 @@ Título "NESTOWER" → fase 1 → ... → última fase.
 - Ao concluir a última fase: "VICTORY"; Start volta ao título.
 - Ao perder: "GAME OVER"; Start repete a mesma fase.
 
-Todos os textos na tela são em inglês ("PRESS START" nas telas de título e de fim). O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console.
+Todos os textos na tela são em inglês ("PRESS START" nas telas de título e de fim). O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console. A tela de senha é aberta a partir do título.
 
 ## Fases
 
-São de 1 a 9 fases, cada uma com um mapa, um multiplicador de vida (`life_percent`) e sua própria lista de ondas, tudo em `game.config`. Hoje são 2: `run` (100%) e `corridor` (130%).
+São 25 fases, cada uma com um mapa, um multiplicador de vida (`life_percent`) e sua própria lista de ondas, tudo em `game.config` (que aceita de 1 a 25). A 25ª é a última.
 
 - As vidas seguem de uma fase para a outra. Ao repetir uma fase, voltam ao valor que tinham na entrada.
 - Dinheiro, torres e ondas reiniciam a cada fase.
 - `life_percent` multiplica a vida de todos os inimigos, inclusive o chefe; defesa, velocidade e recompensa não mudam.
 
-Mapas disponíveis em `assets/maps/`:
+Ordem atual. A porcentagem compensa o comprimento do caminho e o desenho do mapa, então não cresce de forma regular:
 
-| Mapa | Formato | Comprimento do caminho |
-|---|---|---|
-| `spiral.map` | caracol horário | 1408 px |
-| `snail.map` | caracol anti-horário | 1328 px |
-| `vertical-corridor.map` | zigue-zague vertical | 944 px |
-| `corridor.map` | zigue-zague horizontal | 880 px |
-| `w-level.map` | U duplo | 704 px |
-| `run.map` | S curto | 608 px |
+| Fase | Mapa | Caminho | Vida dos inimigos |
+|---|---|---|---|
+| 1 | `run` | 608 px | 100% |
+| 2 | `corridor` | 880 px | 150% |
+| 3 | `stage-01` | 928 px | 115% |
+| 4 | `stage-02` | 864 px | 160% |
+| 5 | `stage-03` | 1040 px | 175% |
+| 6 | `stage-04` | 816 px | 165% |
+| 7 | `vertical-corridor` | 944 px | 200% |
+| 8 | `stage-05` | 976 px | 170% |
+| 9 | `stage-06` | 848 px | 165% |
+| 10 | `stage-07` | 1040 px | 195% |
+| 11 | `stage-08` | 800 px | 165% |
+| 12 | `snail` | 1328 px | 250% |
+| 13 | `stage-09` | 896 px | 175% |
+| 14 | `stage-10` | 832 px | 190% |
+| 15 | `stage-11` | 992 px | 180% |
+| 16 | `stage-12` | 768 px | 190% |
+| 17 | `spiral` | 1408 px | 265% |
+| 18 | `stage-13` | 912 px | 195% |
+| 19 | `stage-14` | 752 px | 195% |
+| 20 | `stage-15` | 880 px | 225% |
+| 21 | `stage-16` | 752 px | 215% |
+| 22 | `stage-17` | 704 px | 190% |
+| 23 | `stage-18` | 784 px | 230% |
+| 24 | `stage-19` | 784 px | 215% |
+| 25 | `w-level` | 704 px | 190% |
 
 ## Mapas
 
@@ -46,7 +65,7 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 - O caminho começa no único `#` da borda esquerda e termina em `B`.
 - Ele não pode se ramificar, e dois trechos paralelos precisam de pelo menos um bloco entre si.
 - São exatamente 10 espaços de torre e no máximo 32 trechos retos.
-- As fases, sua ordem (de 1 a 9) e as imagens usadas (em `sprites`) estão em `game.config`.
+- As fases, sua ordem (de 1 a 25) e as imagens usadas (em `sprites`) estão em `game.config`.
 
 ## Regras
 
@@ -54,14 +73,25 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 - Cada inimigo que chega à base tira 1 vida. O chefe tira todas: é derrota imediata.
 - As ondas começam sozinhas: a primeira 3 s depois do começo da fase, e cada uma das seguintes 3 s depois do fim da anterior (`start.wave_delay` em `game.config`, até 4,25 s).
 - A fase termina quando a última onda acaba com pelo menos 1 vida. A derrota é imediata ao chegar a 0 vidas.
-- O dinheiro inicial é 150; só se ganha dinheiro matando inimigos. Com a composição atual, uma fase rende até 2568.
+- O dinheiro inicial é 225; só se ganha dinheiro matando inimigos. Com a composição atual, uma fase rende até 2010, contando o inicial.
 - É possível construir e evoluir a qualquer momento. É possível vender uma torre (veja "Venda de torres").
+
+## Senha
+
+Não há salvamento: a senha permite continuar depois de desligar o console.
+
+- Guarda a fase e as vidas. Dinheiro e torres já reiniciam a cada fase.
+- São 4 consoantes (`BCDFGHJKLMNPQRST`). Dois códigos diferem em pelo menos 2 letras, então errar uma não leva a outra fase. Não mudam quando o `game.config` muda.
+- "LEVEL CLEAR" mostra a senha da próxima fase com as vidas atuais. "GAME OVER" mostra a da fase perdida com as vidas que o jogador tinha ao entrar nela.
+- No título, Select abre a tela "ENTER PASSWORD". Cima e baixo trocam a letra, esquerda e direita mudam de posição, Start confirma e B volta ao título.
+- Senha inválida mostra "WRONG PASSWORD" e a tela continua aberta.
 
 ## Controles
 
 | Situação | Botão | Ação |
 |---|---|---|
 | Telas de título e de fim | Start | avança |
+| Título | Select | abre a tela de senha |
 | Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
 | Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução e venda |
 | Menu de construção | Direcional | percorre as quatro torres |
@@ -75,13 +105,13 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 
 ## Torres
 
-Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers-001.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. O desenho identifica o nível.
+Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. O desenho identifica o nível.
 
 | Torre | Custo | Intervalo | Alvos | Ideal contra |
 |---|---|---|---|---|
 | Metralhadora | 50 | 0,15 s (9 quadros) | um | inimigos frágeis |
-| Canhão | 100 | 2,5 s (150 quadros) | área | grupos |
-| Atiradora | 125 | 3 s (180 quadros) | um | inimigos resistentes |
+| Canhão | 75 | 2 s (120 quadros) | área | grupos |
+| Atiradora | 100 | 2 s (120 quadros) | um | inimigos resistentes |
 | Congeladora | 75 | 1 s (60 quadros) | área | retardar grupos |
 
 - Custo, dano, intervalo, alcance e área vêm de `towers` em `game.config` (`gatling`, `cannon`, `sniper`, `frost`, na ordem da tabela). Hoje todas têm alcance de 40 px.
@@ -96,9 +126,9 @@ Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 
 | Torre | O que melhora | Nível 1 | Nível 2 | Nível 3 |
 |---|---|---|---|---|
-| Metralhadora | dano | 10 | 20 | 30 |
-| Canhão | dano | 100 | 160 | 240 |
-| Atiradora | dano | 300 | 450 | 600 |
+| Metralhadora | dano | 8 | 12 | 16 |
+| Canhão | dano | 180 | 300 | 450 |
+| Atiradora | dano | 400 | 700 | 1000 |
 | Congeladora | duração da lentidão | 2 s | 3 s | 4 s |
 
 - No nível 3, o menu mostra "MAX LEVEL".
@@ -127,31 +157,46 @@ Os inimigos vêm de uma folha (`sprites.enemies` em `game.config`) com uma linha
 
 | Inimigo | `game.config` | Cor | Vida | Defesa | Velocidade | Recompensa | Surge a cada |
 |---|---|---|---|---|---|---|---|
-| Soldado | `soldier` | da imagem | 120 | 10% | 30 px/s | 10 | 1 s |
-| Drone | `drone` | da imagem | 60 | 0% | 60 px/s | 8 | 1 s |
-| Enxame | `swarm` | da imagem | 30 | 0% | 30 px/s | 2 | 0,25 s |
-| Blindado | `armored` | da imagem | 350 | 50% | 18 px/s | 25 | 1 s |
-| Chefe | `boss` | roxo | 3000 | 30% | 12 px/s | 200 | 1 s |
+| Soldado | `soldier` | da imagem | 120 | 10% | 30 px/s | 6 | 1 s |
+| Drone | `drone` | da imagem | 60 | 0% | 60 px/s | 5 | 1 s |
+| Enxame | `swarm` | da imagem | 30 | 0% | 30 px/s | 1 | 0,25 s |
+| Blindado | `armored` | da imagem | 350 | 50% | 18 px/s | 16 | 1 s |
+| Chefe | `boss` | roxo | 5000 | 30% | 12 px/s | 130 | 1 s |
 
 - A defesa reduz o dano de cada tiro em porcentagem.
 - O inimigo lento muda de cor, se for desenhado, ou fica vazado, se for um quadrado.
 
 ## Ondas
 
-Composição atual, igual nas duas fases:
+Fase 1 (`run`):
+
+| Onda | Soldado | Drone | Enxame | Blindado | Chefe |
+|---|---|---|---|---|---|
+| 1 | 8 | | | | |
+| 2 | 6 | | 16 | | |
+| 3 | 8 | 4 | | | |
+| 4 | 9 | | | | |
+| 5 | 14 | | | | |
+| 6 | 12 | 10 | | 4 | |
+| 7 | 10 | | 39 | 5 | |
+| 8 | 20 | 13 | | 8 | |
+| 9 | 20 | 13 | 39 | 10 | |
+| 10 | 13 | | 26 | 8 | 1 |
+
+Demais fases:
 
 | Onda | Soldado | Drone | Enxame | Blindado | Chefe |
 |---|---|---|---|---|---|
 | 1 | 8 | | | | |
 | 2 | 12 | | | | |
 | 3 | 8 | 4 | | | |
-| 4 | 6 | | 16 | | |
-| 5 | 10 | | | 3 | |
-| 6 | 10 | 8 | | 3 | |
-| 7 | 8 | | 30 | 4 | |
-| 8 | 15 | 10 | | 6 | |
-| 9 | 15 | 10 | 30 | 8 | |
-| 10 | 10 | | 20 | 6 | 1 |
+| 4 | 6 | | 17 | | |
+| 5 | 12 | | | 3 | |
+| 6 | 12 | 10 | | 4 | |
+| 7 | 10 | | 39 | 5 | |
+| 8 | 20 | 13 | | 8 | |
+| 9 | 20 | 13 | 39 | 10 | |
+| 10 | 13 | | 26 | 8 | 1 |
 
 - Cada tipo surge no próprio intervalo, ao mesmo tempo que os outros.
 - Há no máximo 16 inimigos vivos; o surgimento espera quando o limite é atingido.
@@ -159,7 +204,7 @@ Composição atual, igual nas duas fases:
 
 ## HUD
 
-- Linha de status: `LIFE: ▮▮▮▮▮  $0150  LEVEL 1-3`, com a barra de vida, o dinheiro e `fase-onda`. Entre ondas, mostra a próxima.
+- Linha de status: `LIFE: ▮▮▮▮▮  $0150  LEVEL  1-3`, com a barra de vida, o dinheiro e `fase-onda`. Entre ondas, mostra a próxima.
 - A barra tem 5 segmentos de 8×8 desenhados no fundo, um por vida: cheio em laranja e perdido em cinza, na paleta do HUD.
 
 ## Cores
@@ -175,7 +220,7 @@ O fundo usa as 4 paletas do NES, cada uma com 3 cores além do preto.
 As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão listadas em `include/palettes.inc`. As que vêm das imagens aparecem como nomes `IMG_*`, que podem ser trocados por valores fixos.
 
 - As cores das imagens são convertidas para os códigos do NES em `tools/nes_colors.py`: algumas têm código escolhido à mão (`OVERRIDES`) e as demais viram a mais parecida.
-- A folha de cenário tem blocos de 16×16 lado a lado, na ordem fundo (`.`), caminho (`#`), base (`B`) e espaço de torre (`o`), em qualquer ampliação inteira (64×16 px ou um múltiplo), iguais em todas as fases, com até 3 cores além do preto. Sem o terceiro bloco, a base é desenhada pelo gerador; sem o quarto, o espaço de torre é preto. O padrão é `assets/sprites/tiles-003.png`.
+- A folha de cenário tem blocos de 16×16 lado a lado, na ordem fundo (`.`), caminho (`#`), base (`B`) e espaço de torre (`o`), em qualquer ampliação inteira (64×16 px ou um múltiplo), iguais em todas as fases, com até 3 cores além do preto. Sem o terceiro bloco, a base é desenhada pelo gerador; sem o quarto, o espaço de torre é preto. O padrão é `assets/sprites/tiles.png`.
 - Nas torres, o preto da imagem é o contorno e cada torre usa até 3 outras cores. Somando as quatro, há no máximo 2 combinações diferentes.
 - O desenho atual das torres já traz o tijolo atrás delas, com as cores do cenário. O espaço de torre vazio usa o quarto bloco da folha; o bloco `:` é preto.
 - Os sprites (inimigos, projéteis e seletor) são configurados em `include/palettes.inc`.
@@ -186,19 +231,21 @@ As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão l
 - Quando houver mais de 8 sprites em uma linha, alternar a prioridade na OAM a cada quadro.
 - Os valores de balanceamento ficam só em `game.config`; `tools/gen_balance.py` gera deles `balance.inc`, `waves.inc` e `combat.inc` em `build/`.
 - Sprites em uso: no máximo 16 inimigos (soldado, drone, blindado e chefe usam 4 sprites cada; o enxame, 1; se passar de 64, os excedentes piscam), 10 projéteis e 4 do seletor. Torres, caminho, base e HUD são fundo.
-- Limites: 1 a 19 ondas por fase, até 255 inimigos de cada tipo por onda, vida até 65535, velocidade até 60 px/s e dinheiro até 9999.
+- Cada fase ocupa na ROM uma grade de 16×12 blocos e os atributos (256 bytes); a tela é montada ao carregar, com a renderização desligada.
+- Limites: 1 a 25 fases, 1 a 19 ondas por fase, até 255 inimigos de cada tipo por onda, vida até 65535, velocidade até 60 px/s e dinheiro até 9999.
 
 ## Balanceamento a validar
 
 Os valores são iniciais e ainda precisam ser confirmados jogando:
 
-- Evoluir o canhão e a atiradora soma menos dano que construir outra torre igual pelo mesmo preço.
-- O dano real da metralhadora é limitado pelo tempo de voo do projétil, pois há um projétil por torre.
-- A vida do chefe contra o dano possível até o fim do caminho.
+- Os valores foram ajustados com uma simulação fora do emulador, com compras automáticas; falta confirmar jogando.
+- Evoluir uma torre soma menos dano que construir outra igual pelo mesmo preço; compensa quando o espaço é bom ou quando faltam espaços.
+- Só metralhadora não deve bastar para vencer. Uma boa mistura de torres ainda vence sem perder vida na simulação.
+- Começar só com atiradora tende a perder nas primeiras ondas.
 - O desempenho com muitos inimigos e torres ao mesmo tempo.
-- As ondas 6 a 10 rendem bastante dinheiro, o que pode deixar o fim das fases fácil.
-- Nas últimas posições da ordem, um mapa de caminho curto combina com inimigos resistentes e pode ficar difícil demais.
+- A ordem das fases e o `life_percent` de cada uma.
+- A duração: com 10 ondas por fase, as 25 somam várias horas.
 
 ## Fora do escopo
 
-Pontuação, salvamento, som e pausa.
+Pontuação, salvamento (há senha), som e pausa.

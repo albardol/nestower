@@ -3,6 +3,7 @@
 
 Uso: gen_assets.py <game.config> <pasta de saída> <folha de cenário.png>
 """
+import random
 import sys
 from pathlib import Path
 
@@ -30,10 +31,19 @@ ART_SMALL = ("swarm",)                # só o 8x8 de cima, à esquerda: 1 sprite
 # paletas de fundo: 0 e 1 são das torres (palettes.inc), 2 do cenário, 3 do HUD e da base
 PAL_TILES, PAL_HUD = 2, 3
 HUD_COL = 1
-HUD_TEXT = "LIFE:        $0000  LEVEL #-00"  # "#" = fase; barra de vida em tempo de jogo
+HUD_TEXT = "LIFE:       $0000  LEVEL ##-00"  # "##" = fase; barra de vida em tempo de jogo
+# códigos dos blocos na grade de cada fase (mesma ordem de block_tiles em src/ppu.s)
+BLOCK_CODE = {".": 0, "#": 1, "B": 2, "o": 3, ":": 4}
 LIFE_OFFSET = 6
 SLOT_COUNT = 10
 MAX_SEGMENTS = 32
+
+# senha: um código por fase e número de vidas. Só consoantes, para não formar palavras.
+PW_ALPHABET = "BCDFGHJKLMNPQRST"
+PW_LENGTH, PW_LIVES = 4, 5
+PW_ENTRY_ROW, PW_ENTRY_COL = 12, 12
+PW_WRONG_ROW, PW_WRONG = 16, "WRONG PASSWORD"
+PW_SHOW_ROW, PW_LABEL = 15, "PASSWORD:     "
 
 # fonte 5x7, uma linha por número
 FONT = {
@@ -269,7 +279,7 @@ def build_level(number, rows, sheet):
         sys.exit(f"fase {number}: caminho com trechos demais")
 
     screen = Screen()
-    screen.text(1, HUD_COL, HUD_TEXT.replace("#", str(number)))
+    screen.text(1, HUD_COL, HUD_TEXT.replace("##", f"{number:2}"))
     for by in range(TOP, 15):     # cenário do HUD para baixo
         for bx in range(COLS):
             screen.block(bx, by, range(TILE_GROUND, TILE_GROUND + 4), palette=PAL_TILES)
@@ -304,19 +314,42 @@ def build_level(number, rows, sheet):
     return screen, bytes(record)
 
 
+def level_layout(screen, rows):
+    """O que vai para a ROM: a grade de blocos e os atributos (256 bytes)."""
+    return bytes(BLOCK_CODE[c] for row in rows for c in row) + bytes(screen.attr)
+
+
+def password_codes():
+    """Códigos fixos (índices no alfabeto), na ordem fase x vidas.
+
+    Dois códigos diferem em ao menos 2 letras, então errar uma não leva a outra
+    fase. Não dependem da configuração: a senha continua valendo se ela mudar.
+    """
+    rng, codes = random.Random("nestower"), []
+    while len(codes) < config.MAX_LEVELS * PW_LIVES:
+        code = bytes(rng.randrange(len(PW_ALPHABET)) for _ in range(PW_LENGTH))
+        if all(sum(a != b for a, b in zip(code, other)) >= 2 for other in codes):
+            codes.append(code)
+    return codes
+
+
 def main():
     settings, out, sheet = map(Path, sys.argv[1:4])
     loaded = config.load(settings)
     levels = read_levels(loaded["levels"])
     out.mkdir(parents=True, exist_ok=True)
 
-    screens, records = [], []
+    layouts, records = [], []
     for number, rows in enumerate(levels, 1):
         screen, record = build_level(number, rows, sheet)
-        screens.append(screen.data())
+        layouts.append(level_layout(screen, rows))
         records.append(record)
     # telas e registros têm tamanho fixo; o jogo calcula o endereço de cada fase
-    (out / "levels.nam").write_bytes(b"".join(screens))
+    (out / "levels.map").write_bytes(b"".join(layouts))
+    # linha de status igual em todas as fases; o número entra ao carregar
+    hud = Screen()
+    hud.text(0, HUD_COL, HUD_TEXT.replace("##", "  "))
+    (out / "hud.row").write_bytes(bytes(hud.tiles[:32]))
     (out / "levels.bin").write_bytes(b"".join(records))
 
     for name, message in (("title", "NESTOWER"), ("win", "VICTORY"), ("lose", "GAME OVER"),
@@ -324,7 +357,18 @@ def main():
         screen = Screen()
         screen.center(12, message)
         screen.center(18, "PRESS START")
+        if name == "title":
+            screen.center(21, "SELECT: PASSWORD")
+        if name in ("lose", "clear"):
+            screen.center(PW_SHOW_ROW, PW_LABEL)
         (out / f"{name}.nam").write_bytes(screen.data())
+    screen = Screen()
+    screen.center(8, "ENTER PASSWORD")
+    screen.text(PW_ENTRY_ROW, PW_ENTRY_COL, " ".join(PW_ALPHABET[0] * PW_LENGTH))
+    screen.text(PW_ENTRY_ROW + 1, PW_ENTRY_COL, "-")
+    screen.center(20, "START: OK   B: BACK")
+    (out / "password.nam").write_bytes(screen.data())
+    (out / "password.bin").write_bytes(b"".join(password_codes()))
     (out / "tiles.chr").write_bytes(make_chr(sheet, loaded["enemies"]))
 
     constants = {
@@ -337,10 +381,20 @@ def main():
         "SPR_ENEMY_3": SPR_ENEMY_3, "SPR_SLOWED_3": SPR_SLOWED_3,
         "SPR_ART": SPR_ART, "ART_TILES": ART_TILES,
         "TILE_LIFE": TILE_LIFE, "TILE_LOST": TILE_LOST,
+        "TILE_EMPTY": TILE_EMPTY, "TILE_BASE": TILE_BASE,
+        "TILE_GROUND": TILE_GROUND, "TILE_PATH": TILE_PATH,
+        "HUD_LEVEL_COL": HUD_COL + HUD_TEXT.index("##"),
         "HUD_LIFE_COL": HUD_COL + LIFE_OFFSET,
         "HUD_MONEY_COL": HUD_COL + HUD_TEXT.index("$") + 1,
         "HUD_WAVE_COL": HUD_COL + HUD_TEXT.index("#-") + 2,
     }
+    constants.update({
+        "PW_LENGTH": PW_LENGTH, "PW_LIVES": PW_LIVES, "PW_LETTERS": len(PW_ALPHABET),
+        "PW_ENTRY_ROW": PW_ENTRY_ROW, "PW_ENTRY_COL": PW_ENTRY_COL,
+        "PW_WRONG_ROW": PW_WRONG_ROW, "PW_WRONG_COL": (32 - len(PW_WRONG)) // 2,
+        "PW_WRONG_LEN": len(PW_WRONG), "PW_SHOW_ROW": PW_SHOW_ROW,
+        "PW_SHOW_COL": (32 - len(PW_LABEL)) // 2 + PW_LABEL.index(":") + 2,
+    })
     # espaço vazio, para redesenhar depois de uma venda
     constants["TILE_SLOT"] = TILE_SLOT
     constants["PAL_SLOT"] = PAL_TILES if terrain(sheet)[3] else PAL_HUD
@@ -348,6 +402,7 @@ def main():
     _, drawn, colors = enemy_art(loaded["enemies"])
     (out / "level.inc").write_text("".join(f"{k} = {v}\n" for k, v in constants.items())
                                    + f".define IMG_SCENERY {scenery}\n"
+                                   + f'.define PW_ALPHABET "{PW_ALPHABET}"\n'
                                    + ".define IMG_ENEMIES " + ",".join(f"${c:02X}" for c in colors) + "\n"
                                    + ".define IMG_ENEMY_DRAWN " + ",".join(str(int(d)) for d in drawn) + "\n")
 

@@ -19,12 +19,13 @@ make TOWERS=minhas-torres.png             # troca o desenho das torres
 | Botão | Ação |
 |---|---|
 | Start | começa o jogo, avança ou repete a fase |
+| Select | no título, abre a tela de senha |
 | Direcional | escolhe o espaço de torre (ou a torre, no menu) |
 | A | constrói ou evolui a torre (até o nível 3) |
 | B | fecha o menu |
 
-Há de 1 a 9 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fase.
+São 25 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fase. Para continuar depois, anote a senha das telas de fim e digite-a a partir do título (Select).
 
 As paletas ficam em `include/palettes.inc` e os mapas em `assets/maps/`.
 
-`game.config` define o balanceamento (`start`, `enemies`, `towers`), as fases em `levels` (de 1 a 9, cada uma com `map`, `life_percent` e `waves`) e, em `sprites`, a folha de cenário (`tiles`) e a imagem das torres (`towers`), com caminhos relativos à raiz do projeto. Para usar outro arquivo: `make CONFIG=caminho/outro.config`.
+`game.config` define o balanceamento (`start`, `enemies`, `towers`), as fases em `levels` (de 1 a 25, cada uma com `map`, `life_percent` e `waves`) e, em `sprites`, a folha de cenário (`tiles`) e a imagem das torres (`towers`), com caminhos relativos à raiz do projeto. Para usar outro arquivo: `make CONFIG=caminho/outro.config`.

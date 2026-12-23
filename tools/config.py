@@ -12,7 +12,7 @@ from pathlib import Path
 ENEMIES = ("soldier", "drone", "swarm", "armored", "boss")
 TOWERS = ("gatling", "cannon", "sniper", "frost")
 SPRITE_KEYS = ("tiles", "towers", "enemies")
-MAX_LEVELS = 9   # o HUD mostra a fase com um dígito
+MAX_LEVELS = 25  # limite da ROM e da senha
 MAX_WAVES = 19   # o HUD mostra a onda com "1" na dezena
 FPS = 60
 

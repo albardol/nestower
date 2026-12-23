@@ -2,6 +2,7 @@
 .include "common.inc"
 .import read_pad1, ppu_init, load_screen, wait_frame, vram_flush
 .import start_phase, update_play, update_hud, draw_sprites, clear_oam
+.import open_password, update_password
 
 .segment "HEADER"
     .byte "NES", $1A
@@ -76,7 +77,7 @@
     rts                 ; salto pela tabela
 .segment "RODATA"
 table:
-    .word update_title-1, update_play-1, update_win-1, update_lose-1, update_clear-1
+    .word update_title-1, update_play-1, update_win-1, update_lose-1, update_clear-1, update_password-1
 .segment "CODE"
 .endproc
 
@@ -88,7 +89,11 @@ table:
 .endproc
 
 .proc update_title
-    jsr start_pressed
+    lda pad1_new
+    and #PAD_SELECT
+    beq :+
+    jmp open_password
+:   jsr start_pressed
     beq @done
     lda #0
     sta level

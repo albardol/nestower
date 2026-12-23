@@ -1,6 +1,11 @@
 ; Acesso à PPU e buffer de VRAM
 .include "common.inc"
 .include "palettes.inc"
+.import write_password
+
+LEVEL_COLS  = 16
+LEVEL_ROWS  = 12
+LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
 .export ppu_init, load_screen, wait_frame, vram_flush, vbuf_start, vbuf_put
 
 .segment "CODE"
@@ -45,16 +50,10 @@
     jsr wait_frame      ; o NMI aplica a máscara desligada
 
     lda state
-    cmp #STATE_PLAY     ; a partida usa o mapa da fase
+    cmp #STATE_PLAY     ; a partida é montada a partir da grade da fase
     bne @fixed
-    lda level
-    asl a
-    tax
-    lda level_screens, x
-    sta ptr
-    lda level_screens+1, x
-    sta ptr+1
-    bne @write          ; endereço na ROM: nunca é zero
+    jsr draw_level
+    jmp @done
 @fixed:
     asl a
     tax
@@ -62,7 +61,6 @@
     sta ptr
     lda screens+1, x
     sta ptr+1
-@write:
     bit PPUSTATUS
     lda #$20
     sta PPUADDR
@@ -90,8 +88,146 @@
     sta attr_shadow, x
     dex
     bpl @attr
+    lda state
+    cmp #STATE_LOSE
+    beq @password
+    cmp #STATE_CLEAR
+    bne @done
+@password:
+    jsr write_password
+@done:
     lda #PPUMASK_ON     ; ligada pelo próximo NMI
     sta mask_shadow
+    rts
+.endproc
+
+; Monta a tela da fase "level" na VRAM. Só com a renderização desligada.
+; Altera: A, X, Y, ptr, tmp0-tmp3
+.proc draw_level
+    lda level
+    asl a
+    tax
+    lda level_layouts, x
+    sta ptr
+    lda level_layouts+1, x
+    sta ptr+1
+
+    lda #' '            ; tmp1 = dezena, tmp2 = unidade do número da fase
+    sta tmp1
+    ldx level
+    inx
+    txa
+@tens:
+    cmp #10
+    bcc @units
+    sbc #10
+    pha
+    lda tmp1
+    cmp #' '
+    bne :+
+    lda #'0'
+:   clc
+    adc #1
+    sta tmp1
+    pla
+    bne @tens
+    lda #0
+@units:
+    ora #'0'
+    sta tmp2
+
+    bit PPUSTATUS
+    lda #$20
+    sta PPUADDR
+    lda #$00
+    sta PPUADDR
+    jsr @blank_row
+    ldx #0              ; linha de status
+@hud:
+    lda hud_row, x
+    cpx #HUD_LEVEL_COL
+    bne :+
+    lda tmp1
+:   cpx #HUD_LEVEL_COL+1
+    bne :+
+    lda tmp2
+:   sta PPUDATA
+    inx
+    cpx #32
+    bne @hud
+    jsr @blank_row
+    jsr @blank_row
+
+    lda #0
+    sta tmp0            ; linha de blocos: 0 a 12 (a 12 é só fundo)
+@row:
+    lda #0
+    jsr @half
+    lda #2
+    jsr @half
+    lda ptr
+    clc
+    adc #LEVEL_COLS
+    sta ptr
+    bcc :+
+    inc ptr+1
+:   inc tmp0
+    lda tmp0
+    cmp #LEVEL_ROWS+1
+    bne @row
+
+    ; atributos: depois da grade; ptr já andou uma linha além dela
+    lda ptr
+    sec
+    sbc #LEVEL_COLS
+    sta ptr
+    bcs :+
+    dec ptr+1
+:   bit PPUSTATUS
+    lda #$23
+    sta PPUADDR
+    lda #$C0
+    sta PPUADDR
+    ldy #0
+@attr:
+    lda (ptr), y
+    sta PPUDATA
+    sta attr_shadow, y
+    iny
+    cpy #64
+    bne @attr
+    rts
+
+; uma linha de 32 tiles em branco
+@blank_row:
+    ldx #32
+    lda #' '
+:   sta PPUDATA
+    dex
+    bne :-
+    rts
+
+; metade de uma linha de blocos; A = 0 (de cima) ou 2 (de baixo)
+@half:
+    sta tmp3
+    ldy #0
+@block:
+    lda tmp0
+    cmp #LEVEL_ROWS
+    lda #0              ; depois do mapa, só fundo
+    bcs :+
+    lda (ptr), y
+:   asl a
+    asl a
+    adc tmp3
+    tax
+    lda block_tiles, x
+    sta PPUDATA
+    lda block_tiles+1, x
+    sta PPUDATA
+    iny
+    cpy #LEVEL_COLS
+    bne @block
     rts
 .endproc
 
@@ -160,10 +296,10 @@
 
 .segment "RODATA"
 screens:
-    .word screen_title, 0, screen_win, screen_lose, screen_clear
-level_screens:
+    .word screen_title, 0, screen_win, screen_lose, screen_clear, screen_password
+level_layouts:
 .repeat LEVEL_COUNT, i
-    .word screen_levels + i*1024
+    .word screen_levels + i*LAYOUT_SIZE
 .endrepeat
 
 palettes:               ; cores em include/palettes.inc
@@ -182,4 +318,23 @@ screen_title: .incbin "title.nam"
 screen_win:   .incbin "win.nam"
 screen_lose:  .incbin "lose.nam"
 screen_clear: .incbin "clear.nam"
-screen_levels: .incbin "levels.nam"
+screen_password: .incbin "password.nam"
+screen_levels: .incbin "levels.map"
+hud_row:       .incbin "hud.row"
+; 4 tiles por tipo de bloco, na ordem de BLOCK_CODE em tools/gen_assets.py
+block_tiles:
+    .repeat 4, i
+    .byte TILE_GROUND+i
+    .endrepeat
+    .repeat 4, i
+    .byte TILE_PATH+i
+    .endrepeat
+    .repeat 4, i
+    .byte TILE_BASE+i
+    .endrepeat
+    .repeat 4, i
+    .byte TILE_SLOT+i
+    .endrepeat
+    .repeat 4
+    .byte TILE_EMPTY
+    .endrepeat
