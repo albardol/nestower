@@ -107,6 +107,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 | Abertura de fase | Start | começa a partida |
 | Título | Select | abre a tela de senha |
 | Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
+| Partida | Start | pausa e continua |
 | Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução e venda |
 | Menu de construção | Direcional | percorre as quatro torres |
 | Menu da torre | Direcional | alterna entre evoluir e vender |
@@ -116,6 +117,12 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 - O seletor são quatro cantos em volta do espaço.
 - Os menus ocupam uma linha do HUD e o jogo não para. Mostram o nome em inglês (GATLING, CANNON, SNIPER, FROST) e o preço, sem ícone.
 - Opção sem dinheiro suficiente aparece apagada, e A não faz nada.
+
+## Pausa
+
+- Start pausa a partida e aperta-se de novo para continuar.
+- Pausado, tudo congela e os outros botões não fazem nada: não dá para mover o seletor, construir, evoluir nem vender.
+- "PAUSED" aparece na linha do menu. Um menu aberto fica escondido e volta como estava.
 
 ## Torres
 
@@ -262,4 +269,4 @@ Os valores são iniciais e ainda precisam ser confirmados jogando:
 
 ## Fora do escopo
 
-Salvamento (há senha), som e pausa.
+Salvamento (há senha) e som.

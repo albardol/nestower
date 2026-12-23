@@ -51,6 +51,10 @@ Só com metralhadora dava para vencer sem perder vida, e evoluí-la ao nível 3 
 - A senha continua com 4 letras e não guarda a pontuação.
 - Recorde sem salvamento: sobrevive ao Reset e se perde ao desligar.
 
+## Pausa
+
+Start congela tudo, sem permitir construir: planejar sem pressa deixaria o jogo mais fácil.
+
 ## Como os números foram obtidos
 
 Por uma simulação em Python das regras do jogo, com compras automáticas. Ela **não foi comparada com o jogo no emulador** e não está no repositório; os números indicam tendência.

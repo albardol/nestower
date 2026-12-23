@@ -32,6 +32,7 @@
     sta cursor
     sta menu_open
     sta menu_sel
+    sta paused
     lda #WAVE_DELAY
     sta wave_timer
     lda #<START_MONEY
@@ -65,9 +66,21 @@
     rts
 .endproc
 
-; Um quadro da partida.
+; Um quadro da partida. Start pausa e continua; pausado, nada anda nem responde.
 ; Altera: A, X, Y, ptr, tmp0-tmp5
 .proc update_play
+    lda pad1_new
+    and #PAD_START
+    beq :+
+    lda paused
+    eor #1
+    sta paused
+    lda #1
+    sta menu_dirty      ; a linha do menu mostra "PAUSED" ou volta ao que era
+:   lda paused
+    beq :+
+    rts
+:
     jsr update_build
     jsr call_wave
     jsr spawn

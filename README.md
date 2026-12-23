@@ -23,6 +23,7 @@ make TOWERS=minhas-torres.png             # troca o desenho das torres
 | Direcional | escolhe o espaço de torre (ou a torre, no menu) |
 | A | constrói ou evolui a torre (até o nível 3) |
 | B | fecha o menu |
+| Start | durante a partida, pausa e continua |
 
 São 25 fases; as vidas seguem de uma para a outra e, ao perder, repete-se a fase. Para continuar depois, anote a senha da abertura da fase e digite-a a partir do título (Select).
 

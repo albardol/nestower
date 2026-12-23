@@ -126,6 +126,8 @@ MENU_LEN   = 24
     ldx #>MENU_ADDR
     ldy #<MENU_ADDR
     jsr vbuf_start
+    lda paused
+    bne @paused         ; cobre o menu, que continua aberto
     lda menu_open
     beq @blank
     cmp #2
@@ -145,6 +147,15 @@ MENU_LEN   = 24
     iny
     dec tmp1
     bne @text
+    rts
+
+@paused:
+    ldy #0
+:   lda paused_text, y
+    jsr vbuf_put
+    iny
+    cpy #MENU_LEN
+    bne :-
     rts
 
 @blank:
@@ -257,6 +268,10 @@ MENU_LEN   = 24
 .segment "RODATA"
 tower_price:
     .byte TOWER_MG_COST, TOWER_CANNON_COST, TOWER_SNIPER_COST, TOWER_FREEZER_COST
+
+paused_text:
+    .byte "         PAUSED         "
+.assert * - paused_text = MENU_LEN, error, "texto de pausa com tamanho errado"
 
 menu_text:
     .byte "< GATLING        ", .sprintf("$%3d > ", TOWER_MG_COST)
