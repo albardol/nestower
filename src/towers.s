@@ -87,10 +87,14 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     sta tower_type, x
     lda #1
     sta sfx_req+SFX_BUILD
+    lda cheats
+    and #CHEAT_BUILD
+    beq :+
+    lda #TOWER_MAX_LEVEL-1
+:   sta tower_level, x
     lda #0
-    sta tower_level, x
     sta tower_cooldown, x
-    beq @draw
+    jmp @draw
 
 @upgrade:               ; menu da torre: menu_sel 0 = evoluir, 1 = vender
     lda pad1_new
@@ -148,6 +152,7 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
 ; Índice de uma torre nas tabelas de venda.
 ; Entrada: X = espaço ocupado (preservado)
 ; Saída:   Y = (tipo - 1) * 3 + nível
+; Com mestres de obra vale como nível 1, senão vender daria lucro.
 ; Altera:  A, tmp0
 .export sell_index
 .proc sell_index
@@ -157,8 +162,18 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     sta tmp0
     asl a
     adc tmp0
-    adc tower_level, x
+    sta tmp0
+    lda cheats
+    and #CHEAT_BUILD
+    bne @first
+    lda tower_level, x
+    beq @first
+    clc
+    adc tmp0
     tay
+    rts
+@first:
+    ldy tmp0
     rts
 .endproc
 .assert TOWER_MAX_LEVEL = 3, error, "as tabelas de venda assumem 3 níveis"

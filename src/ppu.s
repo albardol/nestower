@@ -1,7 +1,7 @@
 ; Acesso à PPU e buffer de VRAM
 .include "common.inc"
 .include "palettes.inc"
-.import write_password, write_scores
+.import write_password, write_scores, write_cheats
 
 LEVEL_COLS  = 16
 LEVEL_ROWS  = 12
@@ -92,6 +92,10 @@ PROMPT_ADDR = $2000 + 32*PROMPT_ROW + PROMPT_COL
     bpl @attr
     jsr write_scores
     lda state
+    cmp #STATE_TITLE
+    bne :+
+    jsr write_cheats
+:   lda state
     cmp #STATE_INTRO
     bne :+
     jsr write_intro

@@ -115,7 +115,10 @@ def combat(data):
 
 def score(data):
     """Pontos já separados em dígitos, do mais alto para o mais baixo."""
-    digits = [int(d) for k in config.SCORE_KEYS for d in f"{data['score'][k]:0{SCORE_DIGITS}}"]
+    # a segunda metade é a do modo pesadelo, com 50% a mais
+    points = [data["score"][k] for k in config.SCORE_KEYS]
+    points += [p * 3 // 2 for p in points]
+    digits = [int(d) for p in points for d in f"{p:0{SCORE_DIGITS}}"]
     return "; gerado por tools/gen_balance.py a partir do game.config\n" + table("score_points", digits)
 
 

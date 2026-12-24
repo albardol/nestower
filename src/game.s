@@ -39,6 +39,7 @@
     sta money
     lda #>START_MONEY
     sta money+1
+    jsr keep_gold
     lda #STATE_PLAY
     jsr load_screen
     lda #1
@@ -97,7 +98,21 @@
     lda state           ; o primeiro passo pode ter encerrado a partida
     cmp #STATE_PLAY
     bne @done
-    jmp step
+    jsr step
+@done:
+    jmp keep_gold
+.endproc
+
+; Tesouro real: repõe o ouro antes de o HUD ser desenhado.
+; Altera: A
+.proc keep_gold
+    lda cheats
+    and #CHEAT_GOLD
+    beq @done
+    lda #<9999
+    sta money
+    lda #>9999
+    sta money+1
 @done:
     rts
 .endproc
@@ -208,6 +223,16 @@
     sta enemy_hp, x
     lda level_hp+1, y
     sta enemy_hp_hi, x
+    lda cheats
+    and #CHEAT_NIGHT
+    beq @life
+    asl enemy_hp, x     ; o dobro de vida, até 65535
+    rol enemy_hp_hi, x
+    bcc @life
+    lda #$FF
+    sta enemy_hp, x
+    sta enemy_hp_hi, x
+@life:
     ldy tmp0
     lda enemy_spawn, y
     sta spawn_timer, y
@@ -365,6 +390,9 @@
     lda #1
     sta sfx_req+SFX_VICTORY
     jsr update_hi_score
+    lda #0              ; os cheats acabam com o jogo
+    sta cheats
+    sta cheats_off
     lda #STATE_WIN
     jmp load_screen
 .endproc

@@ -79,6 +79,16 @@ class PasswordTest(unittest.TestCase):
                 self.assertGreaterEqual(sum(x != y for x, y in zip(a, b)), 2)
 
 
+class CheatTest(unittest.TestCase):
+    codes = [bytes(gen_assets.PW_ALPHABET.index(c) for c in code) for code in gen_assets.CHEAT_CODES]
+
+    def test_cheats_are_not_one_letter_away_from_a_password(self):
+        for code in self.codes:
+            for password in gen_assets.password_codes():
+                self.assertGreaterEqual(sum(a != b for a, b in zip(code, password)), 2)
+        self.assertIn(b"".join(self.codes), ROM)
+
+
 class IntroTest(unittest.TestCase):
     def test_level_names_come_from_the_map_files(self):
         self.assertEqual(gen_assets.level_title("a/fish-hook.map"), "FISH HOOK")

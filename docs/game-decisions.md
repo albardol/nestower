@@ -64,6 +64,12 @@ Encurta as 25 fases. Dois passos da mesma simulação por quadro mantêm as regr
 
 Tocador próprio, convertido do texto do FamiStudio na compilação: dispensa o FamiStudio para compilar e basta para envelopes de volume e timbre fixo. Recurso fora disso faz o `make` falhar.
 
+## Cheats
+
+Vida infinita ficou de fora: tira o risco e o jogo perde a graça. MASTER BUILDERS vende como nível 1 porque, pelo nível 3, construir e vender dava lucro.
+
+O NIGHTMARE MODE foi conferido rodando a ROM em um simulador, com um jogador automático que procura a ordem de compras por tentativa e mutação. Venceu as 25 fases; as mais apertadas foram a 16, a 23 e a 24, que pediram centenas de tentativas. O jogador automático repete a fase conhecendo os resultados anteriores, então prova que dá para vencer, não que é fácil.
+
 ## Alcance visível
 
 Anel fixo de 12 pontos, só com um menu aberto, para não poluir a tela durante a partida.

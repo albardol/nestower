@@ -157,6 +157,20 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 - O efeito termina mesmo se a tela mudar (a última vida soa em "GAME OVER"). A pausa o corta. O 2x não muda a velocidade dele.
 - Efeitos e jingles soam uma oitava acima do nome da nota; o conversor faz esse ajuste, que não se aplica à música.
 
+## Cheats
+
+Códigos secretos digitados na tela de senha. Cada um liga o cheat e, digitado de novo, desliga; a tela volta ao título, que mostra "... ON" para os ligados e "... OFF" para o recém-desligado.
+
+| Código | Nome na tela | Efeito |
+|---|---|---|
+| `GLDD` | ROYAL TREASURE | o ouro fica sempre em 9999 |
+| `BLDR` | MASTER BUILDERS | a torre nasce no nível 3 pelo preço de construção e é vendida como nível 1 |
+| `NGHT` | NIGHTMARE MODE | todos os inimigos, inclusive o chefe, têm o dobro de vida; os pontos valem 50% a mais |
+
+- Podem ser combinados e valem entre fases e tentativas, até a "VICTORY", o Reset ou o desligamento.
+- Com ROYAL TREASURE ou MASTER BUILDERS, o recorde não é atualizado. Só com NIGHTMARE MODE, é.
+- Em uma simulação da ROM, as 25 fases foram vencidas no NIGHTMARE MODE.
+
 ## Torres
 
 Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. A arte é de castelo, sobre o tijolo do mapa, e cada nível tem um desenho próprio: arqueiros (vigia de madeira, torreão, torre coberta), bombardas (em carreta, reforçada, de dois canos), bestas (em tripé, com rodas, blindada) e magia (orbe no altar, orbe maior em garras, pináculo). No menu, os tipos aparecem como ARCHER, BOMBARD, BALLISTA e FROST ORB; no `game.config` continuam `gatling`, `cannon`, `sniper` e `frost`.

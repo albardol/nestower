@@ -37,7 +37,12 @@ HUD_TEXT = "       $0000  000000  ##-00"  # "##" = fase; barra de vida em tempo 
 BLOCK_CODE = {".": 0, "#": 1, "B": 2, "o": 3, ":": 4}
 LIFE_OFFSET = 0       # a barra de vida abre a linha
 # pontuação nas telas de fim e recorde no título
-SCORE_ROW, HI_ROW, TITLE_HI_ROW = 14, 16, 15
+SCORE_ROW, HI_ROW, TITLE_HI_ROW = 14, 16, 13
+# título: linhas do nome e da senha, afastadas para abrir espaço aos cheats
+TITLE_NAME_ROW, TITLE_PW_ROW = 8, 21
+TITLE_CHEAT_ROW = 23       # um cheat a cada 2 linhas: 23, 25 e 27
+# códigos digitados na tela de senha; a ordem é a das constantes CHEAT_*
+CHEAT_CODES = ("GLDD", "BLDR", "NGHT")
 SCORE_LABEL, HI_LABEL = "SCORE    000000", "HI SCORE 000000"
 SLOT_COUNT = 10
 MAX_SEGMENTS = 32
@@ -380,7 +385,7 @@ def main():
     for name, message in (("title", "NESTOWER"), ("win", "VICTORY"), ("lose", "GAME OVER"),
                           ("clear", "LEVEL CLEAR")):
         screen = Screen()
-        screen.center(12, message)
+        screen.center(TITLE_NAME_ROW if name == "title" else 12, message)
         if name != "clear":           # essa passa sozinha
             screen.center(PROMPT_ROW, PROMPT)
         if name in ("win", "lose"):
@@ -388,7 +393,7 @@ def main():
             screen.center(HI_ROW, HI_LABEL)
         if name == "title":
             screen.center(TITLE_HI_ROW, HI_LABEL)
-            screen.center(21, "SELECT: PASSWORD")
+            screen.center(TITLE_PW_ROW, "SELECT: PASSWORD")
         (out / f"{name}.nam").write_bytes(screen.data())
     screen = Screen()
     screen.center(PROMPT_ROW, PROMPT)
@@ -401,6 +406,7 @@ def main():
     screen.center(20, "START: OK   B: BACK")
     (out / "password.nam").write_bytes(screen.data())
     (out / "password.bin").write_bytes(b"".join(password_codes()))
+    (out / "cheats.bin").write_bytes(bytes(PW_ALPHABET.index(c) for code in CHEAT_CODES for c in code))
     (out / "tiles.chr").write_bytes(make_chr(sheet, loaded["enemies"]))
 
     constants = {
@@ -434,6 +440,7 @@ def main():
     constants.update({
         "HUD_SCORE_COL": HUD_COL + HUD_TEXT.index("000000"),
         "SCORE_ROW": SCORE_ROW, "HI_ROW": HI_ROW, "TITLE_HI_ROW": TITLE_HI_ROW,
+        "TITLE_CHEAT_ROW": TITLE_CHEAT_ROW,
         "SCORE_COL": (32 - len(HI_LABEL)) // 2 + HI_LABEL.index("0"),
     })
     # espaço vazio, para redesenhar depois de uma venda

@@ -64,6 +64,8 @@ shot_y:         .res SLOT_COUNT
 shot_target:    .res SLOT_COUNT
 level:          .res 1   ; 0 a LEVEL_COUNT-1
 lives_start:    .res 1   ; vidas ao entrar na fase, para repetir
+cheats:         .res 1   ; bits CHEAT_*; vale até a VICTORY ou o Reset
+cheats_off:     .res 1   ; desligados há pouco, para o título avisar
 blink_timer:    .res 1   ; quadros desde a troca de tela
 
 ; Dados da fase atual, copiados da ROM (ordem de tools/gen_assets.py)

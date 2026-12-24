@@ -91,7 +91,14 @@ hi_magic:    .res 4             ; diz se o recorde acima é válido
     adc score_index     ; índice * 6
     adc #SCORE_DIGITS-1
     tay                 ; último dígito da linha
-    txa
+    lda cheats
+    and #CHEAT_NIGHT
+    beq :+
+    tya                 ; segunda metade da tabela: 50% a mais
+    clc
+    adc #(SCORE_LIFE+1)*SCORE_DIGITS
+    tay
+:   txa
     pha
     ldx #SCORE_DIGITS-1
     clc
@@ -122,6 +129,9 @@ hi_magic:    .res 4             ; diz se o recorde acima é válido
 ; Guarda a pontuação atual se ela passar o recorde.
 ; Altera: A, X
 .proc update_hi_score
+    lda cheats
+    and #CHEAT_GOLD|CHEAT_BUILD     ; o pesadelo só dificulta: vale recorde
+    bne @done
     ldx #0
 @compare:
     lda score, x

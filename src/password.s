@@ -2,7 +2,7 @@
 ; fase, então não precisam entrar. Os códigos vêm de tools/gen_assets.py.
 .include "common.inc"
 .import load_screen, vbuf_start, vbuf_put, open_intro, clear_score
-.export open_password, update_password, write_password
+.export open_password, update_password, write_password, write_cheats
 
 LETTERS_ADDR = $2000 + 32*PW_ENTRY_ROW + PW_ENTRY_COL
 CURSOR_ADDR  = LETTERS_ADDR + 32
@@ -73,8 +73,39 @@ pw_wrong:   .res 1
     jmp draw_fields
 .endproc
 
-; Procura a senha digitada na tabela; se for válida, abre a fase.
+; Procura a senha digitada na tabela; se for válida, abre a fase. Um código de
+; cheat liga ou desliga o cheat e volta ao título.
 .proc check
+    ldx #0              ; X percorre os códigos, tmp0 é o bit do cheat
+    lda #CHEAT_GOLD
+    sta tmp0
+@cheat:
+    ldy #0
+@compare:
+    lda cheat_codes, x
+    cmp pw_letter, y
+    bne @other
+    inx
+    iny
+    cpy #PW_LENGTH
+    bne @compare
+    lda cheats
+    eor tmp0
+    sta cheats
+    eor #$FF            ; se apagou o bit, o título avisa "OFF"
+    and tmp0
+    sta cheats_off
+    lda #STATE_TITLE
+    jmp load_screen
+@other:
+    inx                 ; vai ao começo do código seguinte
+    iny
+    cpy #PW_LENGTH
+    bne @other
+    asl tmp0
+    cpx #CHEAT_COUNT*PW_LENGTH
+    bne @cheat
+
     lda #<password_codes
     sta ptr
     lda #>password_codes
@@ -119,6 +150,50 @@ pw_wrong:   .res 1
     lda #1
     sta pw_wrong
     jmp draw_fields
+.endproc
+
+; Escreve no título os cheats ligados (e o recém-desligado). Só com a
+; renderização desligada.
+; Altera: A, X, Y, tmp0-tmp1
+.proc write_cheats
+    ldx #0              ; cheat
+    lda #CHEAT_GOLD
+    sta tmp0            ; bit
+@cheat:
+    lda cheats
+    and tmp0
+    bne @on
+    lda cheats_off
+    and tmp0
+    beq @next
+    lda #CHEAT_TEXT_LEN
+    bne @write          ; a segunda metade da linha diz "OFF"
+@on:
+    lda #0
+@write:
+    clc
+    adc cheat_row, x
+    sta tmp1
+    bit PPUSTATUS
+    lda cheat_addr_hi, x
+    sta PPUADDR
+    lda cheat_addr_lo, x
+    sta PPUADDR
+    ldy tmp1
+    lda #CHEAT_TEXT_LEN
+    sta tmp1
+@char:
+    lda cheat_text, y
+    sta PPUDATA
+    iny
+    dec tmp1
+    bne @char
+@next:
+    asl tmp0
+    inx
+    cpx #CHEAT_COUNT
+    bne @cheat
+    rts
 .endproc
 
 ; Redesenha as letras, o cursor e a mensagem de erro pelo buffer de VRAM.
@@ -230,3 +305,26 @@ alphabet:       .byte PW_ALPHABET
 wrong_text:     .byte "WRONG PASSWORD"
 .assert * - wrong_text = PW_WRONG_LEN, error, "mensagem com tamanho errado"
 password_codes: .incbin "password.bin"
+cheat_codes:    .incbin "cheats.bin"
+CHEAT_TEXT_LEN = 20
+CHEAT_COL      = (32 - CHEAT_TEXT_LEN) / 2
+cheat_row:      ; começo de cada cheat em cheat_text ("ON"; "OFF" vem em seguida)
+.repeat CHEAT_COUNT, i
+    .byte i * CHEAT_TEXT_LEN * 2
+.endrepeat
+cheat_addr_lo:
+.repeat CHEAT_COUNT, i
+    .byte <($2000 + 32*(TITLE_CHEAT_ROW + 2*i) + CHEAT_COL)
+.endrepeat
+cheat_addr_hi:
+.repeat CHEAT_COUNT, i
+    .byte >($2000 + 32*(TITLE_CHEAT_ROW + 2*i) + CHEAT_COL)
+.endrepeat
+cheat_text:
+    .byte " ROYAL TREASURE ON  "
+    .byte " ROYAL TREASURE OFF "
+    .byte " MASTER BUILDERS ON "
+    .byte "MASTER BUILDERS OFF "
+    .byte " NIGHTMARE MODE ON  "
+    .byte " NIGHTMARE MODE OFF "
+.assert * - cheat_text = CHEAT_COUNT*CHEAT_TEXT_LEN*2, error, "mensagens de cheat com tamanho errado"

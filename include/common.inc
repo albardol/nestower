@@ -19,6 +19,12 @@ SFX_LIFE    = 4
 SFX_VICTORY = 5     ; jingle
 SFX_COUNT   = 6
 
+; cheats, ligados por código na tela de senha (bits de "cheats")
+CHEAT_GOLD  = 1     ; tesouro real: ouro sempre em 9999
+CHEAT_BUILD = 2     ; mestres de obra: torre nasce no último nível
+CHEAT_NIGHT = 4     ; modo pesadelo: inimigos com o dobro de vida
+CHEAT_COUNT = 3
+
 CLEAR_FRAMES = 120  ; "LEVEL CLEAR" fica 2 s na tela
 BLINK_FRAMES = 32   ; "PRESS START" aceso e apagado; potência de 2
 
@@ -37,7 +43,7 @@ BLINK_FRAMES = 32   ; "PRESS START" aceso e apagado; potência de 2
 .global tower_type, tower_level, tower_cooldown
 .global shot_active, shot_x, shot_y, shot_target
 .global level, lives_start, blink_timer
-.global sfx_req
+.global sfx_req, cheats, cheats_off
 .global level_ram, start_x, start_y, segment_count, segment_dx, segment_dy, segment_length
 .global slot_x, slot_y, slot_nt_lo, slot_nt_hi, slot_attr, slot_attr_mask
 .global slot_up, slot_down, slot_left, slot_right
