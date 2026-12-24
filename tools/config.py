@@ -75,7 +75,7 @@ def check(data):
         keys(tower, where, ("cost", power, "interval", "range") + area)
         number(tower["cost"], f"{where}.cost", 0, 255)
         number(tower["interval"], f"{where}.interval", 1 / FPS, 4.25, float)
-        number(tower["range"], f"{where}.range", 1, 127)
+        three(tower["range"], f"{where}.range", 1, 127)
         if area:
             number(tower["splash"], f"{where}.splash", 1, 127)
         if power == "slow":

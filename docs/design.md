@@ -115,7 +115,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 | Menus | B | fecha sem comprar nem vender |
 
 - O seletor são quatro cantos em volta do espaço.
-- Com um menu aberto, um anel de 12 pontos mostra o alcance: da torre escolhida, no menu de construção, ou da torre do espaço. O raio vem de `towers` em `game.config`; pontos fora da tela não aparecem, e o anel some na pausa.
+- Com um menu aberto, um anel de 12 pontos mostra o alcance: da torre escolhida, no menu de construção, ou da torre do espaço, no nível atual. O raio vem de `towers` em `game.config`; pontos fora da tela não aparecem, e o anel some na pausa.
 - Os menus ocupam uma linha do HUD e o jogo não para. Mostram o nome em inglês (GATLING, CANNON, SNIPER, FROST) e o preço, sem ícone.
 - Opção sem dinheiro suficiente aparece apagada, e A não faz nada.
 
@@ -136,7 +136,7 @@ Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na com
 | Atiradora | 100 | 2 s (120 quadros) | um | inimigos resistentes |
 | Congeladora | 75 | 1 s (60 quadros) | área | retardar grupos |
 
-- Custo, dano, intervalo, alcance e área vêm de `towers` em `game.config` (`gatling`, `cannon`, `sniper`, `frost`, na ordem da tabela). Hoje a atiradora tem alcance de 50 px e as demais, de 40 px.
+- Custo, dano, intervalo, alcance e área vêm de `towers` em `game.config` (`gatling`, `cannon`, `sniper`, `frost`, na ordem da tabela). O alcance tem um valor por nível: hoje a atiradora tem 50, 54 e 58 px e as demais, 40, 44 e 48 px.
 - A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros. O canhão ignora o drone, que voa e não é atingido nem pela área; a congeladora ignora o chefe, que é imune à lentidão.
 - Ela atira assim que há um alvo e o intervalo já passou.
 - Canhão e congeladora atingem todos a até 24 px do alvo no momento do impacto, mesmo fora do alcance.

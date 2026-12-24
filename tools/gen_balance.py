@@ -70,7 +70,7 @@ def constants(data):
               for n, t in zip(LEVEL_NAMES, TOWERS) for level in range(TOWER_MAX_LEVEL)]
     lines += [f"SCORE_DIGITS = {SCORE_DIGITS}", f"RING_DOTS = {RING_DOTS}", f"SCORE_LIFE = {len(ENEMIES)}"]
     lines += [f"ENEMY_{n.upper()} = {i}" for i, n in enumerate(ENEMIES)]
-    square = max(max(t["range"], t.get("splash", 0)) for t in towers.values())
+    square = max(max(*t["range"], t.get("splash", 0)) for t in towers.values())
     lines += [f"ENEMY_TYPES = {len(ENEMIES)}", f"MAX_ENEMIES = {MAX_ENEMIES}",
               f"PROJECTILE_SPEED = {PROJECTILE_SPEED}", f"SQUARE_MAX = {square}"]
     return "\n".join(lines) + "\n"
@@ -104,7 +104,8 @@ def combat(data):
            table("tower_delay", (max(1, frames(t["interval"])) for t in towers)),
            "; inimigo que cada torre não mira (255 = mira todos)\n",
            table("tower_ignores", (NOBODY, ENEMIES.index("drone"), NOBODY, ENEMIES.index("boss")))]
-    for name, radius in (("range", [t["range"] for t in towers]), ("splash", splash)):
+    # alcance por torre e nível; área só por torre
+    for name, radius in (("range", [r for t in towers for r in t["range"]]), ("splash", splash)):
         out += [table(f"tower_{name}", radius),
                 table(f"{name}_sq_lo", (r * r & 255 for r in radius)),
                 table(f"{name}_sq_hi", (r * r >> 8 for r in radius))]
@@ -119,11 +120,12 @@ def score(data):
 
 
 def ring(data):
-    """Pontos do anel de alcance de cada torre, em relação ao centro do espaço."""
+    """Pontos do anel de alcance de cada torre e nível, em relação ao centro do espaço."""
     out = ["; gerado por tools/gen_balance.py a partir do game.config\n"]
     for name, wave in (("ring_dx", math.cos), ("ring_dy", math.sin)):
-        out.append(table(name, (round(data["towers"][t]["range"] * wave(2 * math.pi * i / RING_DOTS)) & 255
-                                for t in TOWERS for i in range(RING_DOTS))))
+        out.append(table(name, (round(r * wave(2 * math.pi * i / RING_DOTS)) & 255
+                                for t in TOWERS for r in data["towers"][t]["range"]
+                                for i in range(RING_DOTS))))
     return "".join(out)
 
 

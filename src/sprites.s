@@ -115,18 +115,24 @@ top_edge:    .res 1
     lda menu_open
     beq @done
     ldx cursor
-    ldy tower_type, x
     cmp #1
-    bne :+
-    ldy menu_sel
-    iny                 ; TYPE_* começa em 1
-:   dey
-    tya
+    bne @built
+    lda menu_sel        ; construção: torre escolhida, no nível 1
+    asl a
+    adc menu_sel
+    jmp @index
+@built:
+    lda tower_type, x   ; TYPE_* começa em 1
+    asl a
+    adc tower_type, x
+    adc tower_level, x
+    sbc #2              ; carry limpo: subtrai 3
+@index:                 ; A = (tipo - 1) * 3 + nível
     asl a
     asl a
     sta tmp4
     asl a
-    adc tmp4            ; (tipo - 1) * RING_DOTS
+    adc tmp4            ; * RING_DOTS
     sta tmp4
     lda #2
     sta tmp3
@@ -313,7 +319,7 @@ top_edge:    .res 1
 .endproc
 
 .segment "RODATA"
-.include "ring.inc"         ; ring_dx, ring_dy: RING_DOTS pontos por torre
+.include "ring.inc"         ; ring_dx, ring_dy: RING_DOTS pontos por torre e nível
 ; por tipo: soldado, drone, enxame, blindado, chefe
 enemy_drawn:     .byte IMG_ENEMY_DRAWN   ; 1 = arte da folha, 0 = quadrado
 art_tile:

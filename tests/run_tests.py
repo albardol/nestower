@@ -128,8 +128,8 @@ class BalanceTest(unittest.TestCase):
         ring = gen_balance.ring(self.data)
         values = [int(v) for line in ring.split("ring_dx:\n")[1].split("ring_dy:")[0].splitlines()
                   for v in line.split(None, 1)[1].split(",")]
-        for i, tower in enumerate(config.TOWERS):
-            self.assertEqual(values[i * gen_balance.RING_DOTS], self.data["towers"][tower]["range"], tower)
+        radii = [r for tower in config.TOWERS for r in self.data["towers"][tower]["range"]]
+        self.assertEqual(values[::gen_balance.RING_DOTS], radii)
         self.assertIn(bytes(values), ROM)
 
     def test_every_enemy_can_be_hurt(self):

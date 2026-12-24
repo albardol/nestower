@@ -31,6 +31,7 @@ Só com metralhadora dava para vencer sem perder vida, e evoluí-la ao nível 3 
 | Congeladora (duração da lentidão) | 2 / 3 / 4 s | sem mudança | 1 s |
 
 - **Alcance da atiradora:** 40 → 50 px (+25%). As demais continuam em 40 px. A dificuldade das fases não foi recalibrada depois disso.
+- **Alcance cresce 4 px por evolução.** 1 px quase não muda o resultado (+3% de caminho coberto). Com 4 px, a simulação ficou de 5% a 7% mais fácil, construir continua rendendo mais que evoluir cedo e a metralhadora sozinha continua sem vencer. As fases não foram recalibradas.
 
 ## Ondas e fases
 

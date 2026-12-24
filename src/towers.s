@@ -273,15 +273,20 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
 ; Saída:   Y = inimigo escolhido ou $FF
 ; Altera:  A, Y, tmp0-tmp5
 .proc find_target
-    ldy tower_type, x
-    lda tower_range-1, y
+    lda tower_type, x
+    asl a
+    adc tower_type, x
+    adc tower_level, x
+    tay                 ; tipo * 3 + nível (tipo começa em 1)
+    lda tower_range-3, y
     clc
     adc #1
     sta reach
-    lda range_sq_lo-1, y
+    lda range_sq_lo-3, y
     sta reach_sq
-    lda range_sq_hi-1, y
+    lda range_sq_hi-3, y
     sta reach_sq+1
+    ldy tower_type, x
     lda tower_ignores-1, y
     sta skip_type
     lda #$FF
