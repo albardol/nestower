@@ -105,6 +105,7 @@ table:
     beq @done
     lda #0
     sta level
+    sta fast
     lda #START_LIVES
     sta lives
     jsr clear_score

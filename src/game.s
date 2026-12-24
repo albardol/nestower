@@ -43,6 +43,7 @@
     jsr load_screen
     lda #1
     sta hud_dirty
+    sta menu_dirty      ; a tela nova vem sem o "2X"
     rts
 .endproc
 
@@ -67,6 +68,7 @@
 .endproc
 
 ; Um quadro da partida. Start pausa e continua; pausado, nada anda nem responde.
+; Select liga e desliga o 2x, que simula dois passos por quadro.
 ; Altera: A, X, Y, ptr, tmp0-tmp5
 .proc update_play
     lda pad1_new
@@ -80,8 +82,29 @@
 :   lda paused
     beq :+
     rts
-:
-    jsr update_build
+:   lda pad1_new
+    and #PAD_SELECT
+    beq :+
+    lda fast
+    eor #1
+    sta fast
+    lda #1
+    sta menu_dirty
+:   jsr update_build    ; seletor e menus não aceleram
+    jsr step
+    lda fast
+    beq @done
+    lda state           ; o primeiro passo pode ter encerrado a partida
+    cmp #STATE_PLAY
+    bne @done
+    jmp step
+@done:
+    rts
+.endproc
+
+; Um passo da simulação: ondas, inimigos, torres e projéteis.
+; Altera: A, X, Y, ptr, tmp0-tmp5
+.proc step
     jsr call_wave
     jsr spawn
     jsr move_enemies

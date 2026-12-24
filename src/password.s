@@ -95,6 +95,8 @@ pw_wrong:   .res 1
     ldx tmp1
     inx
     stx lives
+    lda #0
+    sta fast            ; jogo novo começa em 1x
     jsr clear_score     ; a senha não guarda a pontuação
     jmp open_intro
 @next:

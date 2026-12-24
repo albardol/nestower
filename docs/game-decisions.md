@@ -56,6 +56,10 @@ Só com metralhadora dava para vencer sem perder vida, e evoluí-la ao nível 3 
 
 Start congela tudo, sem permitir construir: planejar sem pressa deixaria o jogo mais fácil.
 
+## Velocidade 2x
+
+Encurta as 25 fases. Dois passos da mesma simulação por quadro mantêm as regras e o balanceamento; dobrar as velocidades mudaria o resultado dos combates. A escolha é mantida entre fases para não ter de religar a cada uma.
+
 ## Alcance visível
 
 Anel fixo de 12 pontos, só com um menu aberto, para não poluir a tela durante a partida.

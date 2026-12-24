@@ -42,6 +42,7 @@ cursor:         .res 1
 menu_open:      .res 1   ; 0 = fechado, 1 = construir, 2 = evoluir
 menu_sel:       .res 1
 paused:         .res 1
+fast:           .res 1   ; 1 = partida em 2x; vale até o próximo jogo novo
 enemy_alive:    .res MAX_ENEMIES
 enemy_type:     .res MAX_ENEMIES
 enemy_hp:       .res MAX_ENEMIES

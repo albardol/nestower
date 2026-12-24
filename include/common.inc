@@ -21,7 +21,7 @@ BLINK_FRAMES = 32   ; "PRESS START" aceso e apagado; potência de 2
 .global oam, vbuf, attr_shadow
 .global lives, money, wave, wave_active, hud_dirty, menu_dirty
 .global pending, spawn_timer, alive_count, wave_timer
-.global cursor, menu_open, menu_sel, paused
+.global cursor, menu_open, menu_sel, paused, fast
 .global enemy_slow
 .global enemy_alive, enemy_type, enemy_hp, enemy_hp_hi, enemy_x, enemy_y
 .global enemy_frac, enemy_seg, enemy_left, enemy_dist_lo, enemy_dist_hi

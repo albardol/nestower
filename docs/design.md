@@ -108,6 +108,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 | Título | Select | abre a tela de senha |
 | Partida | Direcional | move o seletor para o espaço de torre mais próximo naquela direção |
 | Partida | Start | pausa e continua |
+| Partida | Select | liga e desliga o 2x |
 | Partida | A | em espaço vazio, abre o menu de construção; sobre uma torre, o de evolução e venda |
 | Menu de construção | Direcional | percorre as quatro torres |
 | Menu da torre | Direcional | alterna entre evoluir e vender |
@@ -124,6 +125,13 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 - Start pausa a partida e aperta-se de novo para continuar.
 - Pausado, tudo congela e os outros botões não fazem nada: não dá para mover o seletor, construir, evoluir nem vender.
 - "PAUSED" aparece na linha do menu. Um menu aberto fica escondido e volta como estava.
+
+## Velocidade 2x
+
+- Select alterna entre 1x e 2x durante a partida, inclusive com um menu aberto; na pausa não faz nada.
+- Em 2x, ondas, inimigos, torres e projéteis dão dois passos por quadro. O seletor e os menus não mudam, assim como dano, recompensa e pontuação.
+- A escolha vale entre fases e tentativas; um jogo novo, pelo título ou por senha, começa em 1x.
+- "2X" aparece no fim da linha do menu.
 
 ## Torres
 

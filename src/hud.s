@@ -9,6 +9,7 @@ MONEY_ADDR = $2000 + 32*1 + HUD_MONEY_COL
 WAVE_ADDR  = $2000 + 32*1 + HUD_WAVE_COL
 MENU_ADDR  = $2000 + 32*2 + 4
 MENU_LEN   = 24
+SPEED_ADDR = MENU_ADDR + MENU_LEN   ; 2 colunas livres no fim da linha
 .assert START_LIVES <= LIFE_SLOTS, error, "a barra de vida tem 5 segmentos"
 
 .segment "CODE"
@@ -30,6 +31,7 @@ MENU_LEN   = 24
     lda #0
     sta menu_dirty
     jsr put_menu
+    jsr put_speed
 @done:
     rts
 .endproc
@@ -116,6 +118,25 @@ MENU_LEN   = 24
     bne @loop
 @done:
     tya
+    jmp vbuf_put
+.endproc
+
+; "2X" enquanto a partida estiver acelerada.
+; Altera: A, X, Y, tmp0
+.proc put_speed
+    lda #2
+    ldx #>SPEED_ADDR
+    ldy #<SPEED_ADDR
+    jsr vbuf_start
+    lda fast
+    beq @off
+    lda #'2'
+    jsr vbuf_put
+    lda #'X'
+    jmp vbuf_put
+@off:
+    lda #' '
+    jsr vbuf_put
     jmp vbuf_put
 .endproc
 
