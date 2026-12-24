@@ -10,6 +10,15 @@ STATE_CLEAR = 4     ; fase concluída
 STATE_PASSWORD = 5
 STATE_INTRO = 6     ; número e nome antes da fase
 
+; efeitos sonoros, do menos ao mais importante (mesma ordem de SFX no Makefile)
+SFX_BUILD   = 0
+SFX_UPGRADE = 1
+SFX_SELL    = 2     ; até aqui, ações nas torres: uma interrompe a outra
+SFX_DRAGON  = 3
+SFX_LIFE    = 4
+SFX_VICTORY = 5     ; jingle
+SFX_COUNT   = 6
+
 CLEAR_FRAMES = 120  ; "LEVEL CLEAR" fica 2 s na tela
 BLINK_FRAMES = 32   ; "PRESS START" aceso e apagado; potência de 2
 
@@ -28,6 +37,7 @@ BLINK_FRAMES = 32   ; "PRESS START" aceso e apagado; potência de 2
 .global tower_type, tower_level, tower_cooldown
 .global shot_active, shot_x, shot_y, shot_target
 .global level, lives_start, blink_timer
+.global sfx_req
 .global level_ram, start_x, start_y, segment_count, segment_dx, segment_dy, segment_length
 .global slot_x, slot_y, slot_nt_lo, slot_nt_hi, slot_attr, slot_attr_mask
 .global slot_up, slot_down, slot_left, slot_right

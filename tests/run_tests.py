@@ -91,11 +91,25 @@ class MusicTest(unittest.TestCase):
     text = (ROOT / "assets/sounds/castle-siege.txt").read_text(encoding="utf-8-sig")
 
     def test_song_is_in_the_rom_and_channels_loop_together(self):
-        _, channels = gen_music.convert(self.text)
+        _, channels, _ = gen_music.convert(self.text)
         lengths = {sum(frames for frames, _ in events) for *_, events in channels}
         self.assertEqual(lengths, {16 * 16 * 15 // 2})     # 16 padrões de 16 notas de 7,5 quadros
         for *_, events in channels:
             self.assertIn(bytes(v for event in events for v in event) + b"\0", ROM)
+
+    effects = [(ROOT / f"assets/sounds/{name}.txt").read_text(encoding="utf-8-sig")
+               for name in ("sfx-tower-build", "sfx-tower-upgrade", "sfx-tower-sell",
+                            "sfx-dragon-arrival", "sfx-life-lost", "jingle-victory")]
+
+    def test_effects_are_in_the_rom_and_use_only_their_channels(self):
+        periods, _, effects = gen_music.convert(self.text, self.effects)
+        self.assertEqual([sorted(e) for e in effects], [[1], [1], [1], [3], [1, 3], [0, 1]])
+        for effect in effects:
+            for *_, events in effect.values():
+                self.assertIn(bytes(v for event in events for v in event) + b"\0", ROM)
+        # D3 no arquivo soa como D4 (293,66 Hz), como no .wav
+        first = effects[0][1][2][0][1]
+        self.assertEqual(periods[first - 1], 380)
 
     def test_groove_alternates_note_lengths(self):
         self.assertEqual([gen_music.frame_of(t, 7, [7, 8]) for t in (0, 7, 14, 21)], [0, 7, 15, 22])

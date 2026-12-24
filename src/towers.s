@@ -58,8 +58,9 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     sta menu_dirty      ; o dinheiro pode ter mudado
     lda pad1_new
     and #PAD_B
-    bne @close
-    lda menu_open
+    beq :+
+    jmp @close          ; longe demais para um desvio
+:   lda menu_open
     cmp #2
     beq @upgrade
 
@@ -84,6 +85,8 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     iny
     tya
     sta tower_type, x
+    lda #1
+    sta sfx_req+SFX_BUILD
     lda #0
     sta tower_level, x
     sta tower_cooldown, x
@@ -108,9 +111,12 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     ldy tower_type, x
     dey
     jsr pay
-    bcc @done
-    ldx cursor
+    bcs :+
+    rts                 ; sem dinheiro
+:   ldx cursor
     inc tower_level, x
+    lda #1
+    sta sfx_req+SFX_UPGRADE
 @draw:
     lda #1
     sta hud_dirty
@@ -129,6 +135,8 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     lda money+1
     adc sell_hi, y
     sta money+1
+    lda #1
+    sta sfx_req+SFX_SELL
     lda #0
     sta tower_type, x
     sta tower_level, x

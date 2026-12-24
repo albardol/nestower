@@ -18,8 +18,6 @@ Não troque mapper, linguagem, região ou toolchain sem aprovação.
 
 **Design do jogo:** tower defense em uma única tela, definido em [`docs/design.md`](docs/design.md). Não invente mecânicas, personagens ou fases além dele; pergunte.
 
-Todo código, arte e música deve ser original ou ter licença compatível registrada em `CREDITS.md`. Não copie assets de jogos comerciais.
-
 ## Estrutura
 
 ```

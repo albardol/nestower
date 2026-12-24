@@ -139,6 +139,24 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 - A pausa silencia a música, que continua do mesmo ponto. O 2x não muda o andamento.
 - Título, senha, abertura de fase, "LEVEL CLEAR", "GAME OVER" e "VICTORY" são silenciosos.
 
+## Efeitos sonoros
+
+| Evento | Arquivo em `assets/sounds/` |
+|---|---|
+| Torre construída | `sfx-tower-build.txt` |
+| Torre evoluída | `sfx-tower-upgrade.txt` |
+| Torre vendida | `sfx-tower-sell.txt` |
+| Dragão surge | `sfx-dragon-arrival.txt` |
+| Vida perdida | `sfx-life-lost.txt` |
+| Tela "VICTORY" | `jingle-victory.txt` |
+
+- Os efeitos usam o pulso 2 e o ruído; a melodia e o baixo não param. O jingle usa os dois pulsos.
+- Construir, evoluir e vender soam igual hoje, em arquivos separados para poderem mudar; um interrompe o outro.
+- No mesmo canal, a prioridade é: jingle, vida perdida, dragão, ações nas torres.
+- O início de onda não tem som, porque cansava.
+- O efeito termina mesmo se a tela mudar (a última vida soa em "GAME OVER"). A pausa o corta. O 2x não muda a velocidade dele.
+- Efeitos e jingles soam uma oitava acima do nome da nota; o conversor faz esse ajuste, que não se aplica à música.
+
 ## Torres
 
 Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. A arte é de castelo, sobre o tijolo do mapa, e cada nível tem um desenho próprio: arqueiros (vigia de madeira, torreão, torre coberta), bombardas (em carreta, reforçada, de dois canos), bestas (em tripé, com rodas, blindada) e magia (orbe no altar, orbe maior em garras, pináculo). No menu, os tipos aparecem como ARCHER, BOMBARD, BALLISTA e FROST ORB; no `game.config` continuam `gatling`, `cannon`, `sniper` e `frost`.
@@ -284,4 +302,4 @@ Os valores são iniciais e ainda precisam ser confirmados jogando:
 
 ## Fora do escopo
 
-Salvamento (há senha) e efeitos sonoros.
+Salvamento (há senha).

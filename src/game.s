@@ -230,6 +230,11 @@
     lda segment_length
     sta enemy_left, x
     inc alive_count
+    cpy #ENEMY_BOSS     ; o dragão chega rugindo
+    bne @quiet
+    lda #1
+    sta sfx_req+SFX_DRAGON
+@quiet:
     rts
 .endproc
 
@@ -289,6 +294,7 @@
 @one:
     dec lives
     lda #1
+    sta sfx_req+SFX_LIFE
     sta hud_dirty
     bne @skip
 .endproc
@@ -356,6 +362,8 @@
     lda #STATE_CLEAR
     jmp load_screen
 @victory:
+    lda #1
+    sta sfx_req+SFX_VICTORY
     jsr update_hi_score
     lda #STATE_WIN
     jmp load_screen

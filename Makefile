@@ -23,6 +23,9 @@ TOWERS_STAMP := $(BUILD)/.towers
 STAMP := $(BUILD)/.tiles
 MUSIC := assets/sounds/castle-siege.txt
 MUSIC_INC := $(BUILD)/music.inc
+# na ordem das constantes SFX_* de include/common.inc
+SFX := $(patsubst %,assets/sounds/%.txt,sfx-tower-build sfx-tower-upgrade sfx-tower-sell \
+	sfx-dragon-arrival sfx-life-lost jingle-victory)
 
 all: $(ROM)
 
@@ -44,9 +47,9 @@ $(TOWERS_STAMP): FORCE
 $(TOWERS_CHR): tools/gen_towers.py tools/png.py tools/tiles.py tools/nes_colors.py $(TOWERS) $(TOWERS_STAMP)
 	$(PYTHON) tools/gen_towers.py $(TOWERS) $@
 
-$(MUSIC_INC): tools/gen_music.py $(MUSIC)
+$(MUSIC_INC): tools/gen_music.py $(MUSIC) $(SFX)
 	@mkdir -p $(BUILD)
-	$(PYTHON) tools/gen_music.py $(MUSIC) $@
+	$(PYTHON) tools/gen_music.py $(MUSIC) $@ $(SFX)
 
 # towers.inc sai junto com towers.chr
 $(BUILD)/%.o: src/%.s $(INC) $(GEN) $(TOWERS_CHR) $(MUSIC_INC)
