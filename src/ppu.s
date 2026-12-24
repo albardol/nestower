@@ -6,7 +6,8 @@
 LEVEL_COLS  = 16
 LEVEL_ROWS  = 12
 LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
-.export ppu_init, load_screen, wait_frame, vram_flush, vbuf_start, vbuf_put
+PROMPT_ADDR = $2000 + 32*PROMPT_ROW + PROMPT_COL
+.export ppu_init, load_screen, wait_frame, vram_flush, vbuf_start, vbuf_put, blink_prompt
 
 .segment "CODE"
 ; Espera o NMI consumir o quadro (frame_ready deve estar em 1).
@@ -45,6 +46,7 @@ LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
     sta mask_shadow
     sta vbuf_len
     sta vbuf
+    sta blink_timer     ; a tela nova começa com o texto aceso
     lda #1
     sta frame_ready
     jsr wait_frame      ; o NMI aplica a máscara desligada
@@ -98,6 +100,45 @@ LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
 @done:
     lda #PPUMASK_ON     ; ligada pelo próximo NMI
     sta mask_shadow
+    rts
+.endproc
+
+; Pisca o "PRESS START" nas telas que o têm. Só escreve na troca, pelo buffer.
+; Altera: A, X, Y, tmp0
+.proc blink_prompt
+    lda state
+    cmp #STATE_TITLE
+    beq @count
+    cmp #STATE_WIN
+    beq @count
+    cmp #STATE_LOSE
+    beq @count
+    cmp #STATE_INTRO
+    bne @done
+@count:
+    inc blink_timer
+    lda blink_timer
+    and #BLINK_FRAMES-1
+    bne @done
+    lda #PROMPT_LEN
+    ldx #>PROMPT_ADDR
+    ldy #<PROMPT_ADDR
+    jsr vbuf_start
+    ldy #0
+@char:
+    lda blink_timer
+    and #BLINK_FRAMES   ; metade do ciclo apagada
+    beq @lit
+    lda #' '
+    bne @put
+@lit:
+    lda prompt_text, y
+@put:
+    jsr vbuf_put
+    iny
+    cpy #PROMPT_LEN
+    bne @char
+@done:
     rts
 .endproc
 
@@ -356,6 +397,8 @@ palettes:               ; cores em include/palettes.inc
     .byte COLOR_BACKDROP, SPR_PAL_SHOT
     .byte COLOR_BACKDROP, SPR_PAL_FREE
 
+prompt_text:  .byte "PRESS START"
+.assert * - prompt_text = PROMPT_LEN, error, "texto com tamanho errado"
 screen_title: .incbin "title.nam"
 screen_win:   .incbin "win.nam"
 screen_lose:  .incbin "lose.nam"

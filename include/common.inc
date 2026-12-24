@@ -11,6 +11,7 @@ STATE_PASSWORD = 5
 STATE_INTRO = 6     ; número e nome antes da fase
 
 CLEAR_FRAMES = 120  ; "LEVEL CLEAR" fica 2 s na tela
+BLINK_FRAMES = 32   ; "PRESS START" aceso e apagado; potência de 2
 
 ; memória (definida em ram.s)
 .globalzp frame_ready, mask_shadow, pad1, pad1_new, pad1_prev
@@ -26,7 +27,7 @@ CLEAR_FRAMES = 120  ; "LEVEL CLEAR" fica 2 s na tela
 .global enemy_frac, enemy_seg, enemy_left, enemy_dist_lo, enemy_dist_hi
 .global tower_type, tower_level, tower_cooldown
 .global shot_active, shot_x, shot_y, shot_target
-.global level, lives_start
+.global level, lives_start, blink_timer
 .global level_ram, start_x, start_y, segment_count, segment_dx, segment_dy, segment_length
 .global slot_x, slot_y, slot_nt_lo, slot_nt_hi, slot_attr, slot_attr_mask
 .global slot_up, slot_down, slot_left, slot_right

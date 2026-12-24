@@ -10,7 +10,7 @@ Título "NESTOWER" → fase 1 → ... → última fase.
 - Ao concluir a última fase: "VICTORY"; Start volta ao título.
 - Ao perder: "GAME OVER"; Start repete a mesma fase.
 
-Todos os textos na tela são em inglês ("PRESS START" no título, na abertura de fase, em "GAME OVER" e em "VICTORY"). O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console. A tela de senha é aberta a partir do título.
+Todos os textos na tela são em inglês ("PRESS START" no título, na abertura de fase, em "GAME OVER" e em "VICTORY"). O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console. A tela de senha é aberta a partir do título. "PRESS START" sempre pisca: 32 quadros aceso e 32 apagado, começando aceso; o Start vale a qualquer momento.
 
 ## Fases
 

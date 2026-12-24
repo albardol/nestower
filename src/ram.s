@@ -63,6 +63,7 @@ shot_y:         .res SLOT_COUNT
 shot_target:    .res SLOT_COUNT
 level:          .res 1   ; 0 a LEVEL_COUNT-1
 lives_start:    .res 1   ; vidas ao entrar na fase, para repetir
+blink_timer:    .res 1   ; quadros desde a troca de tela
 
 ; Dados da fase atual, copiados da ROM (ordem de tools/gen_assets.py)
 level_ram:

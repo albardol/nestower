@@ -2,7 +2,7 @@
 .include "common.inc"
 .import read_pad1, ppu_init, load_screen, wait_frame, vram_flush
 .import start_phase, update_play, update_hud, draw_sprites, clear_oam
-.import open_password, update_password
+.import open_password, update_password, blink_prompt
 .import init_hi_score, clear_score, restore_score
 .export open_intro
 
@@ -66,6 +66,7 @@ KEEP_START = $E0        ; início de KEEPRAM na página 7 (nrom.cfg)
     jsr wait_frame
     jsr read_pad1
     jsr update_state
+    jsr blink_prompt
     jsr update_hud
     jsr draw_sprites
     jmp main_loop

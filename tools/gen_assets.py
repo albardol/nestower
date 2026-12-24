@@ -340,6 +340,7 @@ def password_codes():
 
 INTRO_ROWS = (11, 14)     # linhas do número e do nome na tela de abertura
 INTRO_PW_ROW = 21
+PROMPT, PROMPT_ROW = "PRESS START", 18     # pisca; ver blink_prompt
 
 
 def level_title(path):
@@ -381,7 +382,7 @@ def main():
         screen = Screen()
         screen.center(12, message)
         if name != "clear":           # essa passa sozinha
-            screen.center(18, "PRESS START")
+            screen.center(PROMPT_ROW, PROMPT)
         if name in ("win", "lose"):
             screen.center(SCORE_ROW, SCORE_LABEL)
             screen.center(HI_ROW, HI_LABEL)
@@ -390,7 +391,7 @@ def main():
             screen.center(21, "SELECT: PASSWORD")
         (out / f"{name}.nam").write_bytes(screen.data())
     screen = Screen()
-    screen.center(18, "PRESS START")
+    screen.center(PROMPT_ROW, PROMPT)
     screen.center(INTRO_PW_ROW, PW_LABEL)
     (out / "intro.nam").write_bytes(screen.data())
     screen = Screen()
@@ -428,6 +429,8 @@ def main():
     })
     constants.update({"INTRO_NUMBER_ROW": INTRO_ROWS[0], "INTRO_NAME_ROW": INTRO_ROWS[1],
                       "INTRO_PW_ROW": INTRO_PW_ROW})
+    constants.update({"PROMPT_ROW": PROMPT_ROW, "PROMPT_COL": (32 - len(PROMPT)) // 2,
+                      "PROMPT_LEN": len(PROMPT)})
     constants.update({
         "HUD_SCORE_COL": HUD_COL + HUD_TEXT.index("000000"),
         "SCORE_ROW": SCORE_ROW, "HI_ROW": HI_ROW, "TITLE_HI_ROW": TITLE_HI_ROW,
