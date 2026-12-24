@@ -2,6 +2,10 @@
 
 Uma seção por versão, com a tag `v` do mesmo número. Feature nova muda o segundo número; correção ou ajuste de balanceamento muda o terceiro.
 
+## 0.3.0
+
+- Música de fundo "Castle Siege" durante a partida.
+
 ## 0.2.0
 
 - Select liga e desliga a velocidade 2x durante a partida.

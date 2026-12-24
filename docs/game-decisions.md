@@ -60,6 +60,10 @@ Start congela tudo, sem permitir construir: planejar sem pressa deixaria o jogo 
 
 Encurta as 25 fases. Dois passos da mesma simulação por quadro mantêm as regras e o balanceamento; dobrar as velocidades mudaria o resultado dos combates. A escolha é mantida entre fases para não ter de religar a cada uma.
 
+## Música
+
+Tocador próprio, convertido do texto do FamiStudio na compilação: dispensa o FamiStudio para compilar e basta para envelopes de volume e timbre fixo. Recurso fora disso faz o `make` falhar.
+
 ## Alcance visível
 
 Anel fixo de 12 pontos, só com um menu aberto, para não poluir a tela durante a partida.

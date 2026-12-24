@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import config  # noqa: E402
 import gen_assets  # noqa: E402
 import gen_balance  # noqa: E402
+import gen_music  # noqa: E402
 import gen_towers  # noqa: E402
 import png  # noqa: E402
 
@@ -84,6 +85,24 @@ class IntroTest(unittest.TestCase):
         text = b"".join(gen_assets.intro_text(n, p) for n, p in enumerate(SETTINGS["levels"], 1))
         self.assertEqual(len(text), 64 * len(LEVELS))
         self.assertIn(text, ROM)
+
+
+class MusicTest(unittest.TestCase):
+    text = (ROOT / "assets/sounds/castle-siege.txt").read_text(encoding="utf-8-sig")
+
+    def test_song_is_in_the_rom_and_channels_loop_together(self):
+        _, channels = gen_music.convert(self.text)
+        lengths = {sum(frames for frames, _ in events) for *_, events in channels}
+        self.assertEqual(lengths, {16 * 16 * 15 // 2})     # 16 padrões de 16 notas de 7,5 quadros
+        for *_, events in channels:
+            self.assertIn(bytes(v for event in events for v in event) + b"\0", ROM)
+
+    def test_groove_alternates_note_lengths(self):
+        self.assertEqual([gen_music.frame_of(t, 7, [7, 8]) for t in (0, 7, 14, 21)], [0, 7, 15, 22])
+
+    def test_unsupported_feature_is_rejected(self):
+        with self.assertRaises(gen_music.MusicError):
+            gen_music.convert(self.text.replace('Type="DutyCycle"', 'Type="Arpeggio"', 1))
 
 
 class TerrainTest(unittest.TestCase):

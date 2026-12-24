@@ -133,6 +133,12 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 - A escolha vale entre fases e tentativas; um jogo novo, pelo título ou por senha, começa em 1x.
 - "2X" aparece no fim da linha do menu.
 
+## Música
+
+- "Castle Siege" (`assets/sounds/castle-siege.txt`) toca em loop só durante a partida e recomeça a cada fase ou tentativa.
+- A pausa silencia a música, que continua do mesmo ponto. O 2x não muda o andamento.
+- Título, senha, abertura de fase, "LEVEL CLEAR", "GAME OVER" e "VICTORY" são silenciosos.
+
 ## Torres
 
 Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. O desenho identifica o nível.
@@ -278,4 +284,4 @@ Os valores são iniciais e ainda precisam ser confirmados jogando:
 
 ## Fora do escopo
 
-Salvamento (há senha) e som.
+Salvamento (há senha) e efeitos sonoros.

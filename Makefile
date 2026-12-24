@@ -21,6 +21,8 @@ GEN   := $(BUILD)/.generated
 TOWERS_CHR := $(BUILD)/towers.chr
 TOWERS_STAMP := $(BUILD)/.towers
 STAMP := $(BUILD)/.tiles
+MUSIC := assets/sounds/castle-siege.txt
+MUSIC_INC := $(BUILD)/music.inc
 
 all: $(ROM)
 
@@ -42,8 +44,12 @@ $(TOWERS_STAMP): FORCE
 $(TOWERS_CHR): tools/gen_towers.py tools/png.py tools/tiles.py tools/nes_colors.py $(TOWERS) $(TOWERS_STAMP)
 	$(PYTHON) tools/gen_towers.py $(TOWERS) $@
 
+$(MUSIC_INC): tools/gen_music.py $(MUSIC)
+	@mkdir -p $(BUILD)
+	$(PYTHON) tools/gen_music.py $(MUSIC) $@
+
 # towers.inc sai junto com towers.chr
-$(BUILD)/%.o: src/%.s $(INC) $(GEN) $(TOWERS_CHR)
+$(BUILD)/%.o: src/%.s $(INC) $(GEN) $(TOWERS_CHR) $(MUSIC_INC)
 	$(CA65) -g -I include -I $(BUILD) --bin-include-dir $(BUILD) -o $@ $<
 
 $(ROM): $(OBJ) nrom.cfg
