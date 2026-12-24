@@ -295,10 +295,10 @@ paused_text:
 .assert * - paused_text = MENU_LEN, error, "texto de pausa com tamanho errado"
 
 menu_text:
-    .byte "< GATLING        ", .sprintf("$%3d > ", TOWER_MG_COST)
-    .byte "< CANNON         ", .sprintf("$%3d > ", TOWER_CANNON_COST)
-    .byte "< SNIPER         ", .sprintf("$%3d > ", TOWER_SNIPER_COST)
-    .byte "< FROST          ", .sprintf("$%3d > ", TOWER_FREEZER_COST)
+    .byte "< ARCHER         ", .sprintf("$%3d > ", TOWER_MG_COST)
+    .byte "< BOMBARD        ", .sprintf("$%3d > ", TOWER_CANNON_COST)
+    .byte "< BALLISTA       ", .sprintf("$%3d > ", TOWER_SNIPER_COST)
+    .byte "< FROST ORB      ", .sprintf("$%3d > ", TOWER_FREEZER_COST)
 .assert * - menu_text = MENU_LEN*TOWER_COUNT, error, "menu com tamanho errado"
 
 upgrade_text:           ; "#" vira o número do próximo nível

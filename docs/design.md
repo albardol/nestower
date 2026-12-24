@@ -117,7 +117,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 
 - O seletor são quatro cantos em volta do espaço.
 - Com um menu aberto, um anel de 12 pontos mostra o alcance: da torre escolhida, no menu de construção, ou da torre do espaço, no nível atual. O raio vem de `towers` em `game.config`; pontos fora da tela não aparecem, e o anel some na pausa.
-- Os menus ocupam uma linha do HUD e o jogo não para. Mostram o nome em inglês (GATLING, CANNON, SNIPER, FROST) e o preço, sem ícone.
+- Os menus ocupam uma linha do HUD e o jogo não para. Mostram o nome em inglês (ARCHER, BOMBARD, BALLISTA, FROST ORB) e o preço, sem ícone.
 - Opção sem dinheiro suficiente aparece apagada, e A não faz nada.
 
 ## Pausa
@@ -141,7 +141,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 
 ## Torres
 
-Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. O desenho identifica o nível.
+Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. A arte é de castelo, sobre o tijolo do mapa, e cada nível tem um desenho próprio: arqueiros (vigia de madeira, torreão, torre coberta), bombardas (em carreta, reforçada, de dois canos), bestas (em tripé, com rodas, blindada) e magia (orbe no altar, orbe maior em garras, pináculo). No menu, os tipos aparecem como ARCHER, BOMBARD, BALLISTA e FROST ORB; no `game.config` continuam `gatling`, `cannon`, `sniper` e `frost`.
 
 | Torre | Custo | Intervalo | Alvos | Ideal contra |
 |---|---|---|---|---|
