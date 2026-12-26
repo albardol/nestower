@@ -29,6 +29,7 @@ CLEAR_FRAMES = 120  ; "LEVEL CLEAR" fica 2 s na tela
 BLINK_FRAMES = 32   ; "PRESS START" aceso e apagado; potência de 2
 
 ; memória (definida em ram.s)
+.globalzp ctrl_shadow
 .globalzp frame_ready, mask_shadow, pad1, pad1_new, pad1_prev
 .globalzp state, ptr, tmp0, tmp1, tmp2, tmp3, tmp4, tmp5
 .globalzp hit_type, vbuf_len, oam_index, oam_start, oam_free, enemy_first

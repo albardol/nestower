@@ -13,6 +13,7 @@ JOY1      = $4016
 APUFRAME  = $4017
 
 PPUCTRL_ON  = %10001000     ; NMI ligado, sprites na tabela 1
+PPUCTRL_TITLE = %10010000   ; no título, o contrário: fundo na tabela 1, sprites na 0
 PPUMASK_ON  = %00011110     ; fundo e sprites, inclusive na coluna esquerda
 
 PAD_A      = $80

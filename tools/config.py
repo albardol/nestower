@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lê e valida o game.config (JSON). Os caminhos são relativos à pasta do arquivo.
 
-Uso: config.py <game.config> levels|tiles|towers|enemies   (imprime os caminhos, para o Makefile)
+Uso: config.py <game.config> levels|tiles|towers|enemies|title|title_sprites   (imprime os caminhos, para o Makefile)
 """
 import json
 import os
@@ -12,7 +12,7 @@ from pathlib import Path
 ENEMIES = ("skeleton", "bat", "slime", "knight", "dragon")
 SCORE_KEYS = ENEMIES + ("life",)   # pontos por inimigo e por vida no fim da fase
 TOWERS = ("archer", "bombard", "ballista", "frost_orb")
-SPRITE_KEYS = ("tiles", "towers", "enemies")
+SPRITE_KEYS = ("tiles", "towers", "enemies", "title", "title_sprites")
 MAX_LEVELS = 25  # limite da ROM e da senha
 MAX_WAVES = 19   # o HUD mostra a onda com "1" na dezena
 FPS = 60

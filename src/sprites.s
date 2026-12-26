@@ -25,6 +25,31 @@ top_edge:    .res 1
     rts
 .endproc
 
+; Bandeiras, estandartes, portão, janelas e lua do título. Com avisos de cheat,
+; os do alto (lua e bandeira central) ficam de fora.
+; Altera: A, X, Y
+.proc draw_title
+    ldy #0
+    lda cheats
+    ora cheats_off
+    beq :+
+    ldy #TITLE_TOP_SPRITES*4
+:   ldx #0
+@byte:
+    lda title_oam, y
+    sta oam, x
+    inx
+    iny
+    cpy #TITLE_SPRITES*4
+    bne @byte
+    rts
+.endproc
+
+.segment "RODATA"
+title_oam: .incbin "title.oam"
+.assert TITLE_SPRITES <= 64, error, "sprites demais no título"
+.segment "CODE"
+
 ; Seletor, inimigos e projéteis. A ordem gira para que,
 ; com mais de 8 por linha, os sprites pisquem em vez de sumir.
 ; Altera: A, X, Y, tmp0-tmp5
@@ -32,8 +57,11 @@ top_edge:    .res 1
     jsr clear_oam
     lda state
     cmp #STATE_PLAY
-    beq :+
-    rts
+    beq :++
+    cmp #STATE_TITLE
+    bne :+
+    jmp draw_title
+:   rts
 :   lda oam_start
     clc
     adc #OAM_SHIFT

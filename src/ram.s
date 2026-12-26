@@ -4,6 +4,7 @@
 .segment "ZEROPAGE"
 frame_ready: .res 1      ; 1 = o NMI pode enviar o quadro
 mask_shadow: .res 1
+ctrl_shadow: .res 1
 pad1:        .res 1
 pad1_new:    .res 1      ; botões recém-apertados
 pad1_prev:   .res 1

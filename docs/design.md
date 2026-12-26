@@ -12,6 +12,15 @@ Título "NESTOWER" → fase 1 → ... → última fase.
 
 Todos os textos na tela são em inglês ("PRESS START" no título, na abertura de fase, em "GAME OVER" e em "VICTORY"). O título só aparece ao ligar o jogo e depois da vitória final; da tela de derrota não se volta a ele sem reiniciar o console. A tela de senha é aberta a partir do título. "PRESS START" sempre pisca: 32 quadros aceso e 32 apagado, começando aceso; o Start vale a qualquer momento.
 
+## Tela de título
+
+Castelo à noite, com o nome "NESTOWER" em blocos, nuvens e lua; abaixo, o recorde, "PRESS START" e "SELECT: PASSWORD". São duas imagens de 256×240 em `assets/sprites/`, indicadas em `sprites` no `game.config`:
+
+- `title-background.png` (fundo): até 3 cores além do preto por área de 16×16, 4 combinações no total e 142 tiles diferentes. As linhas 22, 24 e 26 (de 8 px) ficam pretas, para os textos.
+- `title-sprites.png` (bandeiras, estandartes, portão, janelas e lua; o resto é transparente): até 64 sprites, 8 por linha, 3 cores por sprite e 61 tiles diferentes.
+
+Com avisos de cheat, eles ocupam o lugar das nuvens, da lua e da bandeira central.
+
 ## Fases
 
 São 24 fases, cada uma com um mapa, um multiplicador de vida (`life_percent`) e sua própria lista de ondas, tudo em `game.config` (que aceita de 1 a 25). A 24ª é a última.
@@ -159,7 +168,7 @@ Não há salvamento: a senha permite continuar depois de desligar o console.
 
 ## Cheats
 
-Códigos secretos digitados na tela de senha. Cada um liga o cheat e, digitado de novo, desliga; a tela volta ao título, que mostra "... ON" para os ligados e "... OFF" para o recém-desligado.
+Códigos secretos digitados na tela de senha. Cada um liga o cheat e, digitado de novo, desliga; a tela volta ao título, que mostra, no alto, "... ON" para os ligados e "... OFF" para o recém-desligado.
 
 | Código | Nome na tela | Efeito |
 |---|---|---|

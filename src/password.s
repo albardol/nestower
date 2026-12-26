@@ -152,10 +152,36 @@ pw_wrong:   .res 1
     jmp draw_fields
 .endproc
 
+; Apaga as nuvens e o alto da tela do título, onde vão os avisos de cheat.
+; Altera: A, X, Y
+.proc clear_sky
+    ldx #SKY_BLOCKS-1
+@block:
+    bit PPUSTATUS
+    lda sky_hi, x
+    sta PPUADDR
+    lda sky_lo, x
+    sta PPUADDR
+    ldy sky_len, x
+    lda #' '
+@tile:
+    sta PPUDATA
+    dey
+    bne @tile
+    dex
+    bpl @block
+    rts
+.endproc
+
 ; Escreve no título os cheats ligados (e o recém-desligado). Só com a
 ; renderização desligada.
 ; Altera: A, X, Y, tmp0-tmp1
 .proc write_cheats
+    lda cheats
+    ora cheats_off
+    beq @none
+    jsr clear_sky
+@none:
     ldx #0              ; cheat
     lda #CHEAT_GOLD
     sta tmp0            ; bit
@@ -314,12 +340,16 @@ cheat_row:      ; começo de cada cheat em cheat_text ("ON"; "OFF" vem em seguid
 .endrepeat
 cheat_addr_lo:
 .repeat CHEAT_COUNT, i
-    .byte <($2000 + 32*(TITLE_CHEAT_ROW + 2*i) + CHEAT_COL)
+    .byte <($2000 + 32*(TITLE_CHEAT_ROW + i) + CHEAT_COL)
 .endrepeat
 cheat_addr_hi:
 .repeat CHEAT_COUNT, i
-    .byte >($2000 + 32*(TITLE_CHEAT_ROW + 2*i) + CHEAT_COL)
+    .byte >($2000 + 32*(TITLE_CHEAT_ROW + i) + CHEAT_COL)
 .endrepeat
+SKY_BLOCKS = 7
+sky_hi:         .byte $20, $21, $21, $21, $21, $21, $21
+sky_lo:         .byte $C0, $20, $36, $40, $56, $60, $76
+sky_len:        .byte 96, 10, 10, 10, 10, 10, 10
 cheat_text:
     .byte " ROYAL TREASURE ON  "
     .byte " ROYAL TREASURE OFF "

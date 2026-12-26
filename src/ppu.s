@@ -7,7 +7,8 @@ LEVEL_COLS  = 16
 LEVEL_ROWS  = 12
 LAYOUT_SIZE = LEVEL_COLS*LEVEL_ROWS + 64   ; grade e atributos
 PROMPT_ADDR = $2000 + 32*PROMPT_ROW + PROMPT_COL
-.export ppu_init, load_screen, wait_frame, vram_flush, vbuf_start, vbuf_put, blink_prompt
+TITLE_PROMPT_ADDR = $2000 + 32*TITLE_PROMPT_ROW + PROMPT_COL
+.export load_screen, wait_frame, vram_flush, vbuf_start, vbuf_put, blink_prompt
 
 .segment "CODE"
 ; Espera o NMI consumir o quadro (frame_ready deve estar em 1).
@@ -19,20 +20,20 @@ PROMPT_ADDR = $2000 + 32*PROMPT_ROW + PROMPT_COL
     rts
 .endproc
 
-; Envia as paletas. Só com a renderização desligada.
-; Altera: A, X
-.proc ppu_init
+; Envia as 32 cores apontadas por ptr. Só com a renderização desligada.
+; Altera: A, Y
+.proc load_palettes
     bit PPUSTATUS
     lda #$3F
     sta PPUADDR
     lda #$00
     sta PPUADDR
-    tax
+    tay
 @loop:
-    lda palettes, x
+    lda (ptr), y
     sta PPUDATA
-    inx
-    cpx #32
+    iny
+    cpy #32
     bne @loop
     rts
 .endproc
@@ -42,6 +43,11 @@ PROMPT_ADDR = $2000 + 32*PROMPT_ROW + PROMPT_COL
 ; Altera:  A, X, Y, ptr
 .proc load_screen
     sta state
+    ldx #PPUCTRL_ON
+    cmp #STATE_TITLE
+    bne :+
+    ldx #PPUCTRL_TITLE
+:   stx ctrl_shadow     ; entra junto com a tela apagada
     lda #0
     sta mask_shadow
     sta vbuf_len
@@ -50,6 +56,17 @@ PROMPT_ADDR = $2000 + 32*PROMPT_ROW + PROMPT_COL
     lda #1
     sta frame_ready
     jsr wait_frame      ; o NMI aplica a máscara desligada
+
+    ldx #<palettes      ; o título tem paletas próprias, tiradas das imagens
+    ldy #>palettes
+    lda state
+    cmp #STATE_TITLE
+    bne :+
+    ldx #<title_palettes
+    ldy #>title_palettes
+:   stx ptr
+    sty ptr+1
+    jsr load_palettes
 
     lda state
     cmp #STATE_PLAY     ; a partida é montada a partir da grade da fase
@@ -124,9 +141,14 @@ PROMPT_ADDR = $2000 + 32*PROMPT_ROW + PROMPT_COL
     lda blink_timer
     and #BLINK_FRAMES-1
     bne @done
-    lda #PROMPT_LEN
     ldx #>PROMPT_ADDR
     ldy #<PROMPT_ADDR
+    lda state
+    cmp #STATE_TITLE    ; no título o texto fica mais embaixo, sob o castelo
+    bne :+
+    ldx #>TITLE_PROMPT_ADDR
+    ldy #<TITLE_PROMPT_ADDR
+:   lda #PROMPT_LEN
     jsr vbuf_start
     ldy #0
 @char:
@@ -404,6 +426,7 @@ palettes:               ; cores em include/palettes.inc
 prompt_text:  .byte "PRESS START"
 .assert * - prompt_text = PROMPT_LEN, error, "texto com tamanho errado"
 screen_title: .incbin "title.nam"
+title_palettes: .incbin "title.pal"
 screen_win:   .incbin "win.nam"
 screen_lose:  .incbin "lose.nam"
 screen_clear: .incbin "clear.nam"

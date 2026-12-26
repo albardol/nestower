@@ -145,7 +145,7 @@ A JSON file. `make` validates it and stops with a message if a value is out of r
 | `enemies` | `life`, `defense` (percent), `speed` (up to 60 px/s), `money` reward and `spawn` interval for `skeleton`, `bat`, `slime`, `knight` and `dragon` |
 | `towers` | `cost`, `damage` or `slow` per level, `interval`, `range` per level and `splash` for `archer`, `bombard`, `ballista` and `frost_orb` |
 | `levels` | 1 to 25 entries with `map`, `life_percent` (enemy health multiplier) and 1 to 19 `waves` |
-| `sprites` | Paths to the `tiles`, `towers` and `enemies` images |
+| `sprites` | Paths to the `tiles`, `towers`, `enemies`, `title` and `title_sprites` images |
 
 The enemy and tower keys match their names in the game.
 
@@ -161,6 +161,8 @@ All 8 palettes, as NES color codes. The `IMG_*` names take the colors from the i
 | `sprites/tiles.png` | 2 to 4 blocks of 16×16, side by side: ground, road and, optionally, castle and empty plot |
 | `sprites/towers.png` | 48×64: one row per tower, one column per level. Black plus up to 3 colors per row, and at most 2 different color sets |
 | `sprites/enemies.png` | 32×80: one row per enemy, 2 frames of 16×16. All share 3 colors; the slime uses only the top-left 8×8 |
+| `sprites/title-background.png` | 256×240 title art. Up to 3 colors plus black per 16×16 area, 4 color sets and 142 different tiles. The 8 px rows 22, 24 and 26 stay black for the text |
+| `sprites/title-sprites.png` | 256×240, transparent except flags, banners, gate, windows and moon. Up to 64 sprites, 8 per line, 3 colors each and 61 different tiles |
 | `sounds/castle-siege.txt` | Background music (FamiStudio text export) |
 | `sounds/sfx-*.txt`, `jingle-*.txt` | Sound effects and jingle (FamiStudio text export) |
 
@@ -181,7 +183,7 @@ Sounds support only what the built-in player handles: FamiStudio tempo and one i
 | Change | Where |
 |---|---|
 | Tower names in the menu | `src/hud.s` |
-| Screen texts (title, victory, game over) | `tools/gen_assets.py` |
+| Screen texts (victory, game over, title prompts) | `tools/gen_assets.py` |
 | Blink rate, "LEVEL CLEAR" duration | `include/common.inc` |
 | A new sound effect or event | `Makefile`, `include/common.inc` and the line in `src/` where the event happens |
 

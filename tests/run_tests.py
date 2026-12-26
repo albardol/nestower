@@ -13,6 +13,7 @@ import gen_balance  # noqa: E402
 import gen_music  # noqa: E402
 import gen_towers  # noqa: E402
 import png  # noqa: E402
+import title  # noqa: E402
 
 ARGS = sys.argv[1:] + [None] * 4
 ROM = Path(ARGS[0] or ROOT / "build/nestower.nes").read_bytes()
@@ -64,6 +65,20 @@ class ChrTest(unittest.TestCase):
             self.assertNotEqual(tiles[start:start + 4], tiles[start + 4:start + 8], name)
         start = 16 + 32 * 1024 + 4096 + gen_assets.SPR_ART * 16
         self.assertEqual(ROM[start:start + len(tiles) * 16], b"".join(tiles))
+
+
+class TitleTest(unittest.TestCase):
+    def test_title_art_is_in_the_rom(self):
+        names, attr, bg_tiles, bg_colors = title.background(SETTINGS["title"])
+        oam, top, sprite_tiles, sprite_colors = title.sprites(SETTINGS["title_sprites"])
+        self.assertIn(oam, ROM)
+        self.assertIn(title.palette_bytes(bg_colors, sprite_colors), ROM)
+        chr_rom = ROM[16 + 32 * 1024:]
+        for table, tiles in ((4096, bg_tiles), (0, sprite_tiles)):
+            for number, data in tiles.items():
+                self.assertEqual(chr_rom[table + number * 16:table + number * 16 + 16], data)
+        self.assertLessEqual(len(oam) // 4, 64)
+        self.assertLess(top, len(oam) // 4)
 
 
 class PasswordTest(unittest.TestCase):

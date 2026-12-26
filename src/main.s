@@ -1,6 +1,6 @@
 ; Reset, NMI, loop principal e máquina de estados
 .include "common.inc"
-.import read_pad1, ppu_init, load_screen, wait_frame, vram_flush
+.import read_pad1, load_screen, wait_frame, vram_flush
 .import start_phase, update_play, update_hud, draw_sprites, clear_oam
 .import open_password, update_password, blink_prompt
 .import update_music
@@ -53,7 +53,6 @@ KEEP_START = $E0        ; início de KEEPRAM na página 7 (nrom.cfg)
     bpl @vblank2
 
     jsr init_hi_score
-    jsr ppu_init
     lda #PPUCTRL_ON
     sta PPUCTRL
     lda #STATE_TITLE
@@ -174,7 +173,7 @@ table:
     lda #>oam
     sta OAMDMA
     jsr vram_flush
-    lda #PPUCTRL_ON     ; restaura nametable e scroll
+    lda ctrl_shadow     ; restaura nametable e scroll
     sta PPUCTRL
     bit PPUSTATUS
     lda #0

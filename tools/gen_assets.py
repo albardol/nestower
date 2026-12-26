@@ -9,6 +9,7 @@ from pathlib import Path
 
 import config
 import png
+import title
 from nes_colors import nes_color
 from tiles import block, tile
 
@@ -25,7 +26,7 @@ SPR_ENEMY, SPR_SHOT, SPR_CURSOR, SPR_SLOWED = 0, 1, 2, 3
 # os mesmos quadrados nas cores 2 e 3 da paleta
 SPR_ENEMY_2, SPR_SLOWED_2, SPR_ENEMY_3, SPR_SLOWED_3 = 5, 6, 7, 8
 SPR_RANGE = 9         # ponto do anel de alcance
-SPR_ART = 16          # por inimigo: 2 quadros de 4 tiles (16x16)
+SPR_ART = 96          # depois da cópia da fonte; por inimigo: 2 quadros de 4 tiles (16x16)
 ART_TILES = 8
 ART_REQUIRED = ("skeleton", "bat")   # os demais podem ficar sem desenho
 ART_SMALL = ("slime",)                # só o 8x8 de cima, à esquerda: 1 sprite
@@ -37,10 +38,10 @@ HUD_TEXT = "       $0000  000000  ##-00"  # "##" = fase; barra de vida em tempo 
 BLOCK_CODE = {".": 0, "#": 1, "B": 2, "o": 3, ":": 4}
 LIFE_OFFSET = 0       # a barra de vida abre a linha
 # pontuação nas telas de fim e recorde no título
-SCORE_ROW, HI_ROW, TITLE_HI_ROW = 14, 16, 13
+SCORE_ROW, HI_ROW, TITLE_HI_ROW = 14, 16, 22
 # título: linhas do nome e da senha, afastadas para abrir espaço aos cheats
-TITLE_NAME_ROW, TITLE_PW_ROW = 8, 21
-TITLE_CHEAT_ROW = 23       # um cheat a cada 2 linhas: 23, 25 e 27
+TITLE_PROMPT_ROW, TITLE_PW_ROW = 24, 26
+TITLE_CHEAT_ROW = 6        # um cheat por linha, no lugar das nuvens e da lua
 # códigos digitados na tela de senha; a ordem é a das constantes CHEAT_*
 CHEAT_CODES = ("GLDD", "BLDR", "NGHT")
 SCORE_LABEL, HI_LABEL = "SCORE    000000", "HI SCORE 000000"
@@ -157,7 +158,7 @@ def enemy_art(path):
     return tiles, drawn, colors + [0x0F] * (3 - len(colors))
 
 
-def make_chr(sheet, art):
+def make_chr(sheet, art, title_bg, title_spr):
     bg = [bytes(16)] * 256
     spr = [bytes(16)] * 256
     for char, rows in FONT.items():
@@ -190,6 +191,11 @@ def make_chr(sheet, art):
                             "00000000", "00000000", "00000000", "00000000"])
     tiles = enemy_art(art)[0]
     spr[SPR_ART:SPR_ART + len(tiles)] = tiles
+    # o título troca as tabelas: fundo na dos sprites, com a própria cópia da fonte
+    spr[32:96] = bg[32:96]
+    for table, extra in ((spr, title_bg), (bg, title_spr)):
+        for number, data in extra.items():
+            table[number] = data
     return b"".join(bg + spr)
 
 
@@ -382,18 +388,27 @@ def main():
     (out / "hud.row").write_bytes(bytes(hud.tiles[:32]))
     (out / "levels.bin").write_bytes(b"".join(records))
 
-    for name, message in (("title", "NESTOWER"), ("win", "VICTORY"), ("lose", "GAME OVER"),
-                          ("clear", "LEVEL CLEAR")):
+    names, attr, title_bg, bg_colors = title.background(loaded["title"])
+    oam, top, title_spr, spr_colors = title.sprites(loaded["title_sprites"])
+    screen = Screen()
+    screen.tiles, screen.attr = names, attr
+    for row, text in ((TITLE_HI_ROW, HI_LABEL), (TITLE_PROMPT_ROW, PROMPT),
+                      (TITLE_PW_ROW, "SELECT: PASSWORD")):
+        if screen.tiles[row * 32:row * 32 + 32].strip():
+            sys.exit(f"{loaded['title']}: a linha {row} é do texto e precisa ficar preta")
+        screen.center(row, text)
+    (out / "title.nam").write_bytes(screen.data())
+    (out / "title.oam").write_bytes(oam)
+    (out / "title.pal").write_bytes(title.palette_bytes(bg_colors, spr_colors))
+
+    for name, message in (("win", "VICTORY"), ("lose", "GAME OVER"), ("clear", "LEVEL CLEAR")):
         screen = Screen()
-        screen.center(TITLE_NAME_ROW if name == "title" else 12, message)
+        screen.center(12, message)
         if name != "clear":           # essa passa sozinha
             screen.center(PROMPT_ROW, PROMPT)
         if name in ("win", "lose"):
             screen.center(SCORE_ROW, SCORE_LABEL)
             screen.center(HI_ROW, HI_LABEL)
-        if name == "title":
-            screen.center(TITLE_HI_ROW, HI_LABEL)
-            screen.center(TITLE_PW_ROW, "SELECT: PASSWORD")
         (out / f"{name}.nam").write_bytes(screen.data())
     screen = Screen()
     screen.center(PROMPT_ROW, PROMPT)
@@ -407,7 +422,7 @@ def main():
     (out / "password.nam").write_bytes(screen.data())
     (out / "password.bin").write_bytes(b"".join(password_codes()))
     (out / "cheats.bin").write_bytes(bytes(PW_ALPHABET.index(c) for code in CHEAT_CODES for c in code))
-    (out / "tiles.chr").write_bytes(make_chr(sheet, loaded["enemies"]))
+    (out / "tiles.chr").write_bytes(make_chr(sheet, loaded["enemies"], title_bg, title_spr))
 
     constants = {
         "LEVEL_COUNT": len(levels), "SLOT_COUNT": SLOT_COUNT,
@@ -443,6 +458,8 @@ def main():
         "TITLE_CHEAT_ROW": TITLE_CHEAT_ROW,
         "SCORE_COL": (32 - len(HI_LABEL)) // 2 + HI_LABEL.index("0"),
     })
+    constants.update({"TITLE_PROMPT_ROW": TITLE_PROMPT_ROW,
+                      "TITLE_SPRITES": len(oam) // 4, "TITLE_TOP_SPRITES": top})
     # espaço vazio, para redesenhar depois de uma venda
     constants["TILE_SLOT"] = TILE_SLOT
     constants["PAL_SLOT"] = PAL_TILES if terrain(sheet)[3] else PAL_HUD
