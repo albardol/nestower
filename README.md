@@ -95,7 +95,7 @@ On the title screen, press **Select** to open the password screen, type one of t
 
 ## For Developers
 
-An NES (NTSC) game written in 6502 assembly, using mapper 0 (NROM) with 32 KB of PRG-ROM and 8 KB of CHR-ROM. The full rules are in [`docs/design.md`](docs/design.md) (in Portuguese), changes in [`CHANGELOG.md`](CHANGELOG.md) and asset authorship in [`CREDITS.md`](CREDITS.md).
+An NES (NTSC) game written in 6502 assembly, using mapper 0 (NROM) with 32 KB of PRG-ROM and 8 KB of CHR-ROM. The full rules are in [`docs/game-design.md`](docs/game-design.md), changes in [`CHANGELOG.md`](CHANGELOG.md) and asset authorship in [`CREDITS.md`](CREDITS.md).
 
 The screenshots above were rendered from the ROM by a small script, not captured in an emulator, so colors differ slightly from what your emulator shows.
 
