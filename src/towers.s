@@ -498,8 +498,8 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     rts
 .endproc
 
-; Projétil chegou. Metralhadora e atiradora ferem o alvo; canhão fere e
-; congeladora retarda todos em volta dele.
+; Projétil chegou. Arqueiro e balista ferem o alvo; bombarda fere e
+; orbe de gelo retarda todos em volta dele.
 ; Entrada: X = projétil (preservado)
 ; Altera:  A, Y, tmp0-tmp5, hit_type
 .proc hit
@@ -524,9 +524,9 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     txa
     pha
     lda hit_type
-    cmp #TYPE_CANNON
+    cmp #TYPE_BOMBARD
     beq @area
-    cmp #TYPE_FREEZER
+    cmp #TYPE_FROST_ORB
     beq @area
     lda shot_target, x
     tax                 ; X = inimigo
@@ -575,13 +575,13 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
     sbc tmp5
     bcc @next
     lda hit_type
-    cmp #TYPE_FREEZER
+    cmp #TYPE_FROST_ORB
     beq @freeze
     jsr damage_enemy
     jmp @next
 @freeze:                ; não acumula nem encurta a lentidão atual
     lda enemy_type, x
-    cmp #ENEMY_BOSS     ; o chefe é imune
+    cmp #ENEMY_DRAGON     ; o dragão é imune
     beq @next
     lda tmp0
     cmp enemy_slow, x
@@ -638,13 +638,13 @@ hit_row:     .res 1      ; linha da tabela de dano (torre e nível)
 tower_tile:             ; 3 níveis de 4 tiles por tipo
     .byte TILE_SLOT, TILE_TOWER, TILE_TOWER+12, TILE_TOWER+24, TILE_TOWER+36
 tower_attr:
-    .byte PAL_SLOT*$55, PAL_OF_MG*$55, PAL_OF_CANNON*$55, PAL_OF_SNIPER*$55, PAL_OF_FREEZER*$55
+    .byte PAL_SLOT*$55, PAL_OF_ARCHER*$55, PAL_OF_BOMBARD*$55, PAL_OF_BALLISTA*$55, PAL_OF_FROST_ORB*$55
 sell_lo:
-    .byte <SELL_MG_1, <SELL_MG_2, <SELL_MG_3, <SELL_CANNON_1, <SELL_CANNON_2, <SELL_CANNON_3
-    .byte <SELL_SNIPER_1, <SELL_SNIPER_2, <SELL_SNIPER_3, <SELL_FREEZER_1, <SELL_FREEZER_2, <SELL_FREEZER_3
+    .byte <SELL_ARCHER_1, <SELL_ARCHER_2, <SELL_ARCHER_3, <SELL_BOMBARD_1, <SELL_BOMBARD_2, <SELL_BOMBARD_3
+    .byte <SELL_BALLISTA_1, <SELL_BALLISTA_2, <SELL_BALLISTA_3, <SELL_FROST_ORB_1, <SELL_FROST_ORB_2, <SELL_FROST_ORB_3
 sell_hi:
-    .byte >SELL_MG_1, >SELL_MG_2, >SELL_MG_3, >SELL_CANNON_1, >SELL_CANNON_2, >SELL_CANNON_3
-    .byte >SELL_SNIPER_1, >SELL_SNIPER_2, >SELL_SNIPER_3, >SELL_FREEZER_1, >SELL_FREEZER_2, >SELL_FREEZER_3
+    .byte >SELL_ARCHER_1, >SELL_ARCHER_2, >SELL_ARCHER_3, >SELL_BOMBARD_1, >SELL_BOMBARD_2, >SELL_BOMBARD_3
+    .byte >SELL_BALLISTA_1, >SELL_BALLISTA_2, >SELL_BALLISTA_3, >SELL_FROST_ORB_1, >SELL_FROST_ORB_2, >SELL_FROST_ORB_3
 square_lo:
 .repeat SQUARE_MAX+1, i
     .byte <(i*i)

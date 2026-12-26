@@ -71,7 +71,7 @@ def include_file(image):
     palettes, used = tower_palettes(image)
     lines = ["; gerado por tools/gen_towers.py a partir da imagem das torres"]
     lines += [f".define IMG_TOWERS_{n} {','.join(codes)}" for n, codes in zip("AB", palettes)]
-    names = ("MG", "CANNON", "SNIPER", "FREEZER")
+    names = ("ARCHER", "BOMBARD", "BALLISTA", "FROST_ORB")
     lines += [f".define IMG_PAL_OF_{n} {p}" for n, p in zip(names, used)]
     return "\n".join(lines) + "\n"
 

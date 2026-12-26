@@ -14,41 +14,41 @@ Todos os textos na tela são em inglês ("PRESS START" no título, na abertura d
 
 ## Fases
 
-São 25 fases, cada uma com um mapa, um multiplicador de vida (`life_percent`) e sua própria lista de ondas, tudo em `game.config` (que aceita de 1 a 25). A 25ª é a última.
+São 24 fases, cada uma com um mapa, um multiplicador de vida (`life_percent`) e sua própria lista de ondas, tudo em `game.config` (que aceita de 1 a 25). A 24ª é a última.
 
 - As vidas seguem de uma fase para a outra. Ao repetir uma fase, voltam ao valor que tinham na entrada.
+- Concluir uma fase com o dragão (6, 12, 18 e 24) devolve 1 vida perdida, sem passar das vidas iniciais (`start.lives`). Na 24ª, a vida recuperada também entra no bônus de pontos.
 - Dinheiro, torres e ondas reiniciam a cada fase.
-- `life_percent` multiplica a vida de todos os inimigos, inclusive o chefe; defesa, velocidade e recompensa não mudam.
+- `life_percent` multiplica a vida de todos os inimigos, inclusive o dragão; defesa, velocidade e recompensa não mudam.
 
 Ordem atual. A porcentagem compensa o comprimento do caminho e o desenho do mapa, então não cresce de forma regular:
 
 | Fase | Mapa | Caminho | Vida dos inimigos |
 |---|---|---|---|
-| 1 | `short-s` | 608 px | 100% |
-| 2 | `zigzag` | 880 px | 150% |
-| 3 | `long-climb` | 928 px | 115% |
-| 4 | `watchtower` | 864 px | 160% |
-| 5 | `castle` | 1040 px | 175% |
-| 6 | `fish-hook` | 816 px | 165% |
-| 7 | `columns` | 944 px | 200% |
-| 8 | `stairway` | 976 px | 170% |
-| 9 | `big-key` | 848 px | 165% |
-| 10 | `chimney` | 1040 px | 195% |
-| 11 | `swan` | 800 px | 165% |
-| 12 | `snail` | 1328 px | 250% |
-| 13 | `anchor` | 896 px | 175% |
-| 14 | `pipeline` | 832 px | 190% |
-| 15 | `trident` | 992 px | 180% |
-| 16 | `bridge` | 768 px | 190% |
-| 17 | `spiral` | 1408 px | 265% |
-| 18 | `lighthouse` | 912 px | 195% |
-| 19 | `elbow` | 752 px | 195% |
-| 20 | `crane` | 880 px | 225% |
-| 21 | `bull-horns` | 752 px | 215% |
-| 22 | `serpent` | 704 px | 190% |
-| 23 | `harbor` | 784 px | 230% |
-| 24 | `goblet` | 784 px | 215% |
-| 25 | `double-u` | 704 px | 190% |
+| 1 | `short-s` | 608 px | 135% |
+| 2 | `zigzag` | 880 px | 140% |
+| 3 | `long-climb` | 928 px | 195% |
+| 4 | `watchtower` | 864 px | 140% |
+| 5 | `castle` | 1040 px | 160% |
+| 6 | `fish-hook` | 816 px | 190% |
+| 7 | `columns` | 944 px | 100% |
+| 8 | `stairway` | 976 px | 240% |
+| 9 | `big-key` | 848 px | 170% |
+| 10 | `chimney` | 1040 px | 160% |
+| 11 | `swan` | 800 px | 205% |
+| 12 | `snail` | 1328 px | 245% |
+| 13 | `anchor` | 896 px | 245% |
+| 14 | `pipeline` | 832 px | 225% |
+| 15 | `trident` | 992 px | 255% |
+| 16 | `bridge` | 768 px | 160% |
+| 17 | `lighthouse` | 912 px | 265% |
+| 18 | `elbow` | 752 px | 230% |
+| 19 | `crane` | 880 px | 150% |
+| 20 | `bull-horns` | 752 px | 300% |
+| 21 | `serpent` | 704 px | 250% |
+| 22 | `harbor` | 784 px | 270% |
+| 23 | `goblet` | 784 px | 180% |
+| 24 | `double-u` | 704 px | 205% |
 
 ## Mapas
 
@@ -65,15 +65,15 @@ Cada fase é um arquivo `.map` em `assets/maps/`, com uma grade de 16×12 blocos
 - O caminho começa no único `#` da borda esquerda e termina em `B`.
 - Ele não pode se ramificar, e dois trechos paralelos precisam de pelo menos um bloco entre si.
 - São exatamente 10 espaços de torre e no máximo 32 trechos retos.
-- As fases, sua ordem (de 1 a 25) e as imagens usadas (em `sprites`) estão em `game.config`.
+- As fases, sua ordem (de 1 a 24) e as imagens usadas (em `sprites`) estão em `game.config`.
 
 ## Regras
 
 - O objetivo é sobreviver a todas as ondas de cada fase, começando com 5 vidas.
-- Cada inimigo que chega à base tira 1 vida. O chefe tira todas: é derrota imediata.
+- Cada inimigo que chega à base tira 1 vida. O dragão tira todas: é derrota imediata.
 - As ondas começam sozinhas: a primeira 3 s depois do começo da fase, e cada uma das seguintes 3 s depois do fim da anterior (`start.wave_delay` em `game.config`, até 4,25 s).
 - A fase termina quando a última onda acaba com pelo menos 1 vida. A derrota é imediata ao chegar a 0 vidas.
-- O dinheiro inicial é 225; só se ganha dinheiro matando inimigos. Com a composição atual, uma fase rende até 2010, contando o inicial.
+- O dinheiro inicial é 225; só se ganha dinheiro matando inimigos. Com a composição atual, uma fase rende de 1825 a 2018, contando o inicial.
 - É possível construir e evoluir a qualquer momento. É possível vender uma torre (veja "Venda de torres").
 
 ## Abertura de fase
@@ -83,7 +83,7 @@ Antes de cada fase, inclusive ao repetir ou entrar por senha, uma tela mostra o 
 ## Pontuação
 
 - Cada inimigo morto por uma torre dá pontos; o que chega à base não dá. Ao concluir uma fase, cada vida restante vale um bônus, inclusive na última.
-- Valores em `score`, no `game.config` (0 a 9999): soldado 10, drone 15, enxame 5, blindado 30, chefe 500 e 200 por vida.
+- Valores em `score`, no `game.config` (0 a 9999): esqueleto 10, morcego 15, slime 5, cavaleiro 30, dragão 500 e 200 por vida.
 - São 6 dígitos, até 999999.
 - Ao repetir a fase, a pontuação volta ao valor que tinha na entrada. A senha não a guarda: entrar por senha começa do zero.
 - "GAME OVER" e "VICTORY" mostram a pontuação e o recorde; o título mostra o recorde.
@@ -165,28 +165,28 @@ Códigos secretos digitados na tela de senha. Cada um liga o cheat e, digitado d
 |---|---|---|
 | `GLDD` | ROYAL TREASURE | o ouro fica sempre em 9999 |
 | `BLDR` | MASTER BUILDERS | a torre nasce no nível 3 pelo preço de construção e é vendida como nível 1 |
-| `NGHT` | NIGHTMARE MODE | todos os inimigos, inclusive o chefe, têm o dobro de vida; os pontos valem 50% a mais |
+| `NGHT` | NIGHTMARE MODE | todos os inimigos, inclusive o dragão, têm o dobro de vida; os pontos valem 50% a mais |
 
 - Podem ser combinados e valem entre fases e tentativas, até a "VICTORY", o Reset ou o desligamento.
 - Com ROYAL TREASURE ou MASTER BUILDERS, o recorde não é atualizado. Só com NIGHTMARE MODE, é.
-- Em uma simulação da ROM, as 25 fases foram vencidas no NIGHTMARE MODE.
+- Em um simulador fora do emulador, as 24 fases foram vencidas no NIGHTMARE MODE, perdendo 1 vida em cada uma das fases 21, 22 e 24.
 
 ## Torres
 
-Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (metralhadora, canhão, atiradora, congeladora) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. A arte é de castelo, sobre o tijolo do mapa, e cada nível tem um desenho próprio: arqueiros (vigia de madeira, torreão, torre coberta), bombardas (em carreta, reforçada, de dois canos), bestas (em tripé, com rodas, blindada) e magia (orbe no altar, orbe maior em garras, pináculo). No menu, os tipos aparecem como ARCHER, BOMBARD, BALLISTA e FROST ORB; no `game.config` continuam `gatling`, `cannon`, `sniper` e `frost`.
+Desenhadas no fundo (não são sprites), a partir de uma imagem escolhida na compilação (`make TOWERS=arquivo.png`; o padrão é `assets/sprites/towers.png`), convertida por `tools/gen_towers.py` em `build/towers.chr`: uma grade de 48×64 px em que as linhas são os tipos (arqueiro, bombarda, balista, orbe de gelo) e as colunas são os níveis 1 a 3. O preto da imagem é o contorno, assim como as áreas transparentes: a torre fica sobre fundo preto; além do preto, cada linha usa até 3 cores. A arte é de castelo, sobre o tijolo do mapa, e cada nível tem um desenho próprio: arqueiros (vigia de madeira, torreão, torre coberta), bombardas (em carreta, reforçada, de dois canos), bestas (em tripé, com rodas, blindada) e magia (orbe no altar, orbe maior em garras, pináculo). No menu, os tipos aparecem como ARCHER, BOMBARD, BALLISTA e FROST ORB; no `game.config`, como `archer`, `bombard`, `ballista` e `frost_orb`.
 
 | Torre | Custo | Intervalo | Alvos | Ideal contra |
 |---|---|---|---|---|
-| Metralhadora | 50 | 0,15 s (9 quadros) | um | inimigos frágeis |
-| Canhão | 75 | 2 s (120 quadros) | área | grupos |
-| Atiradora | 100 | 2 s (120 quadros) | um | inimigos resistentes |
-| Congeladora | 75 | 1 s (60 quadros) | área | retardar grupos |
+| Arqueiro | 50 | 0,15 s (9 quadros) | um | inimigos frágeis |
+| Bombarda | 75 | 2 s (120 quadros) | área | grupos |
+| Balista | 100 | 2 s (120 quadros) | um | inimigos resistentes |
+| Orbe de gelo | 75 | 1 s (60 quadros) | área | retardar grupos |
 
-- Custo, dano, intervalo, alcance e área vêm de `towers` em `game.config` (`gatling`, `cannon`, `sniper`, `frost`, na ordem da tabela). O alcance tem um valor por nível: hoje a atiradora tem 50, 54 e 58 px e as demais, 40, 44 e 48 px.
-- A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros. O canhão ignora o drone, que voa e não é atingido nem pela área; a congeladora ignora o chefe, que é imune à lentidão.
+- Custo, dano, intervalo, alcance e área vêm de `towers` em `game.config` (`archer`, `bombard`, `ballista`, `frost_orb`, na ordem da tabela). O alcance tem um valor por nível: hoje a balista tem 50, 54 e 58 px e as demais, 40, 44 e 48 px.
+- A torre mira o inimigo mais avançado no caminho dentro do alcance, medido entre os centros. A bombarda ignora o morcego, que voa e não é atingido nem pela área; o orbe de gelo ignora o dragão, que é imune à lentidão.
 - Ela atira assim que há um alvo e o intervalo já passou.
-- Canhão e congeladora atingem todos a até 24 px do alvo no momento do impacto, mesmo fora do alcance.
-- A congeladora não causa dano. O inimigo atingido anda à metade da velocidade e fica vazado. O efeito não se acumula: um novo tiro só prolonga a lentidão.
+- Bombarda e orbe de gelo atingem todos a até 24 px do alvo no momento do impacto, mesmo fora do alcance.
+- O orbe de gelo não causa dano. O inimigo atingido anda à metade da velocidade e fica vazado. O efeito não se acumula: um novo tiro só prolonga a lentidão.
 
 ## Evolução das torres
 
@@ -194,10 +194,10 @@ Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 
 | Torre | O que melhora | Nível 1 | Nível 2 | Nível 3 |
 |---|---|---|---|---|
-| Metralhadora | dano | 8 | 12 | 16 |
-| Canhão | dano | 180 | 300 | 450 |
-| Atiradora | dano | 400 | 700 | 1000 |
-| Congeladora | duração da lentidão | 2 s | 3 s | 4 s |
+| Arqueiro | dano | 8 | 12 | 16 |
+| Bombarda | dano | 180 | 300 | 450 |
+| Balista | dano | 400 | 700 | 1000 |
+| Orbe de gelo | duração da lentidão | 2 s | 3 s | 4 s |
 
 - No nível 3, o menu mostra "MAX LEVEL".
 - Vale o nível da torre no momento do impacto.
@@ -217,55 +217,56 @@ Cada torre tem 3 níveis, e cada evolução custa o preço da torre.
 
 ## Inimigos
 
-Os inimigos vêm de uma folha (`sprites.enemies` em `game.config`) com uma linha por tipo, na ordem da tabela abaixo, e 2 quadros de 16×16 por linha, em qualquer ampliação inteira (32×80 px ou um múltiplo). Soldado e drone são obrigatórios. Nos demais, enquanto o quadro 2 estiver vazio, o jogo ignora a linha e desenha um quadrado colorido: 8×8, e o chefe 16×16.
+Os inimigos vêm de uma folha (`sprites.enemies` em `game.config`) com uma linha por tipo, na ordem da tabela abaixo, e 2 quadros de 16×16 por linha, em qualquer ampliação inteira (32×80 px ou um múltiplo). Esqueleto e morcego são obrigatórios. Nos demais, enquanto o quadro 2 estiver vazio, o jogo ignora a linha e desenha um quadrado colorido: 8×8, e o dragão 16×16.
 
 - O inimigo desenhado alterna os quadros a cada 4 px andados e é espelhado quando anda para a esquerda.
-- O enxame usa só o 8×8 de cima, à esquerda, de cada quadro (1 sprite); os demais usam 16×16 (4 sprites).
+- O slime usa só o 8×8 de cima, à esquerda, de cada quadro (1 sprite); os demais usam 16×16 (4 sprites).
 - Todos os desenhados dividem uma paleta: a folha usa no máximo 3 cores, contando o preto. Transparente não conta.
 
 | Inimigo | `game.config` | Cor | Vida | Defesa | Velocidade | Recompensa | Surge a cada |
 |---|---|---|---|---|---|---|---|
-| Soldado | `soldier` | da imagem | 120 | 10% | 30 px/s | 6 | 1 s |
-| Drone | `drone` | da imagem | 60 | 0% | 60 px/s | 5 | 1 s |
-| Enxame | `swarm` | da imagem | 30 | 0% | 30 px/s | 1 | 0,25 s |
-| Blindado | `armored` | da imagem | 350 | 50% | 18 px/s | 16 | 1 s |
-| Chefe | `boss` | roxo | 5000 | 30% | 12 px/s | 130 | 1 s |
+| Esqueleto | `skeleton` | da imagem | 120 | 10% | 30 px/s | 6 | 1 s |
+| Morcego | `bat` | da imagem | 60 | 0% | 60 px/s | 5 | 1 s |
+| Slime | `slime` | da imagem | 30 | 0% | 30 px/s | 1 | 0,25 s |
+| Cavaleiro | `knight` | da imagem | 350 | 50% | 18 px/s | 16 | 1 s |
+| Dragão | `dragon` | roxo | 5000 | 30% | 12 px/s | 130 | 1 s |
 
 - A defesa reduz o dano de cada tiro em porcentagem.
 - O inimigo lento muda de cor, se for desenhado, ou fica vazado, se for um quadrado.
 
 ## Ondas
 
-Fase 1 (`short-s`):
+Cada fase tem um roteiro próprio, com tamanho e composição que variam de onda para onda: há ondas de um só tipo, mistas, de respiro e de pico. As contagens estão em `game.config`. O dragão aparece só a cada 6 fases.
 
-| Onda | Soldado | Drone | Enxame | Blindado | Chefe |
-|---|---|---|---|---|---|
-| 1 | 8 | | | | |
-| 2 | 6 | | 16 | | |
-| 3 | 8 | 4 | | | |
-| 4 | 9 | | | | |
-| 5 | 14 | | | | |
-| 6 | 12 | 10 | | 4 | |
-| 7 | 10 | | 39 | 5 | |
-| 8 | 20 | 13 | | 8 | |
-| 9 | 20 | 13 | 39 | 10 | |
-| 10 | 13 | | 26 | 8 | 1 |
+| Fase | Roteiro | Ondas | Dragão |
+|---|---|---|---|
+| 1 | Original | 10 |  |
+| 2 | Duas frentes | 10 |  |
+| 3 | Formigueiro | 10 |  |
+| 4 | Muralha | 10 |  |
+| 5 | Escalada | 10 |  |
+| 6 | Céu fechado | 10 | última onda |
+| 7 | Aríete cedo | 10 |  |
+| 8 | Marés | 9 |  |
+| 9 | Alternância | 10 |  |
+| 10 | Cerco longo | 12 |  |
+| 11 | Poucas e grandes | 7 |  |
+| 12 | Gotejamento | 12 | última onda |
+| 13 | Invasão aérea | 10 |  |
+| 14 | Infantaria | 10 |  |
+| 15 | Praga | 9 |  |
+| 16 | Guarda real | 10 |  |
+| 17 | Três atos | 9 |  |
+| 18 | Surpresas | 10 | última onda |
+| 19 | Pinça | 10 |  |
+| 20 | Avalanche | 8 |  |
+| 21 | Falsa calma | 10 |  |
+| 22 | Dois picos | 9 |  |
+| 23 | Colossos | 10 |  |
+| 24 | Juízo final | 11 | última onda |
 
-Demais fases:
-
-| Onda | Soldado | Drone | Enxame | Blindado | Chefe |
-|---|---|---|---|---|---|
-| 1 | 8 | | | | |
-| 2 | 12 | | | | |
-| 3 | 8 | 4 | | | |
-| 4 | 6 | | 17 | | |
-| 5 | 12 | | | 3 | |
-| 6 | 12 | 10 | | 4 | |
-| 7 | 10 | | 39 | 5 | |
-| 8 | 20 | 13 | | 8 | |
-| 9 | 20 | 13 | 39 | 10 | |
-| 10 | 13 | | 26 | 8 | 1 |
-
+- O ouro total de cada fase é parecido; o que muda é a distribuição entre as ondas.
+- O slime tem no máximo 40 por onda.
 - Cada tipo surge no próprio intervalo, ao mesmo tempo que os outros.
 - Há no máximo 16 inimigos vivos; o surgimento espera quando o limite é atingido.
 - Inimigo que chega à base não rende dinheiro.
@@ -298,7 +299,7 @@ As 8 paletas (4 de fundo e 4 de sprite) e a paleta usada por cada torre estão l
 
 - Quando houver mais de 8 sprites em uma linha, alternar a prioridade na OAM a cada quadro.
 - Os valores de balanceamento ficam só em `game.config`; `tools/gen_balance.py` gera deles `balance.inc`, `waves.inc` e `combat.inc` em `build/`.
-- Sprites em uso: no máximo 16 inimigos (soldado, drone, blindado e chefe usam 4 sprites cada; o enxame, 1; se passar de 64, os excedentes piscam), 10 projéteis, 4 do seletor e 12 do anel de alcance (o primeiro a sumir se faltar espaço). Torres, caminho, base e HUD são fundo.
+- Sprites em uso: no máximo 16 inimigos (esqueleto, morcego, cavaleiro e dragão usam 4 sprites cada; o slime, 1; se passar de 64, os excedentes piscam), 10 projéteis, 4 do seletor e 12 do anel de alcance (o primeiro a sumir se faltar espaço). Torres, caminho, base e HUD são fundo.
 - Cada fase ocupa na ROM uma grade de 16×12 blocos e os atributos (256 bytes); a tela é montada ao carregar, com a renderização desligada.
 - Limites: 1 a 25 fases, 1 a 19 ondas por fase, até 255 inimigos de cada tipo por onda, vida até 65535, velocidade até 60 px/s e dinheiro até 9999.
 
@@ -308,11 +309,11 @@ Os valores são iniciais e ainda precisam ser confirmados jogando:
 
 - Os valores foram ajustados com uma simulação fora do emulador, com compras automáticas; falta confirmar jogando.
 - Evoluir uma torre soma menos dano que construir outra igual pelo mesmo preço; compensa quando o espaço é bom ou quando faltam espaços.
-- Só metralhadora não deve bastar para vencer. Uma boa mistura de torres ainda vence sem perder vida na simulação.
-- Começar só com atiradora tende a perder nas primeiras ondas.
+- Só o arqueiro não deve bastar para vencer. Uma boa mistura de torres ainda vence sem perder vida na simulação.
+- Começar só com balista tende a perder nas primeiras ondas.
 - O desempenho com muitos inimigos e torres ao mesmo tempo.
 - A ordem das fases e o `life_percent` de cada uma.
-- A duração: com 10 ondas por fase, as 25 somam várias horas.
+- A duração: com 7 a 12 ondas por fase, as 24 somam várias horas.
 
 ## Fora do escopo
 

@@ -14,7 +14,7 @@ from pathlib import Path
 import config
 from config import ENEMIES, FPS, TOWERS
 
-LEVEL_NAMES = ("MG", "CANNON", "SNIPER", "FREEZER")  # nomes das torres no assembly
+LEVEL_NAMES = ("ARCHER", "BOMBARD", "BALLISTA", "FROST_ORB")  # nomes das torres no assembly
 TOWER_MAX_LEVEL = 3
 MAX_ENEMIES = 16
 PROJECTILE_SPEED = 4   # px por quadro
@@ -35,8 +35,8 @@ def speed(pixels):
 
 
 def damage(tower, level, enemy, data):
-    """Dano de um tiro depois da defesa. O canhão não atinge o drone."""
-    if tower == "frost" or (tower == "cannon" and enemy == "drone"):
+    """Dano de um tiro depois da defesa. A bombarda não atinge o morcego."""
+    if tower == "frost_orb" or (tower == "bombard" and enemy == "bat"):
         return 0
     raw = data["towers"][tower]["damage"][level]
     return (raw * (100 - data["enemies"][enemy]["defense"]) + 50) // 100
@@ -80,6 +80,8 @@ def waves(data):
     levels = data["levels"]
     out = ["; gerado por tools/gen_balance.py a partir do game.config\n"]
     out.append(table("level_wave_count", (len(l["waves"]) for l in levels)))
+    # fases com dragão: concluí-las devolve uma vida
+    out.append(table("level_has_dragon", (int(any(w.get("dragon") for w in l["waves"])) for l in levels)))
     out.append(table("level_waves", (f"waves_{i}" for i in range(len(levels))), "word"))
     for i, level in enumerate(levels):
         out.append(table(f"waves_{i}", (w.get(e, 0) for w in level["waves"] for e in ENEMIES)))
@@ -100,10 +102,10 @@ def combat(data):
            "; dano por torre, nível e inimigo, já com a defesa\n",
            table("damage_lo", (h & 255 for h in hits)),
            table("damage_hi", (h >> 8 for h in hits)),
-           table("slow_time", (frames(s) for s in data["towers"]["frost"]["slow"])),
+           table("slow_time", (frames(s) for s in data["towers"]["frost_orb"]["slow"])),
            table("tower_delay", (max(1, frames(t["interval"])) for t in towers)),
            "; inimigo que cada torre não mira (255 = mira todos)\n",
-           table("tower_ignores", (NOBODY, ENEMIES.index("drone"), NOBODY, ENEMIES.index("boss")))]
+           table("tower_ignores", (NOBODY, ENEMIES.index("bat"), NOBODY, ENEMIES.index("dragon")))]
     # alcance por torre e nível; área só por torre
     for name, radius in (("range", [r for t in towers for r in t["range"]]), ("splash", splash)):
         out += [table(f"tower_{name}", radius),

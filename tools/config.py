@@ -9,9 +9,9 @@ import sys
 from pathlib import Path
 
 # a ordem é a mesma das tabelas do jogo
-ENEMIES = ("soldier", "drone", "swarm", "armored", "boss")
+ENEMIES = ("skeleton", "bat", "slime", "knight", "dragon")
 SCORE_KEYS = ENEMIES + ("life",)   # pontos por inimigo e por vida no fim da fase
-TOWERS = ("gatling", "cannon", "sniper", "frost")
+TOWERS = ("archer", "bombard", "ballista", "frost_orb")
 SPRITE_KEYS = ("tiles", "towers", "enemies")
 MAX_LEVELS = 25  # limite da ROM e da senha
 MAX_WAVES = 19   # o HUD mostra a onda com "1" na dezena
@@ -70,8 +70,8 @@ def check(data):
     keys(data["towers"], "towers", TOWERS)
     for name, tower in data["towers"].items():
         where = f"towers.{name}"
-        area = ("splash",) if name in ("cannon", "frost") else ()
-        power = "slow" if name == "frost" else "damage"
+        area = ("splash",) if name in ("bombard", "frost_orb") else ()
+        power = "slow" if name == "frost_orb" else "damage"
         keys(tower, where, ("cost", power, "interval", "range") + area)
         number(tower["cost"], f"{where}.cost", 0, 255)
         number(tower["interval"], f"{where}.interval", 1 / FPS, 4.25, float)

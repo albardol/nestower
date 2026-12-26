@@ -10,7 +10,7 @@ The king's army is gone. What remains is a handful of gold, ten stone plots besi
 
 ![Title screen](assets/screenshots/title.png)
 
-![The dragon arrives on the last wave](assets/screenshots/dragon-wave.png)
+![The dragon arrives](assets/screenshots/dragon-wave.png)
 
 ![Building a tower, with its range shown on the field](assets/screenshots/build-menu.png)
 
@@ -40,11 +40,12 @@ The game does not stop while a menu is open, so choose quickly.
 
 ### Levels
 
-- **25 levels**, each with its own road and its own name.
-- **10 waves** per level. The first arrives a few seconds after you start, and the next ones follow on their own.
+- **24 levels**, each with its own road and its own name.
+- **7 to 12 waves** per level, each level with its own mix. The first arrives a few seconds after you start, and the next ones follow on their own.
 - **10 tower plots** per level.
 - You begin with **5 lives**. Each enemy that reaches the castle takes one.
 - Lives carry over from level to level. Gold and towers start fresh each time.
+- Clear a level with the Dragon and you win back one lost life.
 - If you lose, you retry the same level with the lives you had when you entered it.
 - Each level begins by showing a four-letter **password**. Write it down to come back later with the same level and lives.
 
@@ -56,7 +57,7 @@ The game does not stop while a menu is open, so choose quickly.
 | **Bat** | Fragile but twice as fast. It flies, so the Bombard cannot touch it. |
 | **Slime** | Tiny, frail and worth little, but it comes in swarms. |
 | **Knight** | Slow and heavily armored: every hit does only half the damage. |
-| **Dragon** | Arrives on the last wave. Very tough, immune to frost, and if it reaches the castle you lose at once, however many lives you have. |
+| **Dragon** | Arrives on the last wave of levels 6, 12, 18 and 24. Very tough, immune to frost, and if it reaches the castle you lose at once, however many lives you have. |
 
 Enemies grow tougher as you advance through the levels.
 
@@ -141,12 +142,12 @@ A JSON file. `make` validates it and stops with a message if a value is out of r
 |---|---|
 | `start` | Starting `money` (up to 9999), `lives` (1–5), `wave_delay` in seconds (up to 4.25) and `sell_percent` |
 | `score` | Points per enemy type and the bonus per remaining `life` |
-| `enemies` | `life`, `defense` (percent), `speed` (up to 60 px/s), `money` reward and `spawn` interval for `soldier`, `drone`, `swarm`, `armored` and `boss` |
-| `towers` | `cost`, `damage` or `slow` per level, `interval`, `range` per level and `splash` for `gatling`, `cannon`, `sniper` and `frost` |
+| `enemies` | `life`, `defense` (percent), `speed` (up to 60 px/s), `money` reward and `spawn` interval for `skeleton`, `bat`, `slime`, `knight` and `dragon` |
+| `towers` | `cost`, `damage` or `slow` per level, `interval`, `range` per level and `splash` for `archer`, `bombard`, `ballista` and `frost_orb` |
 | `levels` | 1 to 25 entries with `map`, `life_percent` (enemy health multiplier) and 1 to 19 `waves` |
 | `sprites` | Paths to the `tiles`, `towers` and `enemies` images |
 
-The keys keep their original names: `soldier` is the Skeleton, `drone` the Bat, `swarm` the Slime, `armored` the Knight and `boss` the Dragon; `gatling`, `cannon`, `sniper` and `frost` are the Archer, Bombard, Ballista and Frost Orb.
+The enemy and tower keys match their names in the game.
 
 #### Palettes: `include/palettes.inc`
 

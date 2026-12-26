@@ -21,13 +21,13 @@
 
 ; --- sprites ---
 .define SPR_PAL_ENEMY_ART   IMG_ENEMIES     ; 0: inimigos desenhados (cores da imagem)
-.define SPR_PAL_ENEMIES_B   $16,$14,$14     ; 1: blindado, chefe (3ª cor livre)
-.define SPR_PAL_SHOT        $30,$2C,$28     ; 2: projétil e seletor, drone, enxame
+.define SPR_PAL_ENEMIES_B   $16,$14,$14     ; 1: cavaleiro, dragão (3ª cor livre)
+.define SPR_PAL_SHOT        $30,$2C,$28     ; 2: projétil e seletor, morcego, slime
                                             ;    (e inimigo desenhado lento)
 .define SPR_PAL_FREE        IMG_SCENERY     ; 3: sem uso
 
 ; --- paleta de cada torre: 0 = BG_PAL_TOWERS_A, 1 = BG_PAL_TOWERS_B ---
-.define PAL_OF_MG           IMG_PAL_OF_MG           ; metralhadora
-.define PAL_OF_CANNON       IMG_PAL_OF_CANNON       ; canhão
-.define PAL_OF_SNIPER       IMG_PAL_OF_SNIPER       ; atiradora
-.define PAL_OF_FREEZER      IMG_PAL_OF_FREEZER      ; congeladora
+.define PAL_OF_ARCHER       IMG_PAL_OF_ARCHER       ; arqueiro
+.define PAL_OF_BOMBARD      IMG_PAL_OF_BOMBARD      ; bombarda
+.define PAL_OF_BALLISTA     IMG_PAL_OF_BALLISTA     ; balista
+.define PAL_OF_FROST_ORB    IMG_PAL_OF_FROST_ORB    ; orbe de gelo

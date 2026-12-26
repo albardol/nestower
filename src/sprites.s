@@ -203,11 +203,11 @@ top_edge:    .res 1
     bne @tile
 :   lda enemy_tile, y
 @tile:
-    cpy #ENEMY_BOSS
-    beq @boss
+    cpy #ENEMY_DRAGON
+    beq @dragon
     jmp put_sprite
 
-@boss:                  ; 16x16 com o mesmo tile nos quatro cantos
+@dragon:                  ; 16x16 com o mesmo tile nos quatro cantos
     sta tmp4
     lda #0
     sta tmp5            ; não avança o tile
@@ -234,7 +234,7 @@ top_edge:    .res 1
     ora #$40
     sta tmp3
 :   ldy tmp2
-    cpy #ENEMY_SWARM    ; 8x8: um sprite só
+    cpy #ENEMY_SLIME    ; 8x8: um sprite só
     bne @big
     lda tmp4
     jmp put_sprite
@@ -320,7 +320,7 @@ top_edge:    .res 1
 
 .segment "RODATA"
 .include "ring.inc"         ; ring_dx, ring_dy: RING_DOTS pontos por torre e nível
-; por tipo: soldado, drone, enxame, blindado, chefe
+; por tipo: esqueleto, morcego, slime, cavaleiro, dragão
 enemy_drawn:     .byte IMG_ENEMY_DRAWN   ; 1 = arte da folha, 0 = quadrado
 art_tile:
 .repeat ENEMY_TYPES, i

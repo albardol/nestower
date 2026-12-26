@@ -140,23 +140,23 @@ class BalanceTest(unittest.TestCase):
     data = SETTINGS["data"]
 
     def test_defense_reduces_damage_by_percentage(self):
-        raw = self.data["towers"]["gatling"]["damage"][0]
-        defense = self.data["enemies"]["armored"]["defense"]
-        self.assertEqual(gen_balance.damage("gatling", 0, "armored", self.data),
+        raw = self.data["towers"]["archer"]["damage"][0]
+        defense = self.data["enemies"]["knight"]["defense"]
+        self.assertEqual(gen_balance.damage("archer", 0, "knight", self.data),
                          (raw * (100 - defense) + 50) // 100)
 
-    def test_cannon_cannot_hit_drone_and_frost_does_no_damage(self):
+    def test_bombard_cannot_hit_bat_and_frost_orb_does_no_damage(self):
         for level in range(3):
-            self.assertEqual(gen_balance.damage("cannon", level, "drone", self.data), 0)
-            self.assertEqual(gen_balance.damage("frost", level, "soldier", self.data), 0)
+            self.assertEqual(gen_balance.damage("bombard", level, "bat", self.data), 0)
+            self.assertEqual(gen_balance.damage("frost_orb", level, "skeleton", self.data), 0)
 
     def test_sell_value_is_a_percentage_of_everything_paid(self):
         data = json.loads(json.dumps(self.data))
         data["start"]["sell_percent"] = 50
-        data["towers"]["cannon"]["cost"] = 100
-        data["towers"]["sniper"]["cost"] = 125
-        self.assertEqual([gen_balance.sell_value("cannon", n, data) for n in range(3)], [50, 100, 150])
-        self.assertEqual(gen_balance.sell_value("sniper", 0, data), 62)     # arredonda para baixo
+        data["towers"]["bombard"]["cost"] = 100
+        data["towers"]["ballista"]["cost"] = 125
+        self.assertEqual([gen_balance.sell_value("bombard", n, data) for n in range(3)], [50, 100, 150])
+        self.assertEqual(gen_balance.sell_value("ballista", 0, data), 62)     # arredonda para baixo
 
     def test_sell_values_are_in_the_rom(self):
         values = [gen_balance.sell_value(t, n, self.data) for t in config.TOWERS for n in range(3)]
@@ -177,7 +177,7 @@ class BalanceTest(unittest.TestCase):
 
     def test_every_enemy_can_be_hurt(self):
         for enemy in config.ENEMIES:
-            self.assertGreater(gen_balance.damage("sniper", 0, enemy, self.data), 0, enemy)
+            self.assertGreater(gen_balance.damage("ballista", 0, enemy, self.data), 0, enemy)
 
     def test_generated_tables_are_in_the_rom(self):
         def numbers(text, label, size=1):
@@ -196,9 +196,15 @@ class BalanceTest(unittest.TestCase):
         for label in ("damage_lo", "damage_hi", "enemy_reward"):
             self.assertIn(numbers(combat, label), ROM)
 
+    def test_dragon_levels_are_flagged_in_the_rom(self):
+        flags = [int(any(w.get("dragon") for w in level["waves"])) for level in self.data["levels"]]
+        table = gen_balance.table("level_has_dragon", flags)
+        self.assertIn(table, gen_balance.waves(self.data))
+        self.assertIn(bytes(flags), ROM)
+
     def test_invalid_config_is_rejected(self):
-        for change in (lambda d: d["enemies"]["drone"].update(speed=200),
-                       lambda d: d["levels"][0]["waves"].append({"dragon": 1}),
+        for change in (lambda d: d["enemies"]["bat"].update(speed=200),
+                       lambda d: d["levels"][0]["waves"].append({"ogre": 1}),
                        lambda d: d["levels"][0].update(waves=[])):
             data = json.loads(json.dumps(self.data))
             change(data)

@@ -255,7 +255,7 @@
     lda segment_length
     sta enemy_left, x
     inc alive_count
-    cpy #ENEMY_BOSS     ; o dragão chega rugindo
+    cpy #ENEMY_DRAGON     ; o dragão chega rugindo
     bne @quiet
     lda #1
     sta sfx_req+SFX_DRAGON
@@ -312,7 +312,7 @@
     lda lives
     beq @skip
     lda tmp0
-    cmp #ENEMY_BOSS     ; o chefe na base encerra a fase
+    cmp #ENEMY_DRAGON     ; o dragão na base encerra a fase
     bne @one
     lda #1
     sta lives
@@ -347,6 +347,7 @@
 .endproc
 
 ; Fecha a onda quando não sobra inimigo; depois da última, conclui a fase.
+; Concluir uma fase com dragão devolve uma vida perdida.
 .proc end_wave
     lda wave_active
     beq @done
@@ -373,6 +374,14 @@
 @done:
     rts
 @win:
+    ldx level
+    lda level_has_dragon, x
+    beq @score
+    lda lives
+    cmp #START_LIVES    ; só recupera vida perdida
+    bcs @score
+    inc lives           ; antes do bônus: a vida recuperada também pontua
+@score:
     ldx lives           ; bônus por vida que sobrou
 @bonus:
     lda #SCORE_LIFE

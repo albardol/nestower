@@ -27,8 +27,8 @@ SPR_ENEMY_2, SPR_SLOWED_2, SPR_ENEMY_3, SPR_SLOWED_3 = 5, 6, 7, 8
 SPR_RANGE = 9         # ponto do anel de alcance
 SPR_ART = 16          # por inimigo: 2 quadros de 4 tiles (16x16)
 ART_TILES = 8
-ART_REQUIRED = ("soldier", "drone")   # os demais podem ficar sem desenho
-ART_SMALL = ("swarm",)                # só o 8x8 de cima, à esquerda: 1 sprite
+ART_REQUIRED = ("skeleton", "bat")   # os demais podem ficar sem desenho
+ART_SMALL = ("slime",)                # só o 8x8 de cima, à esquerda: 1 sprite
 # paletas de fundo: 0 e 1 são das torres (palettes.inc), 2 do cenário, 3 do HUD e da base
 PAL_TILES, PAL_HUD = 2, 3
 HUD_COL = 2

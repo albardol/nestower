@@ -288,24 +288,24 @@ SPEED_ADDR = MENU_ADDR + MENU_LEN   ; 2 colunas livres no fim da linha
 
 .segment "RODATA"
 tower_price:
-    .byte TOWER_MG_COST, TOWER_CANNON_COST, TOWER_SNIPER_COST, TOWER_FREEZER_COST
+    .byte TOWER_ARCHER_COST, TOWER_BOMBARD_COST, TOWER_BALLISTA_COST, TOWER_FROST_ORB_COST
 
 paused_text:
     .byte "         PAUSED         "
 .assert * - paused_text = MENU_LEN, error, "texto de pausa com tamanho errado"
 
 menu_text:
-    .byte "< ARCHER         ", .sprintf("$%3d > ", TOWER_MG_COST)
-    .byte "< BOMBARD        ", .sprintf("$%3d > ", TOWER_CANNON_COST)
-    .byte "< BALLISTA       ", .sprintf("$%3d > ", TOWER_SNIPER_COST)
-    .byte "< FROST ORB      ", .sprintf("$%3d > ", TOWER_FREEZER_COST)
+    .byte "< ARCHER         ", .sprintf("$%3d > ", TOWER_ARCHER_COST)
+    .byte "< BOMBARD        ", .sprintf("$%3d > ", TOWER_BOMBARD_COST)
+    .byte "< BALLISTA       ", .sprintf("$%3d > ", TOWER_BALLISTA_COST)
+    .byte "< FROST ORB      ", .sprintf("$%3d > ", TOWER_FROST_ORB_COST)
 .assert * - menu_text = MENU_LEN*TOWER_COUNT, error, "menu com tamanho errado"
 
 upgrade_text:           ; "#" vira o número do próximo nível
-    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_MG_COST)
-    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_CANNON_COST)
-    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_SNIPER_COST)
-    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_FREEZER_COST)
+    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_ARCHER_COST)
+    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_BOMBARD_COST)
+    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_BALLISTA_COST)
+    .byte "< UPGRADE LEVEL # ", .sprintf("$%3d >", TOWER_FROST_ORB_COST)
     .byte "< MAX LEVEL           > "
 .assert * - upgrade_text = MENU_LEN*(TOWER_COUNT+1), error, "menu de evolução com tamanho errado"
 
@@ -314,7 +314,7 @@ sell_text:              ; o valor entra depois do prefixo
     .byte "< SELL           ", " > "
 .assert * - sell_text = MENU_LEN-4, error, "menu de venda com tamanho errado"
 sell_price:             ; 3 níveis por torre
-    .byte .sprintf("$%3d", SELL_MG_1), .sprintf("$%3d", SELL_MG_2), .sprintf("$%3d", SELL_MG_3)
-    .byte .sprintf("$%3d", SELL_CANNON_1), .sprintf("$%3d", SELL_CANNON_2), .sprintf("$%3d", SELL_CANNON_3)
-    .byte .sprintf("$%3d", SELL_SNIPER_1), .sprintf("$%3d", SELL_SNIPER_2), .sprintf("$%3d", SELL_SNIPER_3)
-    .byte .sprintf("$%3d", SELL_FREEZER_1), .sprintf("$%3d", SELL_FREEZER_2), .sprintf("$%3d", SELL_FREEZER_3)
+    .byte .sprintf("$%3d", SELL_ARCHER_1), .sprintf("$%3d", SELL_ARCHER_2), .sprintf("$%3d", SELL_ARCHER_3)
+    .byte .sprintf("$%3d", SELL_BOMBARD_1), .sprintf("$%3d", SELL_BOMBARD_2), .sprintf("$%3d", SELL_BOMBARD_3)
+    .byte .sprintf("$%3d", SELL_BALLISTA_1), .sprintf("$%3d", SELL_BALLISTA_2), .sprintf("$%3d", SELL_BALLISTA_3)
+    .byte .sprintf("$%3d", SELL_FROST_ORB_1), .sprintf("$%3d", SELL_FROST_ORB_2), .sprintf("$%3d", SELL_FROST_ORB_3)
